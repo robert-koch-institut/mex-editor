@@ -38,8 +38,8 @@ import { Datepicker } from "../datepicker/datepicker";
 import { FieldErrors } from "../field-errors/field-errors";
 import { readFieldMetadata } from "../field-metadata.pipe";
 import { LinkEditor } from "../link-editor/link-editor";
-import { MexErrorStateMatcher } from "../mex-error-state-matcher";
-import type { PreviewItem } from "../models";
+import type { LinkFormModel, TextFormModel } from "../models";
+import { LinkFormModelSchema, type PreviewItem, TextFormModelSchema } from "../models";
 import type { CreateItem } from "../models/create-item";
 import { ActivityTypeSchema } from "../models/generated/activity";
 import {
@@ -55,12 +55,9 @@ import {
   ResourceCreationMethodSchema,
   ResourceTypeGeneralSchema,
 } from "../models/generated/resource";
-import type { Link, Text } from "../models/generated/shared";
 import {
   LinkLanguageSchema,
-  LinkSchema,
   TextLanguageSchema,
-  TextSchema,
   ThemeSchema,
   yearMonthDayPattern,
   yearMonthDayTimePattern,
@@ -71,6 +68,7 @@ import type { ReferenceType } from "../models/zod-reference";
 import { ReferenceSelect } from "../reference-select/reference-select";
 import { TextEditor } from "../text-editor/text-editor";
 import { createEmptyValue, unwrapDetailed } from "../zod-util";
+import { NullableNumberAccessor, NullableStringAccessor } from "./null-accessor";
 import { ZodObjectEditor } from "./zod-object-editor/zod-object-editor";
 
 interface EnumLookup {
@@ -120,14 +118,14 @@ export interface ResolvedNumberSchema extends BaseResolvedSchema<number> {
 /**
  * Resolved schema for link.
  */
-export interface ResolvedLinkSchema extends BaseResolvedSchema<Link> {
+export interface ResolvedLinkSchema extends BaseResolvedSchema<LinkFormModel> {
   $type: "link";
 }
 
 /**
  * Resolved schema for text.
  */
-export interface ResolvedTextSchema extends BaseResolvedSchema<Text> {
+export interface ResolvedTextSchema extends BaseResolvedSchema<TextFormModel> {
   $type: "text";
 }
 
@@ -259,6 +257,8 @@ function datePrecisionsOfUnion(schema: z.ZodUnion): DatepickerPrecision[] | null
     MatOption,
     MatPrefix,
     MatSelect,
+    NullableNumberAccessor,
+    NullableStringAccessor,
     ReferenceSelect,
     TextEditor,
     TranslocoPipe,
@@ -280,8 +280,6 @@ export class ZodFieldEditor<T extends z.ZodType> implements FormValueControl<z.i
   readonly value = model.required<z.infer<T>>();
   /** Emitted when the user leaves an input; lets `[formField]` mark the outer field as touched. */
   readonly touch = output<void>();
-
-  protected readonly errorMatcher = new MexErrorStateMatcher();
 
   protected readonly activeFocusContol = viewChild<
     FormValueControl<unknown> | ElementRef<HTMLElement>
@@ -401,11 +399,19 @@ export class ZodFieldEditor<T extends z.ZodType> implements FormValueControl<z.i
     }
 
     if (unwrapped instanceof z.ZodObject) {
-      if (unwrapped === LinkSchema) {
-        return { ...baseResult, $type: "link", formField: formField.field() as Field<Link> };
+      if (unwrapped === LinkFormModelSchema) {
+        return {
+          ...baseResult,
+          $type: "link",
+          formField: formField.field() as Field<LinkFormModel>,
+        };
       }
-      if (unwrapped === TextSchema) {
-        return { ...baseResult, $type: "text", formField: formField.field() as Field<Text> };
+      if (unwrapped === TextFormModelSchema) {
+        return {
+          ...baseResult,
+          $type: "text",
+          formField: formField.field() as Field<TextFormModel>,
+        };
       }
 
       return {

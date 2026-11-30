@@ -3,7 +3,8 @@
 import type { Signal } from "@angular/core";
 import z from "zod";
 
-import { asLinkLanguage, asTextLanguage } from "./models";
+import type { LinkFormModel, TextFormModel } from "./models";
+import { asLinkLanguage, asTextLanguage, LinkFormModelSchema, TextFormModelSchema } from "./models";
 import type { Link, Text } from "./models/generated/shared";
 import { LinkSchema, TextSchema } from "./models/generated/shared";
 
@@ -52,58 +53,62 @@ export function unwrapDetailed(schema: z.ZodType) {
  * @param schema The schema to create an empty value for.
  * @returns The empty value for the given schema.
  */
-export function createEmptyValue(
-  schema: z.ZodType,
+export function createEmptyValue<T extends z.ZodType>(
+  schema: T,
   currentLanguage: Signal<string>,
   recursiveCall: typeof createEmptyValue = createEmptyValue,
-): unknown {
+): z.infer<T> {
   const type = schema.def.type as string;
 
   if (type === "optional") {
-    return undefined;
+    return undefined as z.infer<T>;
   }
 
   if (type === "nullable" || type === "null") {
-    return null;
+    return null as z.infer<T>;
   }
 
   if (type === "default" || type === "prefault") {
     const parsed = schema.safeParse(undefined);
     return parsed.success
       ? parsed.data
-      : recursiveCall(innerOf(schema), currentLanguage, recursiveCall);
+      : (recursiveCall(innerOf(schema), currentLanguage, recursiveCall) as z.infer<T>);
   }
 
   if (type === "readonly" || type === "nonoptional") {
-    return recursiveCall(innerOf(schema), currentLanguage, recursiveCall);
+    return recursiveCall(innerOf(schema), currentLanguage, recursiveCall) as z.infer<T>;
   }
 
   if (type === "string") {
-    return "";
+    return "" as z.infer<T>;
   }
 
   if (type === "number") {
-    return NaN;
+    return NaN as z.infer<T>;
   }
 
   if (type === "boolean") {
-    return false;
+    return false as z.infer<T>;
   }
 
   if (type === "enum" && schema instanceof z.ZodEnum) {
-    return schema.options.at(0);
+    return schema.options.at(0) as z.infer<T>;
   }
 
   if (type === "literal" && schema instanceof z.ZodLiteral) {
-    return schema.def.values.at(0);
+    return schema.def.values.at(0) as z.infer<T>;
   }
 
   if (type === "union" && schema instanceof z.ZodUnion) {
-    return recursiveCall(schema.options.at(0) as z.ZodType, currentLanguage, recursiveCall);
+    return recursiveCall(
+      schema.options.at(0) as z.ZodType,
+      currentLanguage,
+      recursiveCall,
+    ) as z.infer<T>;
   }
 
   if (type === "array") {
-    return [];
+    return [] as z.infer<T>;
   }
 
   if (type === "object") {
@@ -112,7 +117,7 @@ export function createEmptyValue(
         url: "",
         language: asLinkLanguage(currentLanguage()),
       };
-      return emptyLink;
+      return emptyLink as z.infer<T>;
     }
 
     if (schema === (TextSchema as unknown)) {
@@ -120,7 +125,24 @@ export function createEmptyValue(
         value: "",
         language: asTextLanguage(currentLanguage()),
       };
-      return emptyText;
+      return emptyText as z.infer<T>;
+    }
+
+    if (schema === (LinkFormModelSchema as unknown)) {
+      const emptyLink: LinkFormModel = {
+        url: "",
+        title: null,
+        language: asLinkLanguage(currentLanguage()),
+      };
+      return emptyLink as z.infer<T>;
+    }
+
+    if (schema === (TextFormModelSchema as unknown)) {
+      const emptyText: TextFormModel = {
+        value: "",
+        language: asTextLanguage(currentLanguage()),
+      };
+      return emptyText as z.infer<T>;
     }
 
     return Object.fromEntries(
@@ -128,32 +150,8 @@ export function createEmptyValue(
         key,
         recursiveCall(child, currentLanguage, recursiveCall),
       ]),
-    );
+    ) as z.infer<T>;
   }
 
-  return undefined;
-}
-
-/**
- * Creates an empty form value for the given zod schema.
- * It ensures no undefined in form values since they lead to undefined fields.
- * @param schema The schema to create an empty form value for.
- * @returns The empty form value for the given schema.
- */
-export function createEmptyFormValue<T extends z.ZodType>(
-  schema: T,
-  currentLanguage: Signal<string>,
-): z.infer<T> {
-  const unwrapped = unwrapDetailed(schema);
-  if (unwrapped.unwrapped instanceof z.ZodArray) {
-    return [] as z.infer<T>;
-  }
-  if (unwrapped.unwrapped instanceof z.ZodString) {
-    return "" as z.infer<T>;
-  }
-  if (unwrapped.optional || unwrapped.nullable) {
-    return null as z.infer<T>;
-  }
-
-  return createEmptyValue(schema, currentLanguage, createEmptyFormValue) as z.infer<T>;
+  return undefined as z.infer<T>;
 }

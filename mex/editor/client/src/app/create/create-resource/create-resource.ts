@@ -20,23 +20,18 @@ import { addFieldLabelKeysAndDescriptionKeys } from "../../shared/field-metadata
 import { Fieldset } from "../../shared/fieldset/fieldset";
 import { ValidationErrorMessagePipe } from "../../shared/validation-error-message-pipe";
 import { ZodFieldEditor } from "../../shared/zod-field-editor/zod-field-editor";
-import { createEmptyFormValue } from "../../shared/zod-util";
+import { createEmptyValue } from "../../shared/zod-util";
 import { groupConf } from "../field-group-config";
-import type { CreateResourceModel } from "./create-resource.model";
-import { CreateResourceModelSchema } from "./create-resource.model";
-
-/**
- * ResourceFieldTree API documentation.
- */
-export type CreateResourceFieldTree = Field<CreateResourceModel[keyof CreateResourceModel]>;
+import type { CreateResourceFormModel } from "./create-resource.model";
+import { CreateResourceFormModelSchema } from "./create-resource.model";
 
 /**
  * FieldGroupEntry API documentation.
  */
-export interface FieldGroupEntry {
-  key: keyof CreateResourceModel;
-  field: CreateResourceFieldTree;
-  schema: (typeof CreateResourceModelSchema.shape)[keyof typeof CreateResourceModelSchema.shape];
+export interface FieldGroupEntry<TFormModel> {
+  key: keyof TFormModel;
+  field: Field<TFormModel[keyof TFormModel]>;
+  schema: (typeof CreateResourceFormModelSchema.shape)[keyof typeof CreateResourceFormModelSchema.shape];
 }
 
 /**
@@ -44,7 +39,7 @@ export interface FieldGroupEntry {
  */
 export interface FieldGroup {
   groupName: string;
-  fields: FieldGroupEntry[];
+  fields: FieldGroupEntry<CreateResourceFormModel>[];
   errors: Signal<ValidationError.WithFieldTree[]>;
 }
 
@@ -74,15 +69,15 @@ export class CreateResource {
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
 
-  model = signal<CreateResourceModel>(
-    createEmptyFormValue(CreateResourceModelSchema, this.transloco.activeLang),
+  model = signal<CreateResourceFormModel>(
+    createEmptyValue(CreateResourceFormModelSchema, this.transloco.activeLang),
   );
 
   resourceForm = form(
     this.model,
     (schema) => {
-      validateStandardSchema(schema, CreateResourceModelSchema);
-      addFieldLabelKeysAndDescriptionKeys(schema, CreateResourceModelSchema, "Resource");
+      validateStandardSchema(schema, CreateResourceFormModelSchema);
+      addFieldLabelKeysAndDescriptionKeys(schema, CreateResourceFormModelSchema, "Resource");
     },
     {
       submission: {
@@ -128,18 +123,20 @@ export class CreateResource {
   }
 
   protected readonly groups = computed<FieldGroup[]>(() => {
-    const grouped = new Map<string, FieldGroupEntry[]>();
+    const grouped = new Map<string, FieldGroupEntry<CreateResourceFormModel>[]>();
 
     // Get strictly typed keys from your model
-    const keys = Object.keys(CreateResourceModelSchema.shape) as (keyof CreateResourceModel)[];
+    const keys = Object.keys(
+      CreateResourceFormModelSchema.shape,
+    ) as (keyof CreateResourceFormModel)[];
 
     for (const key of keys) {
       const groupName =
         groupConf.resource.categories.find((x) => x.properties.includes(key))?.id ?? "other";
 
-      const field = this.resourceForm[key] as CreateResourceFieldTree;
+      const field = this.resourceForm[key];
       const entries = grouped.get(groupName) ?? [];
-      entries.push({ key, field, schema: CreateResourceModelSchema.shape[key] });
+      entries.push({ key, field, schema: CreateResourceFormModelSchema.shape[key] });
       grouped.set(groupName, entries);
     }
 
@@ -149,7 +146,7 @@ export class CreateResource {
   });
 }
 
-function createFieldGroups(groupName: string, fields: FieldGroupEntry[]) {
+function createFieldGroups(groupName: string, fields: FieldGroupEntry<CreateResourceFormModel>[]) {
   const errors = computed(() => {
     return fields
       .map((x) => {

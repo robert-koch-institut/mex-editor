@@ -7,14 +7,15 @@ import {
   inject,
   input,
   linkedSignal,
-  model,
   output,
   TemplateRef,
 } from "@angular/core";
 import type { Field, FieldTree } from "@angular/forms/signals";
-import { FORM_FIELD, type FormValueControl } from "@angular/forms/signals";
+import { FORM_FIELD } from "@angular/forms/signals";
 import { MatIconButton } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
+
+import { NullableFormValueControl } from "../nullable-form-value-control";
 
 /**
  * ArrayItemContext API documentation.
@@ -22,7 +23,7 @@ import { MatIcon } from "@angular/material/icon";
 export interface ArrayItemContext<T> {
   $implicit: Field<T>;
   field: Field<T>;
-  value: T;
+  value: T | null;
   index: number;
   first: boolean;
   last: boolean;
@@ -55,8 +56,11 @@ export class ArrayItemTemplate<T> {
 /**
  * Generic control to add and remove items from an array.
  */
-export class ArrayFormValueControl<T> implements FormValueControl<T[]> {
-  readonly value = model<T[]>([]);
+export class ArrayFormValueControl<
+  T,
+  TNullable extends boolean = false,
+> extends NullableFormValueControl<T[], TNullable> {
+  // readonly value = model<T[]>([]);
 
   readonly createItem = input.required<() => T>();
   readonly minItems = input(0);
@@ -77,7 +81,7 @@ export class ArrayFormValueControl<T> implements FormValueControl<T[]> {
   // --- Stable row ids (so views and focus survive remove/move) ---
   private nextId = 0;
   private readonly ids = linkedSignal<number, number[]>({
-    source: () => this.value().length,
+    source: () => this.value()?.length ?? 0,
     computation: (len, prev) => {
       const ids = prev?.value ?? [];
       if (ids.length === len) return ids;
@@ -95,7 +99,7 @@ export class ArrayFormValueControl<T> implements FormValueControl<T[]> {
       const context: ArrayItemContext<T> = {
         $implicit: field,
         field,
-        value: items[index] as T,
+        value: items ? (items[index] as T) : null,
         index,
         first: index === 0,
         last: index === ids.length - 1,
@@ -107,17 +111,17 @@ export class ArrayFormValueControl<T> implements FormValueControl<T[]> {
   protected readonly editable = computed(() => !this.disabled() && !this.readonly());
   protected readonly canAdd = computed(() => {
     const max = this.maxItems();
-    return this.editable() && (max === undefined || this.value().length < max);
+    return this.editable() && (max === undefined || (this.value()?.length ?? 0) < max);
   });
   protected readonly canRemove = computed(
-    () => this.editable() && this.value().length > this.minItems(),
+    () => this.editable() && (this.value()?.length ?? 0) > this.minItems(),
   );
 
   protected add(): void {
     if (!this.canAdd()) return;
     const item = this.createItem()();
     this.ids.update((ids) => [...ids, this.nextId++]);
-    this.value.update((arr) => [...arr, item]);
+    this.value.update((arr) => (arr ? [...arr, item] : [item]));
 
     // if its already touched, mark new added fields also as touched
     if (this.touched()) {
@@ -132,14 +136,14 @@ export class ArrayFormValueControl<T> implements FormValueControl<T[]> {
   protected remove(index: number): void {
     if (!this.canRemove()) return;
     this.ids.update((ids) => ids.filter((_, i) => i !== index));
-    this.value.update((arr) => arr.filter((_, i) => i !== index));
+    this.value.update((arr) => (arr ? arr.filter((_, i) => i !== index) : arr));
   }
 
   protected move(index: number, delta: -1 | 1): void {
     const target = index + delta;
-    if (!this.editable() || target < 0 || target >= this.value().length) return;
+    if (!this.editable() || target < 0 || target >= (this.value()?.length ?? 0)) return;
     this.ids.update((ids) => swap(ids, index, target));
-    this.value.update((arr) => swap(arr, index, target));
+    this.value.update((arr) => (arr ? swap(arr, index, target) : arr));
   }
 }
 

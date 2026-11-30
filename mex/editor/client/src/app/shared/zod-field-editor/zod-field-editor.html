@@ -29,20 +29,8 @@
   @case ("union") {
     <div class="todo">
       UNION REFERENCE
-      <mat-form-field>
-        <mat-select #selectedUnion placeholder="Select Uniontype">
-          @for (option of resSchema.schemaOptions; track option) {
-            <mat-option [value]="option">{{ option }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      @if (selectedUnion.value) {
-        <mex-zod-field-editor
-          [schema]="selectedUnion.value"
-          [formField]="resSchema.formField"
-        ></mex-zod-field-editor>
-      } @else {
-        <div>select union type</div>
+      @if (resSchema.formField().value() === null) {
+        <div>VALUE IS NULL!</div>
       }
     </div>
   }
@@ -50,11 +38,16 @@
     <div class="todo">SINGLE REFERENCE {{ resSchema.allowedTypes }}</div>
   }
   @case ("reference-array") {
-    <mex-reference-select
-      #focusControl
-      [formField]="resSchema.formField"
-      [validEntityTypes]="resSchema.allowedTypes"
-    />
+    @if (resSchema.formField().value() === null) {
+      <div>VALUE IS NULL!</div>
+      <div>REFERNCE SELECT</div>
+    } @else {
+      <mex-reference-select
+        #focusControl
+        [formField]="resSchema.formField"
+        [validEntityTypes]="resSchema.allowedTypes"
+      />
+    }
   }
   @case ("number") {
     <mat-form-field class="w-100">
@@ -62,8 +55,8 @@
         matInput
         type="number"
         #focusControl
+        mexNullableNumber
         [formField]="resSchema.formField"
-        [errorStateMatcher]="errorMatcher"
       />
     </mat-form-field>
   }
@@ -73,8 +66,8 @@
         matInput
         type="text"
         #focusControl
+        mexNullableString
         [formField]="resSchema.formField"
-        [errorStateMatcher]="errorMatcher"
       />
     </mat-form-field>
   }
@@ -106,7 +99,6 @@
         #focusControl
         [formField]="resSchema.formField"
         [placeholder]="'select.placeholder' | transloco"
-        [errorStateMatcher]="errorMatcher"
       >
         @for (option of resSchema.options(); track option.value) {
           <mat-option [value]="option.value">{{ option.label }}</mat-option>
@@ -122,7 +114,6 @@
         multiple
         [formField]="resSchema.formField"
         [placeholder]="'select.placeholder' | transloco"
-        [errorStateMatcher]="errorMatcher"
       >
         @for (option of resSchema.options(); track option.value) {
           <mat-option [value]="option.value">{{ option.label }}</mat-option>

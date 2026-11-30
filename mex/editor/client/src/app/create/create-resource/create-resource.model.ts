@@ -1,9 +1,12 @@
 import type z from "zod";
 
+import { LinkFormModelSchema, TextFormModelSchema } from "../../shared/models";
 import {
   BaseResourceSchema,
   ExtractedResourceSchema,
 } from "../../shared/models/generated/resource";
+import { LinkSchema, TextSchema } from "../../shared/models/generated/shared";
+import { formModel } from "../../shared/models/zod-form-model";
 import { recommended } from "../../shared/models/zod-recommended";
 import { reference } from "../../shared/models/zod-reference";
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -87,3 +90,16 @@ export const CreateResourceModelSchema = BaseResourceSchema.extend({
  * Model for the Resource creation page.
  */
 export type CreateResourceModel = z.infer<typeof CreateResourceModelSchema>;
+
+/**
+ * Schema for form of the resource creation page.
+ */
+export const CreateResourceFormModelSchema = formModel(CreateResourceModelSchema, [
+  { replace: LinkSchema, with: LinkFormModelSchema },
+  { replace: TextSchema, with: TextFormModelSchema },
+]);
+
+/**
+ * Model for form of the resource creation page.
+ */
+export type CreateResourceFormModel = z.infer<typeof CreateResourceFormModelSchema>;

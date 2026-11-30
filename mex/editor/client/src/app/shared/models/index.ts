@@ -11,7 +11,8 @@ import { PreviewOrganizationSchema } from "./generated/organization";
 import { PreviewOrganizationalUnitSchema } from "./generated/organizational-unit";
 import { PreviewPersonSchema } from "./generated/person";
 import type { LinkLanguage, TextLanguage } from "./generated/shared";
-import { LinkLanguageSchema, TextLanguageSchema } from "./generated/shared";
+import { LinkLanguageSchema, LinkSchema, TextLanguageSchema, TextSchema } from "./generated/shared";
+import { formModel } from "./zod-form-model";
 
 /**
  * UnionSchema for all preview items.
@@ -88,3 +89,22 @@ export function asTextLanguage(value: string): TextLanguage {
   const result = TextLanguageSchema.safeParse(value);
   return result.success ? result.data : "de";
 }
+
+/**
+ * Schema for link in forms.
+ */
+export const LinkFormModelSchema = formModel(LinkSchema);
+
+/**
+ * Model for link in forms.
+ */
+export type LinkFormModel = z.infer<typeof LinkFormModelSchema>;
+
+/**
+ * Schema for text in forms.
+ */
+export const TextFormModelSchema = formModel(TextSchema);
+/**
+ * Model for text in forms.
+ */
+export type TextFormModel = z.infer<typeof TextFormModelSchema>;

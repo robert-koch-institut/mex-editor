@@ -6,7 +6,7 @@ import { translateSignal } from "@jsverse/transloco";
 import { ConceptLookups } from "../../concept-lookups.service";
 import { type LinkLanguage } from "../../models/generated/shared";
 
-type MaybeNullabelLinkLanguage<T extends true | false> = T extends true
+type MaybeNullableLinkLanguage<T extends true | false> = T extends true
   ? LinkLanguage | null
   : LinkLanguage;
 
@@ -20,9 +20,9 @@ type MaybeNullabelLinkLanguage<T extends true | false> = T extends true
  * Component to select a link language with a drop down menu.
  */
 export class LinkLanguageMenu<T extends true | false = false> {
-  readonly language = input.required<MaybeNullabelLinkLanguage<T>>();
+  readonly language = input.required<MaybeNullableLinkLanguage<T>>();
   readonly nullable = input<T>(false as T);
-  readonly languageSelected = output<MaybeNullabelLinkLanguage<T>>();
+  readonly languageSelected = output<MaybeNullableLinkLanguage<T>>();
 
   private readonly lookups = inject(ConceptLookups);
   private readonly noneLanguageLabel = translateSignal("language.none");
@@ -34,6 +34,6 @@ export class LinkLanguageMenu<T extends true | false = false> {
   readonly disabled = input<boolean>(false);
 
   onLanguageSelected(value: LinkLanguage | null) {
-    this.languageSelected.emit(value as MaybeNullabelLinkLanguage<T>);
+    this.languageSelected.emit(value as MaybeNullableLinkLanguage<T>);
   }
 }

@@ -5,10 +5,11 @@ import {
   CreateOrPreviewContactPointSchema,
   CreateOrPreviewOrganizationSchema,
   CreateOrPreviewPersonSchema,
+  LinkFormModelSchema,
+  TextFormModelSchema,
 } from "../shared/models";
 import { ActivityTypeSchema, ExtractedActivitySchema } from "../shared/models/generated/activity";
 import { PreviewOrganizationalUnitSchema } from "../shared/models/generated/organizational-unit";
-import { LinkSchema, TextSchema } from "../shared/models/generated/shared";
 import { recommended } from "../shared/models/zod-recommended";
 
 /**
@@ -17,8 +18,8 @@ import { recommended } from "../shared/models/zod-recommended";
 export const FastTrackActivityModelSchema = z.object({
   $type: z.literal("FastTrackActivityModel"),
   // required fields
-  title: TextSchema.shape.value,
-  abstract: TextSchema.shape.value,
+  title: TextFormModelSchema.shape.value,
+  abstract: TextFormModelSchema.shape.value,
   contact: z
     .union([
       CreateOrPreviewPersonSchema,
@@ -37,7 +38,7 @@ export const FastTrackActivityModelSchema = z.object({
   start: recommended(ExtractedActivitySchema.shape.start.unwrap().element.nullable()),
   end: recommended(ExtractedActivitySchema.shape.end.unwrap().element.nullable()),
   funderOrCommissioner: recommended(CreateOrPreviewOrganizationSchema.array()),
-  website: recommended(z.array(LinkSchema)),
+  website: recommended(z.array(LinkFormModelSchema)),
 
   // optional fields
 });

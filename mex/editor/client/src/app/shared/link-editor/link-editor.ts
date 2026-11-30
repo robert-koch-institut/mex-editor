@@ -1,117 +1,38 @@
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import type { ElementRef } from "@angular/core";
 import {
   Component,
+  computed,
   effect,
+  inject,
   input,
-  linkedSignal,
-  model,
   output,
+  signal,
   untracked,
   viewChild,
 } from "@angular/core";
-import {
-  disabled,
-  form,
-  FormField,
-  FormRoot,
-  type FormValueControl,
-  readonly,
-  validateStandardSchema,
-} from "@angular/forms/signals";
+import type { Field, FieldTree } from "@angular/forms/signals";
+import { disabled, form, FormField, readonly } from "@angular/forms/signals";
 import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatIconModule } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
 import { TranslocoDirective } from "@jsverse/transloco";
-import z from "zod";
 
 import { FieldErrors } from "../field-errors/field-errors";
-import { addFieldLabelKeysAndDescriptionKeys } from "../field-metadata.pipe";
-import { MexErrorStateMatcher } from "../mex-error-state-matcher";
-import { asLinkLanguage } from "../models";
-import type { Link, LinkLanguage } from "../models/generated/shared";
-import { LinkSchema } from "../models/generated/shared";
+import type { LinkFormModel } from "../models";
+import type { LinkLanguage } from "../models/generated/shared";
+import type { MaybeNull } from "../nullable-form-value-control";
+import { NullableFormValueControl } from "../nullable-form-value-control";
+import { NullableStringAccessor } from "../zod-field-editor/null-accessor";
 import { LinkLanguageMenu } from "./link-language-menu/link-language-menu";
-
-function draftField(inner: z.ZodType) {
-  return z.string().superRefine((value, ctx) => {
-    const result = inner.safeParse(value === "" ? null : value);
-    if (!result.success) {
-      for (const issue of result.error.issues) {
-        ctx.addIssue({ code: "custom", message: issue.message });
-      }
-    }
-  });
-}
-
-const LinkDraftSchema = z.object({
-  language: draftField(LinkSchema.shape.language),
-  title: draftField(LinkSchema.shape.title),
-  url: LinkSchema.shape.url,
-});
-
-type LinkDraft = z.infer<typeof LinkDraftSchema>;
-
-/**
- * Converts a link to a draft link to be used in the form. Empty strings are used for null and undefined values.
- * @param link The link to convert.
- * @returns The draft link.
- */
-export function toDraft(link: Link | null | undefined): LinkDraft {
-  return {
-    language: (link?.language as LinkLanguage | null | undefined) ?? "",
-    title: link?.title ?? "",
-    url: link?.url ?? "",
-  };
-}
-
-/**
- * Checks if a draft is empty. A draft is considered empty if all its fields are empty strings.
- * @param d The draft to check.
- * @returns Returns true if the draft is empty; otherwise false.
- */
-export function isEmptyDraft(d: LinkDraft): boolean {
-  return d.language === "" && d.title === "" && d.url === "";
-}
-
-/**
- * Converts a draft link back to a link. Empty strings are converted to null values. If the draft is empty and nullable is true, null is returned.
- * @param d The draft to convert.
- * @param nullable Define is null is allowed.
- * @returns Returns the link or null if the draft is empty and nullable is true.
- */
-export function fromDraft(d: LinkDraft, nullable: boolean): Link | null {
-  if (nullable && isEmptyDraft(d)) {
-    return null;
-  }
-  return {
-    language: d.language === "" ? null : (d.language as Link["language"]),
-    title: d.title === "" ? null : d.title,
-    url: d.url,
-  };
-}
-
-/**
- * Checks if both drafts are the same (comparing their values).
- * @param a The first draft to compare.
- * @param b The second draft to compare.
- * @returns Returns true if both drafts are the same; otherwise false.
- */
-export function sameDraft(a: LinkDraft, b: LinkDraft): boolean {
-  return a.language === b.language && a.title === b.title && a.url === b.url;
-}
 
 @Component({
   selector: "mex-link-editor",
   imports: [
     FieldErrors,
     FormField,
-    FormRoot,
     LinkLanguageMenu,
     MatFormFieldModule,
-    MatIconModule,
     MatInput,
+    NullableStringAccessor,
     TranslocoDirective,
   ],
   templateUrl: "./link-editor.html",
@@ -120,58 +41,101 @@ export function sameDraft(a: LinkDraft, b: LinkDraft): boolean {
 /**
  * Component to edit link objects.
  */
-export class LinkEditor implements FormValueControl<Link | null> {
-  readonly value = model<Link | null>({ url: "" });
-
-  readonly nullable = input(false);
+export class LinkEditor<TNullable extends boolean = false> extends NullableFormValueControl<
+  LinkFormModel,
+  TNullable
+> {
   readonly disabled = input(false);
   readonly readonly = input(false);
-  readonly touched = input(false);
   readonly touch = output<void>();
 
-  protected readonly errorMatcher = new MexErrorStateMatcher();
-
-  protected readonly focusInput = viewChild.required<ElementRef<HTMLInputElement>>("focusInput");
-  focus(): void {
-    this.focusInput().nativeElement.focus();
-  }
-  private readonly draft = linkedSignal<Link | null, LinkDraft>({
-    source: () => this.value(),
-    computation: (link) => toDraft(link),
-    equal: sameDraft,
+  private readonly formField = inject(FormField<LinkFormModel | null>);
+  private readonly tree = computed(() => {
+    const field = this.formField.field() as Field<LinkFormModel, string>;
+    return field().fieldTree as FieldTree<LinkFormModel, string, "writable">;
   });
 
-  protected readonly linkForm = form(this.draft, (s) => {
-    validateStandardSchema(s, LinkDraftSchema);
-    addFieldLabelKeysAndDescriptionKeys(s, LinkDraftSchema, "Link");
-    for (const path of [s.language, s.title, s.url]) {
-      disabled(path, { when: () => this.disabled() });
-      readonly(path, { when: () => this.readonly() });
-    }
+  private readonly placeholder = signal<{ url: string; title: string | null }>({
+    url: "",
+    title: null,
   });
+  private readonly placeholderForm = form(this.placeholder, (path) => {
+    disabled(path, { when: () => this.disabled() });
+    readonly(path, { when: () => this.readonly() });
+  });
+
+  protected readonly urlField = computed((): FieldTree<string> => {
+    this.value();
+    const outer: FieldTree<string> | undefined = this.tree().url;
+    return outer ?? this.placeholderForm.url;
+  });
+  protected readonly titleField = computed((): FieldTree<string | null | undefined> => {
+    this.value();
+    const outer: FieldTree<string | null | undefined> | undefined = this.tree().title;
+    return outer ?? this.placeholderForm.title;
+  });
+  protected readonly languageField = computed(
+    (): FieldTree<LinkLanguage | null | undefined> | undefined => {
+      this.value();
+      return this.tree().language;
+    },
+  );
+
+  protected readonly language = computed(() => this.value()?.language ?? null);
+
+  private readonly focusInput = viewChild.required<ElementRef<HTMLInputElement>>("focusInput");
+
+  private hadContent = false;
 
   constructor() {
+    super();
+    // The user typed into a placeholder: write it into the object. The input then moves to its sub-field.
     effect(() => {
-      const touched = this.touched();
+      const draft = this.placeholder();
+      if (draft.url === "" && draft.title === null) return;
       untracked(() => {
-        if (touched) {
-          this.linkForm().markAsTouched();
-        }
+        const current = this.value();
+        this.value.set({
+          ...current,
+          url: draft.url !== "" ? draft.url : (current?.url ?? ""),
+          title: draft.title ?? current?.title ?? null,
+          language: current?.language ?? null,
+        });
+        this.placeholder.set({ url: "", title: null });
       });
     });
 
+    // The user emptied the link: emit null (see TextEditor).
     effect(() => {
-      const draft = this.draft();
-      const current = untracked(this.value);
-      // null, undefined and an empty link all look the same in the draft: nothing to write.
-      if (sameDraft(draft, toDraft(current))) {
+      const current = this.value();
+      const empty =
+        current === null ||
+        (current.url === "" &&
+          (current.title ?? null) === null &&
+          (current.language ?? null) === null);
+      if (!empty) {
+        this.hadContent = true;
         return;
       }
-      this.value.set(fromDraft(draft, untracked(this.nullable)));
+      if (current !== null && this.hadContent && this.nullable()) {
+        this.hadContent = false;
+        untracked(() => this.value.set(null as MaybeNull<LinkFormModel, TNullable>));
+      }
     });
   }
 
-  asLinkLanguage(value: string, nullable = true) {
-    return value === "" && nullable ? null : asLinkLanguage(value);
+  focus(options?: FocusOptions): void {
+    this.focusInput().nativeElement.focus(options);
+  }
+
+  protected selectLanguage(language: LinkLanguage | null): void {
+    const current = this.value();
+    this.value.set({
+      ...current,
+      url: current?.url ?? "",
+      title: current?.title ?? null,
+      language,
+    });
+    this.touch.emit();
   }
 }

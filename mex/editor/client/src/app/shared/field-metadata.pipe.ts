@@ -10,6 +10,7 @@ import type {
 import { applyEach, createMetadataKey, metadata } from "@angular/forms/signals";
 import type { z } from "zod";
 
+import { LinkFormModelSchema, TextFormModelSchema } from "./models";
 import { LinkSchema, TextSchema } from "./models/generated/shared";
 
 const fieldLabelKeyMetadataKey = createMetadataKey<string>();
@@ -74,7 +75,6 @@ function addKeys(path: SchemaPath<unknown>, schema: AnySchema, key: string): voi
     addPropertyKeys(path, def.shape, key);
   } else if (def.type === "array" && def.element) {
     const element = def.element;
-    // Items teilen sich den Key des Arrays (kein zusätzliches Segment).
     applyEach(path as SchemaPath<unknown[]>, (item) => {
       addKeys(item as SchemaPath<unknown>, element, key);
     });
@@ -87,9 +87,9 @@ function addPropertyKeys(
   prefix: string,
 ): void {
   const children = path as unknown as Record<string, SchemaPath<unknown>>;
-  if (shape === TextSchema.shape) {
+  if (shape === TextSchema.shape || shape === TextFormModelSchema.shape) {
     prefix = "Text";
-  } else if (shape === LinkSchema.shape) {
+  } else if (shape === LinkSchema.shape || shape === LinkFormModelSchema.shape) {
     prefix = "Link";
   }
 

@@ -29,3 +29,13 @@ export function mexMeta<T extends z.ZodType>(schema: T, value: MexMeta) {
   const sourceMeta = schema.meta();
   return schema.meta({ ...sourceMeta, ...value });
 }
+
+/**
+ * Copies the mexMeta from one schema to another.
+ * @param toSchema The schema where mexMeta will be copied to.
+ * @param fromSchema The schema where mexMeta is copied from.
+ * @returns The @argument toSchema including mexMeta from the @argument fromSchema.
+ */
+export function copyMexMeta(toSchema: z.ZodType, fromSchema: z.ZodType): z.ZodType {
+  return mexMeta(toSchema, fromSchema.meta() ?? {});
+}

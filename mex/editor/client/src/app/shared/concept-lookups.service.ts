@@ -1,7 +1,7 @@
 import { httpResource } from "@angular/common/http";
 import type { Signal } from "@angular/core";
 import { computed, inject, Injectable } from "@angular/core";
-import { TranslocoService } from "@jsverse/transloco";
+import { translateSignal, TranslocoService } from "@jsverse/transloco";
 
 import type { Concept } from "./models/concept";
 import type { LinkLanguage, TextLanguage } from "./models/generated/shared";
@@ -71,23 +71,36 @@ export class ConceptLookups {
   healthCategoryOptions = this.buildConceptOptions("health-category");
   dataProcessingStateOptions = this.buildConceptOptions("data-processing-state");
 
+  protected buildLanguageTranslations(): Record<string, Signal<string>> {
+    const allLanguages = new Set<string>([
+      ...TextLanguageSchema.options.flat(),
+      ...LinkLanguageSchema.options.flat(),
+    ]);
+
+    const languageSignals = Array.from(
+      allLanguages,
+      (lang) => [lang, translateSignal(`language.${lang}`)] as const,
+    );
+
+    return Object.fromEntries(languageSignals);
+  }
+
+  private readonly languageTranslations = this.buildLanguageTranslations();
   textLanguageOptions = computed(() => {
-    const lang = this.transloco.activeLang();
     return TextLanguageSchema.options.map(
       (x) =>
         ({
-          label: this.transloco.translate(`language.${x}`, {}, lang),
+          label: this.languageTranslations[x](),
           value: x,
           data: x,
         }) as TextLanguageLookup,
     );
   });
   linkLanguageOptions = computed(() => {
-    const lang = this.transloco.activeLang();
     return LinkLanguageSchema.options.map(
       (x) =>
         ({
-          label: this.transloco.translate(`language.${x}`, {}, lang),
+          label: this.languageTranslations[x](),
           value: x,
           data: x,
         }) as LinkLanguageLookup,
@@ -100,7 +113,7 @@ export class ConceptLookups {
       value: x.identifier,
       data: x,
       label: this.labelPipe.transform(x, currentLang),
-    })); // this.lookupPipe.transform(x, currentLang));
+    }));
     return lookups.sort((a, b) => a.label.localeCompare(b.label));
   }
 

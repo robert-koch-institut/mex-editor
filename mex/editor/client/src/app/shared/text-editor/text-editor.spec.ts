@@ -4,8 +4,8 @@ import { TestBed } from "@angular/core/testing";
 import { TextEditor } from "./text-editor";
 
 describe("TextEditor", () => {
-  let component: TextEditor;
-  let fixture: ComponentFixture<TextEditor>;
+  let component: TextEditor<boolean>;
+  let fixture: ComponentFixture<TextEditor<boolean>>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

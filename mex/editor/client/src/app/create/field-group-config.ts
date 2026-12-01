@@ -1,7 +1,23 @@
+import type { BaseActivity } from "../shared/models/generated/activity";
+import type { BaseResource } from "../shared/models/generated/resource";
+
+interface CategoryGroup<T> {
+  categories: {
+    id: string;
+    properties: (keyof T)[];
+    title: string;
+  }[];
+}
+
+interface CategoryGroupConfig {
+  activity: CategoryGroup<BaseActivity>;
+  resource: CategoryGroup<BaseResource>;
+}
+
 /**
  * Config for groups or fields by type.
  */
-export const groupConf = {
+export const groupConf: CategoryGroupConfig = {
   activity: {
     categories: [
       {
@@ -31,85 +47,13 @@ export const groupConf = {
       },
       {
         id: "relatedResources",
-        properties: ["isPartOfActivity", "succeeds", "relatedActivity", "wasGeneratedBy"],
+        properties: ["isPartOfActivity", "succeeds", "relatedActivity" /*"wasGeneratedBy"*/],
         title: "Related Resources",
       },
       {
         id: "contact",
         properties: ["contact"],
         title: "Contact",
-      },
-    ],
-  },
-  bibliographicResource: {
-    categories: [
-      {
-        id: "general",
-        properties: [
-          "alternativeTitle",
-          "language",
-          "abstract",
-          "bibliographicResourceType",
-          "issued",
-          "title",
-        ],
-        title: "General",
-      },
-      {
-        id: "creators",
-        properties: ["creator", "contributingUnit"],
-        title: "Creators",
-      },
-      {
-        id: "keywords",
-        properties: ["keyword"],
-        title: "Keywords",
-      },
-      {
-        id: "titleProper",
-        properties: [
-          "journal",
-          "issue",
-          "volume",
-          "titleOfBook",
-          "subtitle",
-          "titleOfSeries",
-          "volumeOfSeries",
-          "section",
-        ],
-        title: "Title Proper",
-      },
-      {
-        id: "imprint",
-        properties: [
-          "publisher",
-          "publicationPlace",
-          "publicationYear",
-          "edition",
-          "pages",
-          "isbnIssn",
-        ],
-        title: "Imprint",
-      },
-      {
-        id: "editor",
-        properties: ["editor", "editorOfSeries"],
-        title: "Editor",
-      },
-      {
-        id: "relatedResources",
-        properties: ["publication"],
-        title: "Related Resources",
-      },
-      {
-        id: "access",
-        properties: ["accessRestriction", "doi", "alternateIdentifier", "repositoryURL", "license"],
-        title: "Access & Usage Rights",
-      },
-      {
-        id: "files",
-        properties: ["distribution"],
-        title: "Files",
       },
     ],
   },
@@ -221,7 +165,7 @@ export const groupConf = {
       },
       {
         id: "variables",
-        properties: ["usedIn"],
+        properties: [/* "usedIn" */],
         title: "Variables",
       },
     ],

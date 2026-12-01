@@ -2,16 +2,23 @@ import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatMenuHarness } from "@angular/material/menu/testing";
 
+import { ConceptLookups } from "../../concept-lookups.service";
 import { TextLanguageSchema } from "../../models/generated/shared";
 import { TextLanguageMenu } from "./text-language-menu";
 
+const options = [TextLanguageSchema.def.entries.de, TextLanguageSchema.def.entries.en];
+
+const conceptOptionsStub = {
+  textLanguageOptions: () => options.map((x) => ({ value: x, label: x, data: x })),
+};
+
 describe("TextLanguageMenu", () => {
   let fixture: ComponentFixture<TextLanguageMenu>;
-  const options = Object.values(TextLanguageSchema.def.entries);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TextLanguageMenu],
+      providers: [{ provide: ConceptLookups, useValue: conceptOptionsStub }],
     }).compileComponents();
     fixture = TestBed.createComponent(TextLanguageMenu<false>);
     fixture.componentRef.setInput("language", options[0]);
@@ -45,7 +52,7 @@ describe("TextLanguageMenu", () => {
 
 describe("TextLanguageMenu as nullable", () => {
   let fixture: ComponentFixture<TextLanguageMenu<true>>;
-  const options = [...Object.values(TextLanguageSchema.def.entries), null];
+  const nullableOptions = [...options, null];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -69,10 +76,10 @@ describe("TextLanguageMenu as nullable", () => {
     const menu = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatMenuHarness);
     await menu.open();
     const items = await menu.getItems();
-    expect(items).toHaveLength(options.length);
+    expect(items).toHaveLength(nullableOptions.length);
 
-    await items[options.length - 1].click();
-    expect(selected).toEqual([options[options.length - 1]]);
+    await items[nullableOptions.length - 1].click();
+    expect(selected).toEqual([nullableOptions[nullableOptions.length - 1]]);
   });
 
   it("disables the trigger when disabled", async () => {

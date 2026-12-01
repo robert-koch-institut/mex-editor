@@ -2,8 +2,17 @@ import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatMenuHarness } from "@angular/material/menu/testing";
 
+import { ConceptLookups } from "../../concept-lookups.service";
+import { asLinkLanguage } from "../../models";
 import { LinkLanguageSchema } from "../../models/generated/shared";
 import { LinkLanguageMenu } from "./link-language-menu";
+
+const conceptOptionsStub = {
+  linkLanguageOptions: () => [
+    { value: asLinkLanguage("de"), label: "German", data: asLinkLanguage("de") },
+    { value: asLinkLanguage("en"), label: "English", data: asLinkLanguage("en") },
+  ],
+};
 
 describe("LinkLanguageMenu", () => {
   let fixture: ComponentFixture<LinkLanguageMenu>;
@@ -12,6 +21,7 @@ describe("LinkLanguageMenu", () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LinkLanguageMenu],
+      providers: [{ provide: ConceptLookups, useValue: conceptOptionsStub }],
     }).compileComponents();
     fixture = TestBed.createComponent(LinkLanguageMenu<false>);
     fixture.componentRef.setInput("language", options[0]);

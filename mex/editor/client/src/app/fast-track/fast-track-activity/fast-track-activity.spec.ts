@@ -23,7 +23,11 @@ import { FastTrackActivity } from "./fast-track-activity";
 const ACTIVITY_TYPE_ID = ActivityTypeSchema.enum["https://mex.rki.de/item/activity-type-1"];
 
 const conceptOptionsStub = {
-  activityTypeOptions: () => [{ id: ACTIVITY_TYPE_ID, label: "Type 1" }],
+  activityTypeOptions: () => [{ value: ACTIVITY_TYPE_ID, label: "Type 1", data: ACTIVITY_TYPE_ID }],
+  linkLanguageOptions: () => [
+    { value: asLinkLanguage("de"), label: "German", data: asLinkLanguage("de") },
+    { value: asLinkLanguage("en"), label: "English", data: asLinkLanguage("en") },
+  ],
 };
 
 function createId(identifier: string): string {
@@ -86,6 +90,7 @@ function setNativeValue(
   input.value = value;
   input.dispatchEvent(new Event("input"));
   input.dispatchEvent(new Event("change"));
+  input.dispatchEvent(new Event("blur"));
   fixture.detectChanges();
 }
 
@@ -135,7 +140,7 @@ describe("FastTrackActivity", () => {
   });
 
   function fillEveryRequiredField() {
-    const title = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+    const title = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
     setNativeValue(fixture, title, "A valid title");
     const abstract = fieldsetEl(fixture, "abstract").query(By.css("textarea")).nativeElement;
     setNativeValue(fixture, abstract, "A valid abstract");
@@ -170,7 +175,7 @@ describe("FastTrackActivity", () => {
 
   describe("free-text fields", () => {
     it("captures the title", () => {
-      const input = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+      const input = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
       setNativeValue(fixture, input, "Sentinel surveillance project");
       expect(component.model().title).toBe("Sentinel surveillance project");
     });
@@ -377,7 +382,7 @@ describe("FastTrackActivity", () => {
 
     it("is invalid when title is empty", () => {
       fillEveryRequiredField();
-      const title = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+      const title = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
       setNativeValue(fixture, title, "");
       expect(component.activityForm().valid()).toBe(false);
     });
@@ -412,7 +417,7 @@ describe("FastTrackActivity", () => {
 
   describe("fills every wired field and checks the whole model", () => {
     it("ends up with the expected model after filling every field the UI currently supports", async () => {
-      const title = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+      const title = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
       setNativeValue(fixture, title, "Sentinel surveillance project");
       const shortName = fieldsetEl(fixture, "shortName").query(By.css("input")).nativeElement;
       setNativeValue(fixture, shortName, "SSP");
@@ -541,7 +546,7 @@ describe("FastTrackActivity", () => {
 
       await submitForm();
 
-      const titleInput = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+      const titleInput = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
       expect(document.activeElement).toBe(titleInput);
     });
 
@@ -615,7 +620,7 @@ describe("FastTrackActivity", () => {
     };
 
     it("prevents the default action for Enter in single-line inputs (no accidental submit)", () => {
-      const input = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+      const input = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
       expect(pressEnter(input).defaultPrevented).toBe(true);
     });
 

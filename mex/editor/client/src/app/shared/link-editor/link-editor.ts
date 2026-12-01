@@ -10,7 +10,7 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
-import type { Field, FieldTree } from "@angular/forms/signals";
+import type { FieldTree } from "@angular/forms/signals";
 import { disabled, form, FormField, readonly } from "@angular/forms/signals";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
@@ -19,9 +19,9 @@ import { TranslocoDirective } from "@jsverse/transloco";
 import { FieldErrors } from "../field-errors/field-errors";
 import type { LinkFormModel } from "../models";
 import type { LinkLanguage } from "../models/generated/shared";
+import { NullableStringAccessor } from "../null-accessor";
 import type { MaybeNull } from "../nullable-form-value-control";
 import { NullableFormValueControl } from "../nullable-form-value-control";
-import { NullableStringAccessor } from "../zod-field-editor/null-accessor";
 import { LinkLanguageMenu } from "./link-language-menu/link-language-menu";
 
 @Component({
@@ -51,8 +51,8 @@ export class LinkEditor<TNullable extends boolean = false> extends NullableFormV
 
   private readonly formField = inject(FormField<LinkFormModel | null>);
   private readonly tree = computed(() => {
-    const field = this.formField.field() as Field<LinkFormModel, string>;
-    return field().fieldTree as FieldTree<LinkFormModel, string, "writable">;
+    const field = this.formField.field();
+    return field().fieldTree as FieldTree<LinkFormModel>;
   });
 
   private readonly placeholder = signal<{ url: string; title: string | null }>({

@@ -65,10 +65,10 @@ import {
   yearPattern,
 } from "../models/generated/shared";
 import type { ReferenceType } from "../models/zod-reference";
+import { NullableNumberAccessor, NullableStringAccessor } from "../null-accessor";
 import { ReferenceSelect } from "../reference-select/reference-select";
 import { TextEditor } from "../text-editor/text-editor";
 import { createEmptyValue, unwrapDetailed } from "../zod-util";
-import { NullableNumberAccessor, NullableStringAccessor } from "./null-accessor";
 import { ZodObjectEditor } from "./zod-object-editor/zod-object-editor";
 
 interface EnumLookup {

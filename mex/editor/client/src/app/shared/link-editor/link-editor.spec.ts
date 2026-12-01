@@ -4,55 +4,32 @@ import { disabled, form, FormField } from "@angular/forms/signals";
 import { By } from "@angular/platform-browser";
 import { TranslocoTestingModule } from "@jsverse/transloco";
 
-import type { Link } from "../models/generated/shared";
+import { ConceptLookups } from "../concept-lookups.service";
+import { asLinkLanguage, type LinkFormModel } from "../models";
 import { LinkLanguageSchema } from "../models/generated/shared";
-import { fromDraft, isEmptyDraft, LinkEditor, sameDraft, toDraft } from "./link-editor";
+import type { MaybeNull } from "../nullable-form-value-control";
+import { LinkEditor } from "./link-editor";
 import { LinkLanguageMenu } from "./link-language-menu/link-language-menu";
-
-describe("draft helpers", () => {
-  it("maps null, undefined and missing fields to the same empty draft", () => {
-    const empty = { language: "", title: "", url: "" };
-    expect(toDraft(null)).toEqual(empty);
-    expect(toDraft(undefined)).toEqual(empty);
-    expect(toDraft({ url: "" })).toEqual(empty);
-  });
-
-  it("detects empty drafts", () => {
-    expect(isEmptyDraft({ language: "", title: "", url: "" })).toBe(true);
-    expect(isEmptyDraft({ language: "", title: "x", url: "" })).toBe(false);
-  });
-
-  it("converts empty strings back to null", () => {
-    expect(fromDraft({ language: "", title: "", url: "https://a.de" }, false)).toEqual({
-      language: null,
-      title: null,
-      url: "https://a.de",
-    });
-  });
-
-  it("returns null for an empty draft only when nullable", () => {
-    const empty = { language: "", title: "", url: "" };
-    expect(fromDraft(empty, true)).toBeNull();
-    expect(fromDraft(empty, false)).toEqual({ language: null, title: null, url: "" });
-  });
-
-  it("compares drafts by value", () => {
-    const a = { language: "", title: "t", url: "u" };
-    expect(sameDraft(a, { ...a })).toBe(true);
-    expect(sameDraft(a, { ...a, url: "v" })).toBe(false);
-  });
-});
 
 @Component({
   imports: [FormField, LinkEditor],
   template: `<mex-link-editor [formField]="f.link" [nullable]="nullable()" />`,
 })
 class HostComponent {
-  readonly model = signal<{ link: Link | null }>({ link: { url: "https://example.org" } });
+  readonly model = signal<{ link: MaybeNull<LinkFormModel> }>({
+    link: { url: "https://example.org", title: null, language: null },
+  });
   readonly nullable = signal(false);
   readonly isDisabled = signal(false);
   readonly f = form(this.model, (p) => disabled(p.link, { when: () => this.isDisabled() }));
 }
+
+const conceptOptionsStub = {
+  linkLanguageOptions: () => [
+    { value: asLinkLanguage("de"), label: "German", data: asLinkLanguage("de") },
+    { value: asLinkLanguage("en"), label: "English", data: asLinkLanguage("en") },
+  ],
+};
 
 describe("LinkEditor", () => {
   let fixture: ComponentFixture<HostComponent>;
@@ -68,6 +45,7 @@ describe("LinkEditor", () => {
           translocoConfig: { availableLangs: ["en"], defaultLang: "en" },
         }),
       ],
+      providers: [{ provide: ConceptLookups, useValue: conceptOptionsStub }],
     }).compileComponents();
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
@@ -118,7 +96,7 @@ describe("LinkEditor", () => {
   });
 
   it("updates the inputs when the model changes from outside", async () => {
-    host.model.set({ link: { url: "https://other.org", title: "Other" } });
+    host.model.set({ link: { url: "https://other.org", title: "Other", language: null } });
     await fixture.whenStable();
     expect(urlInput().value).toBe("https://other.org");
     expect(titleInput().value).toBe("Other");

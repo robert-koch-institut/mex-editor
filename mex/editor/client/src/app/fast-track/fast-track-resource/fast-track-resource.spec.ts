@@ -34,16 +34,23 @@ const RESOURCE_TYPE_ID =
 const RESOURCE_CREATION_METHOD_ID =
   ResourceCreationMethodSchema.enum["https://mex.rki.de/item/resource-creation-method-1"];
 const FREQUENCY_ID = FrequencySchema.enum["https://mex.rki.de/item/frequency-1"];
+const ACCESS_RESTRICTION_ID =
+  AccessRestrictionSchema.enum["https://mex.rki.de/item/access-restriction-1"];
 
 const conceptOptionsStub = {
-  themeOptions: () => [{ id: THEME_ID, label: "Theme 1" }],
-  resourceTypeGeneralOptions: () => [{ id: RESOURCE_TYPE_ID, label: "Type 1" }],
-  resourceCreationMethodOptions: () => [{ id: RESOURCE_CREATION_METHOD_ID, label: "Method 1" }],
-  frequencyOptions: () => [{ id: FREQUENCY_ID, label: "Frequency 1" }],
+  themeOptions: () => [{ value: THEME_ID, label: "Theme 1", data: THEME_ID }],
+  resourceTypeGeneralOptions: () => [
+    { value: RESOURCE_TYPE_ID, label: "Type 1", data: RESOURCE_TYPE_ID },
+  ],
+  resourceCreationMethodOptions: () => [
+    { value: RESOURCE_CREATION_METHOD_ID, label: "Method 1", data: RESOURCE_CREATION_METHOD_ID },
+  ],
+  frequencyOptions: () => [{ value: FREQUENCY_ID, label: "Frequency 1", data: FREQUENCY_ID }],
   accessRestrictionOptions: () => [
     {
-      id: AccessRestrictionSchema.enum["https://mex.rki.de/item/access-restriction-1"],
+      value: ACCESS_RESTRICTION_ID,
       label: "Restriction 1",
+      data: ACCESS_RESTRICTION_ID,
     },
   ],
 };

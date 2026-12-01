@@ -10,7 +10,7 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
-import type { Field, FieldTree } from "@angular/forms/signals";
+import type { FieldTree } from "@angular/forms/signals";
 import { disabled, form, FormField, readonly } from "@angular/forms/signals";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
@@ -53,8 +53,8 @@ export class TextEditor<TNullable extends boolean = false> extends NullableFormV
   private readonly formField = inject(FormField<TextFormModel | null>);
 
   private readonly tree = computed(() => {
-    const field = this.formField.field() as Field<TextFormModel, string>;
-    return field().fieldTree as FieldTree<TextFormModel, string, "writable">;
+    const field = this.formField.field();
+    return field().fieldTree as FieldTree<TextFormModel>;
   });
 
   private readonly placeholder = signal({ value: "" });
@@ -65,7 +65,6 @@ export class TextEditor<TNullable extends boolean = false> extends NullableFormV
 
   // Sub-fields appear and disappear with the value. Property access on a field tree is not
   // reactive, so these computeds read `value()` to be re-evaluated when the value changes.
-  // `FieldTree<Text>` says the sub-fields always exist, but they do not while the value is `null`.
   protected readonly valueField = computed((): FieldTree<string> => {
     this.value();
     const outer: FieldTree<string> | undefined = this.tree().value;

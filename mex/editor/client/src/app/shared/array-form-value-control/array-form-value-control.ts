@@ -15,6 +15,7 @@ import { FORM_FIELD } from "@angular/forms/signals";
 import { MatIconButton } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
 
+import type { MaybeNull } from "../nullable-form-value-control";
 import { NullableFormValueControl } from "../nullable-form-value-control";
 
 /**
@@ -23,7 +24,7 @@ import { NullableFormValueControl } from "../nullable-form-value-control";
 export interface ArrayItemContext<T> {
   $implicit: Field<T>;
   field: Field<T>;
-  value: T | null;
+  value: T;
   index: number;
   first: boolean;
   last: boolean;
@@ -76,7 +77,9 @@ export class ArrayFormValueControl<
 
   // Throws NG0201 if used without [formField]. That is intended.
   private readonly formField = inject(FORM_FIELD);
-  private readonly tree = computed(() => this.formField.field() as unknown as FieldTree<T[]>);
+  private readonly tree = computed(
+    () => this.formField.field() as unknown as FieldTree<MaybeNull<T, TNullable>[]>,
+  );
 
   // --- Stable row ids (so views and focus survive remove/move) ---
   private nextId = 0;
@@ -92,20 +95,23 @@ export class ArrayFormValueControl<
 
   protected readonly rows = computed(() => {
     const items = this.value();
-    const tree = this.tree();
-    const ids = this.ids();
-    return ids.map((id, index) => {
-      const field = tree[index] as unknown as FieldTree<T>;
-      const context: ArrayItemContext<T> = {
-        $implicit: field,
-        field,
-        value: items ? (items[index] as T) : null,
-        index,
-        first: index === 0,
-        last: index === ids.length - 1,
-      };
-      return { id, context };
-    });
+    if (items) {
+      const tree = this.tree();
+      const ids = this.ids();
+      return ids.map((id, index) => {
+        const field = tree[index] as unknown as FieldTree<T>;
+        const context: ArrayItemContext<T> = {
+          $implicit: field,
+          field,
+          value: items[index] as T,
+          index,
+          first: index === 0,
+          last: index === ids.length - 1,
+        };
+        return { id, context };
+      });
+    }
+    return [];
   });
 
   protected readonly editable = computed(() => !this.disabled() && !this.readonly());

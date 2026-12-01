@@ -1,7 +1,13 @@
 <div class="text-editor" role="group" *transloco="let t">
   <mat-form-field class="title w-100">
     <mat-label>{{ t("Text.value") }}</mat-label>
-    <input matInput #focusInput [formField]="valueField()" (blur)="touch.emit()" />
+    <input
+      matInput
+      #focusInput
+      [formField]="valueField()"
+      (blur)="touch.emit()"
+      /* [errorStateMatcher]="errorStateMatcher" */
+    />
     <mex-text-language-menu
       matSuffix
       [language]="language()"

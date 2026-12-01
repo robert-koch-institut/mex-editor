@@ -17,6 +17,7 @@ import { MatInputModule } from "@angular/material/input";
 import { TranslocoDirective } from "@jsverse/transloco";
 
 import { FieldErrors } from "../field-errors/field-errors";
+import { MexErrorStateMatcher } from "../mex-error-state-matcher";
 import type { TextFormModel } from "../models";
 import type { TextLanguage } from "../models/generated/shared";
 import type { MaybeNull } from "../nullable-form-value-control";
@@ -46,6 +47,8 @@ export class TextEditor<TNullable extends boolean = false> extends NullableFormV
   readonly disabled = input(false);
   readonly readonly = input(false);
   readonly touch = output<void>();
+
+  readonly errorStateMatcher = new MexErrorStateMatcher();
 
   private readonly formField = inject(FormField<TextFormModel | null>);
 

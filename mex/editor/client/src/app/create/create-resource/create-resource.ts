@@ -1,5 +1,5 @@
 import type { StepperSelectionEvent } from "@angular/cdk/stepper";
-import type { AfterViewInit, Signal } from "@angular/core";
+import type { Signal } from "@angular/core";
 import { Component, computed, inject, input, signal } from "@angular/core";
 import type { Field, ValidationError } from "@angular/forms/signals";
 import {
@@ -64,17 +64,14 @@ export interface FieldGroup {
 /**
  * Component to create a Resource with all fields.
  */
-export class CreateResource implements AfterViewInit {
-  ngAfterViewInit(): void {
-    console.log(this.emptyModel);
-  }
+export class CreateResource {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
 
-  emptyModel = createEmptyValue(CreateResourceFormModelSchema, this.transloco.activeLang);
-
-  model = signal<CreateResourceFormModel>({ ...this.emptyModel, keyword: [] });
+  model = signal<CreateResourceFormModel>(
+    createEmptyValue(CreateResourceFormModelSchema, this.transloco.activeLang()),
+  );
 
   resourceForm = form(
     this.model,

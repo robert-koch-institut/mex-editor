@@ -1,6 +1,5 @@
 /* eslint-disable complexity */
 
-import type { Signal } from "@angular/core";
 import z from "zod";
 
 import type { LinkFormModel, TextFormModel } from "./models";
@@ -55,7 +54,7 @@ export function unwrapDetailed(schema: z.ZodType) {
  */
 export function createEmptyValue<T extends z.ZodType>(
   schema: T,
-  currentLanguage: Signal<string>,
+  currentLanguage: string,
   recursiveCall: typeof createEmptyValue = createEmptyValue,
 ): z.infer<T> {
   const type = schema.def.type as string;
@@ -115,7 +114,7 @@ export function createEmptyValue<T extends z.ZodType>(
     if (schema === (LinkSchema as unknown)) {
       const emptyLink: Link = {
         url: "",
-        language: asLinkLanguage(currentLanguage()),
+        language: asLinkLanguage(currentLanguage),
       };
       return emptyLink as z.infer<T>;
     }
@@ -123,7 +122,7 @@ export function createEmptyValue<T extends z.ZodType>(
     if (schema === (TextSchema as unknown)) {
       const emptyText: Text = {
         value: "",
-        language: asTextLanguage(currentLanguage()),
+        language: asTextLanguage(currentLanguage),
       };
       return emptyText as z.infer<T>;
     }
@@ -132,7 +131,7 @@ export function createEmptyValue<T extends z.ZodType>(
       const emptyLink: LinkFormModel = {
         url: "",
         title: null,
-        language: asLinkLanguage(currentLanguage()),
+        language: asLinkLanguage(currentLanguage),
       };
       return emptyLink as z.infer<T>;
     }
@@ -140,7 +139,7 @@ export function createEmptyValue<T extends z.ZodType>(
     if (schema === (TextFormModelSchema as unknown)) {
       const emptyText: TextFormModel = {
         value: "",
-        language: asTextLanguage(currentLanguage()),
+        language: asTextLanguage(currentLanguage),
       };
       return emptyText as z.infer<T>;
     }

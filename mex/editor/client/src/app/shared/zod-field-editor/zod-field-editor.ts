@@ -438,7 +438,7 @@ export class ZodFieldEditor<T extends z.ZodType> implements FormValueControl<z.i
         $type: "array",
         formField: formField.field() as Field<unknown[]>,
         elementSchema: elementSchema,
-        createNewItem: () => createEmptyValue(elementSchema, this.transloco.activeLang),
+        createNewItem: () => createEmptyValue(elementSchema, this.transloco.activeLang()),
       };
     }
 

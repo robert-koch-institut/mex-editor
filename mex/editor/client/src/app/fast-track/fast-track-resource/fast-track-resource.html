@@ -158,6 +158,7 @@
       <mat-form-field>
         <mat-select
           multiple
+          [formField]="resourceForm.resourceCreationMethod"
           [placeholder]="'select.placeholder' | transloco"
           data-testid="resourceCreationMethod-select"
         >
@@ -176,7 +177,11 @@
       class="one-column-item"
     >
       <mat-form-field class="one-column-item">
-        <mat-select [placeholder]="'select.placeholder' | transloco" data-testid="frequency-select">
+        <mat-select
+          [formField]="resourceForm.accrualPeriodicity"
+          [placeholder]="'select.placeholder' | transloco"
+          data-testid="accrualPeriodicity-select"
+        >
           @for (option of conceptOptions.frequencyOptions(); track option.value) {
             <mat-option [value]="option.value">{{ option.label }}</mat-option>
           }

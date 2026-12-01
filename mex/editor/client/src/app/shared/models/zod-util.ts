@@ -2,13 +2,8 @@
 
 import z from "zod";
 
-import type { LinkFormModel, TextFormModel } from "./models";
-import { asLinkLanguage, asTextLanguage, LinkFormModelSchema, TextFormModelSchema } from "./models";
-import type { Link, Text } from "./models/generated/shared";
-import { LinkSchema, TextSchema } from "./models/generated/shared";
-
 /** Wrapper schemas that only decorate an inner schema and keep the editable shape. */
-export const WRAPPERS = new Set([
+const WRAPPERS = new Set([
   "optional",
   "nullable",
   "default",
@@ -29,9 +24,9 @@ function objectEntries(schema: z.ZodType): { key: string; schema: z.ZodType }[] 
 }
 
 /**
- * Unwraps the given schema and checks for nullable and/or optional wrappers.
+ * Unwraps the given schema and ignores nullable, optional and transitiv wrappers. The result is flagged with information about whether the schema was optional or nullable.
  * @param schema The given schema to unwrap.
- * @returns The unwrapped schema including nullable and optional infos.
+ * @returns The unwrapped schema including nullable and optional informations.
  */
 export function unwrapDetailed(schema: z.ZodType) {
   let unwrapped: z.ZodType = schema;
@@ -48,13 +43,22 @@ export function unwrapDetailed(schema: z.ZodType) {
 }
 
 /**
+ * Unwraps the given schema and ignores nullable, optional and transitiv wrappers.
+ * @param schema The given schema to unwrap
+ * @returns The unwrapped schema.
+ */
+export function unwrap(schema: z.ZodType): z.ZodType {
+  const { unwrapped } = unwrapDetailed(schema);
+  return unwrapped;
+}
+
+/**
  * Creates an empty value for the given zod schema.
  * @param schema The schema to create an empty value for.
  * @returns The empty value for the given schema.
  */
 export function createEmptyValue<T extends z.ZodType>(
   schema: T,
-  currentLanguage: string,
   recursiveCall: typeof createEmptyValue = createEmptyValue,
 ): z.infer<T> {
   const type = schema.def.type as string;
@@ -71,11 +75,11 @@ export function createEmptyValue<T extends z.ZodType>(
     const parsed = schema.safeParse(undefined);
     return parsed.success
       ? parsed.data
-      : (recursiveCall(innerOf(schema), currentLanguage, recursiveCall) as z.infer<T>);
+      : (recursiveCall(innerOf(schema), recursiveCall) as z.infer<T>);
   }
 
   if (type === "readonly" || type === "nonoptional") {
-    return recursiveCall(innerOf(schema), currentLanguage, recursiveCall) as z.infer<T>;
+    return recursiveCall(innerOf(schema), recursiveCall) as z.infer<T>;
   }
 
   if (type === "string") {
@@ -99,11 +103,7 @@ export function createEmptyValue<T extends z.ZodType>(
   }
 
   if (type === "union" && schema instanceof z.ZodUnion) {
-    return recursiveCall(
-      schema.options.at(0) as z.ZodType,
-      currentLanguage,
-      recursiveCall,
-    ) as z.infer<T>;
+    return recursiveCall(schema.options.at(0) as z.ZodType, recursiveCall) as z.infer<T>;
   }
 
   if (type === "array") {
@@ -111,43 +111,10 @@ export function createEmptyValue<T extends z.ZodType>(
   }
 
   if (type === "object") {
-    if (schema === (LinkSchema as unknown)) {
-      const emptyLink: Link = {
-        url: "",
-        language: asLinkLanguage(currentLanguage),
-      };
-      return emptyLink as z.infer<T>;
-    }
-
-    if (schema === (TextSchema as unknown)) {
-      const emptyText: Text = {
-        value: "",
-        language: asTextLanguage(currentLanguage),
-      };
-      return emptyText as z.infer<T>;
-    }
-
-    if (schema === (LinkFormModelSchema as unknown)) {
-      const emptyLink: LinkFormModel = {
-        url: "",
-        title: null,
-        language: asLinkLanguage(currentLanguage),
-      };
-      return emptyLink as z.infer<T>;
-    }
-
-    if (schema === (TextFormModelSchema as unknown)) {
-      const emptyText: TextFormModel = {
-        value: "",
-        language: asTextLanguage(currentLanguage),
-      };
-      return emptyText as z.infer<T>;
-    }
-
     return Object.fromEntries(
       objectEntries(schema).map(({ key, schema: child }) => [
         key,
-        recursiveCall(child, currentLanguage, recursiveCall),
+        recursiveCall(child, recursiveCall),
       ]),
     ) as z.infer<T>;
   }

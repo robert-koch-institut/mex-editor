@@ -16,11 +16,11 @@ import { TranslocoDirective, TranslocoService } from "@jsverse/transloco";
 
 import { FieldCategoryPipe } from "../../shared/field-category-pipe";
 import { FieldError } from "../../shared/field-error/field-error";
-import { addFieldLabelKeysAndDescriptionKeys } from "../../shared/field-metadata.pipe";
+import { addFieldLabelKeysAndDescriptionKeys } from "../../shared/field-metadata";
 import { Fieldset } from "../../shared/fieldset/fieldset";
+import { createNewMexItem } from "../../shared/models";
 import { ValidationErrorMessagePipe } from "../../shared/validation-error-message-pipe";
 import { ZodFieldEditor } from "../../shared/zod-field-editor/zod-field-editor";
-import { createEmptyValue } from "../../shared/zod-util";
 import { groupConf } from "../field-group-config";
 import type { CreateResourceFormModel } from "./create-resource.model";
 import { CreateResourceFormModelSchema } from "./create-resource.model";
@@ -70,7 +70,7 @@ export class CreateResource {
   private readonly transloco = inject(TranslocoService);
 
   model = signal<CreateResourceFormModel>(
-    createEmptyValue(CreateResourceFormModelSchema, this.transloco.activeLang()),
+    createNewMexItem(CreateResourceFormModelSchema, this.transloco.getActiveLang()),
   );
 
   resourceForm = form(

@@ -2,7 +2,7 @@ import { Component, input } from "@angular/core";
 import type { Field } from "@angular/forms/signals";
 
 import { FieldError } from "../field-error/field-error";
-import { FieldMetadataPipe } from "../field-metadata.pipe";
+import { FieldMetadataPipe } from "../field-metadata";
 
 @Component({
   imports: [FieldError, FieldMetadataPipe],

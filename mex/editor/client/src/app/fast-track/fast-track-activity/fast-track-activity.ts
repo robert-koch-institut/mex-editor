@@ -22,7 +22,6 @@ import { FieldCategoryPipe } from "../../shared/field-category-pipe";
 import { Fieldset } from "../../shared/fieldset/fieldset";
 import { LinkEditor } from "../../shared/link-editor/link-editor";
 import { asLinkLanguage } from "../../shared/models";
-import type { Link } from "../../shared/models/generated/shared";
 import { SubmissionError } from "../../shared/models/submission-result";
 import { ReferenceSelect } from "../../shared/reference-select/reference-select";
 import { ToastNotifier } from "../../shared/toasts/toast-notifier";
@@ -125,6 +124,9 @@ export class FastTrackActivity {
     },
   );
 
-  createNewLink = () =>
-    ({ url: "", language: asLinkLanguage(this.transloco.getActiveLang()) }) as Link;
+  createNewLink = () => ({
+    url: "",
+    title: "",
+    language: asLinkLanguage(this.transloco.getActiveLang()),
+  });
 }

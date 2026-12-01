@@ -12,43 +12,20 @@ import type { z } from "zod";
 
 import { LinkFormModelSchema, TextFormModelSchema } from "./models";
 import { LinkSchema, TextSchema } from "./models/generated/shared";
+import { unwrap } from "./models/zod-util";
 
 const fieldLabelKeyMetadataKey = createMetadataKey<string>();
 const fieldDescriptionKeyMetadataKey = createMetadataKey<string>();
 
-type AnySchema = z.core.$ZodType;
-
 interface SchemaDef {
   type: string;
-  innerType?: AnySchema;
-  element?: AnySchema;
-  shape?: Record<string, AnySchema>;
+  innerType?: z.ZodType;
+  element?: z.ZodType;
+  shape?: Record<string, z.ZodType>;
 }
 
-const WRAPPER_TYPES = new Set([
-  "optional",
-  "nullable",
-  "default",
-  "prefault",
-  "nonoptional",
-  "readonly",
-  "catch",
-]);
-
-function getDef(schema: AnySchema): SchemaDef {
-  return schema._zod.def as unknown as SchemaDef;
-}
-
-function unwrap(schema: AnySchema): AnySchema {
-  let current = schema;
-  for (
-    let def = getDef(current);
-    WRAPPER_TYPES.has(def.type) && def.innerType;
-    def = getDef(current)
-  ) {
-    current = def.innerType;
-  }
-  return current;
+function getDef(schema: z.ZodType): SchemaDef {
+  return schema._zod.def;
 }
 
 /**
@@ -65,7 +42,7 @@ export function addFieldDescriptionKey<T>(schema: SchemaPath<T>, descriptionkey:
   metadata(schema, fieldDescriptionKeyMetadataKey, () => descriptionkey);
 }
 
-function addKeys(path: SchemaPath<unknown>, schema: AnySchema, key: string): void {
+function addKeys(path: SchemaPath<unknown>, schema: z.ZodType, key: string): void {
   addFieldLabelKey(path, key);
   addFieldDescriptionKey(path, `${key}.description`);
 
@@ -83,7 +60,7 @@ function addKeys(path: SchemaPath<unknown>, schema: AnySchema, key: string): voi
 
 function addPropertyKeys(
   path: SchemaPath<unknown>,
-  shape: Record<string, AnySchema>,
+  shape: Record<string, z.ZodType>,
   prefix: string,
 ): void {
   const children = path as unknown as Record<string, SchemaPath<unknown>>;
@@ -106,16 +83,10 @@ function addPropertyKeys(
  */
 export function addFieldLabelKeysAndDescriptionKeys<T extends object>(
   path: SchemaPathTree<T>,
-  schema: AnySchema,
+  schema: z.ZodObject,
   prefix = "",
 ) {
-  const def = getDef(unwrap(schema));
-  if (def.type !== "object" || !def.shape) {
-    throw new Error(
-      `addFieldLabelKeysAndDescriptionKeys expects an object schema, got "${def.type}".`,
-    );
-  }
-  addPropertyKeys(path as unknown as SchemaPath<unknown>, def.shape, prefix);
+  addPropertyKeys(path as unknown as SchemaPath<unknown>, schema.shape, prefix);
 }
 
 /**

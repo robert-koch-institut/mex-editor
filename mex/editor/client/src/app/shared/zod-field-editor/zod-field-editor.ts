@@ -36,10 +36,15 @@ import { ConceptLookups } from "../concept-lookups.service";
 import type { DatepickerPrecision } from "../datepicker/datepicker";
 import { Datepicker } from "../datepicker/datepicker";
 import { FieldErrors } from "../field-errors/field-errors";
-import { readFieldMetadata } from "../field-metadata.pipe";
+import { readFieldMetadata } from "../field-metadata";
 import { LinkEditor } from "../link-editor/link-editor";
 import type { LinkFormModel, TextFormModel } from "../models";
-import { LinkFormModelSchema, type PreviewItem, TextFormModelSchema } from "../models";
+import {
+  createNewMexItem,
+  LinkFormModelSchema,
+  type PreviewItem,
+  TextFormModelSchema,
+} from "../models";
 import type { CreateItem } from "../models/create-item";
 import { ActivityTypeSchema } from "../models/generated/activity";
 import {
@@ -65,10 +70,10 @@ import {
   yearPattern,
 } from "../models/generated/shared";
 import type { ReferenceType } from "../models/zod-reference";
+import { unwrapDetailed } from "../models/zod-util";
 import { NullableNumberAccessor, NullableStringAccessor } from "../null-accessor";
 import { ReferenceSelect } from "../reference-select/reference-select";
 import { TextEditor } from "../text-editor/text-editor";
-import { createEmptyValue, unwrapDetailed } from "../zod-util";
 import { ZodObjectEditor } from "./zod-object-editor/zod-object-editor";
 
 interface EnumLookup {
@@ -271,10 +276,15 @@ function datePrecisionsOfUnion(schema: z.ZodUnion): DatepickerPrecision[] | null
  * ZodFieldEditor API documentation.
  */
 export class ZodFieldEditor<T extends z.ZodType> implements FormValueControl<z.infer<T>> {
+  readonly transloco = inject(TranslocoService);
   readonly schema = input.required<T>();
   readonly disabled = input(false);
   readonly readonly = input(false);
   readonly touched = input(false);
+
+  readonly createNewItem = input((x: z.ZodType) =>
+    createNewMexItem(x, this.transloco.activeLang()),
+  );
 
   /** Form value; kept in sync with the bound field by `[formField]`. */
   readonly value = model.required<z.infer<T>>();
@@ -301,7 +311,6 @@ export class ZodFieldEditor<T extends z.ZodType> implements FormValueControl<z.i
     return this.resolveSchema(this.schema(), this.formField);
   });
 
-  private readonly transloco = inject(TranslocoService);
   readonly selectNoneLabel = translateSignal("select.none-option");
   readonly lookups = inject(ConceptLookups);
   private lookupMapping = new Map<z.ZodEnum, Signal<Lookup[]>>([
@@ -433,12 +442,13 @@ export class ZodFieldEditor<T extends z.ZodType> implements FormValueControl<z.i
           options: this.getLookup(unwrappedElementResult.unwrapped, unwrappedElementResult),
         };
       }
+
       return {
         ...baseResult,
         $type: "array",
         formField: formField.field() as Field<unknown[]>,
         elementSchema: elementSchema,
-        createNewItem: () => createEmptyValue(elementSchema, this.transloco.activeLang()),
+        createNewItem: () => this.createNewItem()(elementSchema),
       };
     }
 

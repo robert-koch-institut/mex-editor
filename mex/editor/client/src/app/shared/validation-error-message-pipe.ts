@@ -3,7 +3,7 @@ import { Pipe } from "@angular/core";
 import type { ValidationError } from "@angular/forms/signals";
 import { StandardSchemaValidationError } from "@angular/forms/signals";
 
-import { readFieldMetadata } from "./field-metadata.pipe";
+import { readFieldMetadata } from "./field-metadata";
 
 /**
  * Transforms a validation error into a message containing key and param.

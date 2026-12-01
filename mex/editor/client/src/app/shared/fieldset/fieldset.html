@@ -1,14 +1,14 @@
 <div class="label">
-  @let _fieldLabelKey = fieldLabelKey();
+  @let _labelKey = labelKey();
   @let fieldLabel =
-    _fieldLabelKey ? (_fieldLabelKey | transloco) : (labelKey() | transloco: labelParam());
+    _labelKey ? (_labelKey | transloco: labelParam()) : (fieldLabelKey() | transloco);
   {{ fieldLabel }}
   @if (showCategoryLabel()) {
     <span class="category">- {{ categoryKey() | transloco }}</span>
   }
 </div>
 @if (showDescription()) {
-  @let descKey = fieldDescriptionKey() ?? descriptionKey();
+  @let descKey = descriptionKey() ?? fieldDescriptionKey();
   @if (descKey) {
     <div class="description">{{ descKey | transloco }}</div>
   }

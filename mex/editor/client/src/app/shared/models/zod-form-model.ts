@@ -1,7 +1,7 @@
 import z from "zod";
 
-import { unwrapDetailed } from "../zod-util";
 import { copyMexMeta } from "./zod-mex-meta";
+import { unwrapDetailed } from "./zod-util";
 
 // -----------------------------------------------------------------------------
 // Type transformations

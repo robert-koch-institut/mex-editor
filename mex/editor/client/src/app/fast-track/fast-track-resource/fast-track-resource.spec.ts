@@ -230,7 +230,7 @@ describe("FastTrackResource", () => {
     });
 
     it("sets the selected accrual periodicity in the model", async () => {
-      const frequencySelect = await vocabSelect(loader, "frequency");
+      const frequencySelect = await vocabSelect(loader, "accrualPeriodicity");
       await frequencySelect.open();
       await frequencySelect.clickOptions({ text: "Frequency 1" });
       expect(component.model().accrualPeriodicity).toEqual(FREQUENCY_ID);
@@ -526,7 +526,7 @@ describe("FastTrackResource", () => {
       const methodSelect = await vocabSelect(loader, "resourceCreationMethod");
       await methodSelect.open();
       await methodSelect.clickOptions({ text: "Method 1" });
-      const frequencySelect = await vocabSelect(loader, "frequency");
+      const frequencySelect = await vocabSelect(loader, "accrualPeriodicity");
       await frequencySelect.open();
       await frequencySelect.clickOptions({ text: "Frequency 1" });
 

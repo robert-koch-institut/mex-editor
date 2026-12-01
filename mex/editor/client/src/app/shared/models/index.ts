@@ -10,9 +10,10 @@ import { PreviewContactPointSchema } from "./generated/contact-point";
 import { PreviewOrganizationSchema } from "./generated/organization";
 import { PreviewOrganizationalUnitSchema } from "./generated/organizational-unit";
 import { PreviewPersonSchema } from "./generated/person";
-import type { LinkLanguage, TextLanguage } from "./generated/shared";
+import type { Link, LinkLanguage, Text, TextLanguage } from "./generated/shared";
 import { LinkLanguageSchema, LinkSchema, TextLanguageSchema, TextSchema } from "./generated/shared";
 import { formModel } from "./zod-form-model";
+import { createEmptyValue } from "./zod-util";
 
 /**
  * UnionSchema for all preview items.
@@ -108,3 +109,44 @@ export const TextFormModelSchema = formModel(TextSchema);
  * Model for text in forms.
  */
 export type TextFormModel = z.infer<typeof TextFormModelSchema>;
+
+/**
+ * Creates a new mex item.
+ * @param schema The schema to create the item for.
+ * @param currentLanguage Current language.
+ * @returns New item based on schema.
+ */
+export function createNewMexItem<T extends z.ZodType>(
+  schema: T,
+  currentLanguage: string,
+): z.infer<T> {
+  if (schema === (LinkSchema as unknown)) {
+    const emptyLink: Link = {
+      url: "",
+      language: asLinkLanguage(currentLanguage),
+    };
+    return emptyLink as z.infer<T>;
+  }
+
+  if (schema === (TextSchema as unknown)) {
+    const emptyText: Text = { value: "", language: asTextLanguage(currentLanguage) };
+    return emptyText as z.infer<T>;
+  }
+
+  if (schema === (LinkFormModelSchema as unknown)) {
+    return {
+      url: "",
+      title: null,
+      language: asLinkLanguage(currentLanguage),
+    } as z.infer<T>;
+  }
+
+  if (schema === (TextFormModelSchema as unknown)) {
+    const emptyText: TextFormModel = {
+      value: "",
+      language: asTextLanguage(currentLanguage),
+    };
+    return emptyText as z.infer<T>;
+  }
+  return createEmptyValue<T>(schema, (x) => createNewMexItem(x, currentLanguage));
+}

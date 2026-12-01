@@ -62,6 +62,7 @@
   "datepicker.precision.month": "Monat",
   "datepicker.precision.year": "Jahr",
   "datepicker.validation.parse": "Bitte Format {{format}} nutzen",
+  "error.field-errors.field": "Feld",
   "errors.services.concept-lookup.loading": {
     "message": "Beim Laden des Lookups '{{lookupName}}' ist ein Fehler aufgetreten. Bitte laden Sie die Seite erneut.",
     "title": "Fehler beim Laden"

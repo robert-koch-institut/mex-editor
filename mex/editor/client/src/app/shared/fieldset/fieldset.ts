@@ -3,7 +3,7 @@ import { type Field } from "@angular/forms/signals";
 import { TranslocoPipe } from "@jsverse/transloco";
 
 import { FieldErrors } from "../field-errors/field-errors";
-import { readFieldMetadata } from "../field-metadata.pipe";
+import { readFieldMetadata } from "../field-metadata";
 import type { FieldCategory } from "../models";
 
 @Component({

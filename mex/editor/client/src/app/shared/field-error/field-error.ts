@@ -2,7 +2,7 @@ import { Component, computed, input } from "@angular/core";
 import type { ValidationError } from "@angular/forms/signals";
 import { TranslocoPipe } from "@jsverse/transloco";
 
-import { readFieldMetadata } from "../field-metadata.pipe";
+import { readFieldMetadata } from "../field-metadata";
 import { ValidationErrorMessagePipe } from "../validation-error-message-pipe";
 
 @Component({

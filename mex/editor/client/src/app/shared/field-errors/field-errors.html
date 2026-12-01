@@ -3,13 +3,11 @@
 @if (state.invalid() && (showErrorsWithoutTouch() || state.touched())) {
   @let errors = state.errors();
   @if (errors && errors.length > 0) {
-    @let labelKey = field | fieldMetadata: "labelKey";
+    @let _fieldLabel =
+      fieldLabel() ?? `{{${(field | fieldMetadata: "labelKey") ?? "error.field-errors.field"}}}`;
     <div class="error-container">
       @for (error of errors; track $index) {
-        <mex-field-error
-          [error]="error"
-          [fieldLabel]="labelKey ? `{{${labelKey}}}` : (fieldLabel() ?? '')"
-        ></mex-field-error>
+        <mex-field-error [error]="error" [fieldLabel]="_fieldLabel"></mex-field-error>
       }
     </div>
   }

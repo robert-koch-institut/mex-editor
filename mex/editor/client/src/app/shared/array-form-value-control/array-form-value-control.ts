@@ -11,7 +11,6 @@ import {
   TemplateRef,
 } from "@angular/core";
 import type { Field, FieldTree } from "@angular/forms/signals";
-import { FORM_FIELD } from "@angular/forms/signals";
 import { MatIconButton } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
 
@@ -75,8 +74,6 @@ export class ArrayFormValueControl<
 
   protected readonly itemTemplate = contentChild.required<ArrayItemTemplate<T>>(ArrayItemTemplate);
 
-  // Throws NG0201 if used without [formField]. That is intended.
-  private readonly formField = inject(FORM_FIELD);
   private readonly tree = computed(
     () => this.formField.field() as unknown as FieldTree<MaybeNull<T, TNullable>[]>,
   );

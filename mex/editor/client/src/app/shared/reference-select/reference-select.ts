@@ -13,18 +13,15 @@ import {
   viewChild,
 } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
-import { FormsModule } from "@angular/forms";
+import type { ValidationError } from "@angular/forms/signals";
 import { FormField, type FormValueControl } from "@angular/forms/signals";
-import type { MatAutocompleteTrigger } from "@angular/material/autocomplete";
-import { MatAutocompleteModule } from "@angular/material/autocomplete";
-import { MatButtonModule } from "@angular/material/button";
+import { MatAutocompleteTrigger } from "@angular/material/autocomplete";
+import { MatAutocomplete } from "@angular/material/autocomplete";
 import { MatCheckbox } from "@angular/material/checkbox";
-import { MatChipsModule } from "@angular/material/chips";
-import { ErrorStateMatcher } from "@angular/material/core";
 import { MatDialog } from "@angular/material/dialog";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatIconModule } from "@angular/material/icon";
-import { MatInput, MatInputModule } from "@angular/material/input";
+import { MatFormField, MatPrefix } from "@angular/material/form-field";
+import { MatIcon } from "@angular/material/icon";
+import { MatInput } from "@angular/material/input";
 import { MatLabel, MatOptgroup, MatOption } from "@angular/material/select";
 import {
   translateObjectSignal,
@@ -35,6 +32,7 @@ import {
 import { translateSignal } from "@jsverse/transloco";
 import { combineLatest, map, switchMap } from "rxjs";
 
+import { FormFieldProxyErrorStateMatcher } from "../form-field-proxy-error-state-matcher";
 import type { PreviewItem } from "../models";
 import type { CreateItem } from "../models/create-item";
 import { isCreateItem } from "../models/create-item";
@@ -51,18 +49,16 @@ import { CreateItemDialog } from "./create-item-dialog/create-item-dialog";
 @Component({
   selector: "mex-reference-select",
   imports: [
-    FormsModule,
-    MatAutocompleteModule,
-    MatButtonModule,
+    MatAutocomplete,
+    MatAutocompleteTrigger,
     MatCheckbox,
-    MatChipsModule,
-    MatFormFieldModule,
-    MatIconModule,
+    MatFormField,
+    MatIcon,
     MatInput,
-    MatInputModule,
     MatLabel,
     MatOptgroup,
     MatOption,
+    MatPrefix,
     ToLabelPipe,
     TranslocoDirective,
     TranslocoPipe,
@@ -70,7 +66,6 @@ import { CreateItemDialog } from "./create-item-dialog/create-item-dialog";
   ],
   templateUrl: "./reference-select.html",
   styleUrl: "./reference-select.scss",
-  hostDirectives: [{ directive: FormField, inputs: ["formField"] }],
 })
 /**
  * Component to search and/or create a reference entity.
@@ -81,7 +76,7 @@ export class ReferenceSelect<
   protected readonly transloco = inject(TranslocoService);
   private readonly labelPipe = new ToLabelPipe();
   private readonly dialog = inject(MatDialog);
-  private readonly formField = inject(FormField, { self: true, optional: true });
+  protected readonly formField = inject(FormField);
 
   inputControl = viewChild("input", {
     read: MatInput,
@@ -97,8 +92,11 @@ export class ReferenceSelect<
   isCreationEnabled = input(false);
   readonly touch = output<void>();
 
+  invalid = input(false);
+  errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
   disabled = input<boolean>(false);
   readonly = input<boolean>(false);
+  touched = input<boolean>(false);
   protected readonly isInputFocused = signal(false);
 
   protected readonly searchQuery = signal("");
@@ -156,7 +154,11 @@ export class ReferenceSelect<
     ),
   );
 
-  protected defaultErrorStateMatcher = inject(ErrorStateMatcher);
+  protected readonly customErrorMatcher = new FormFieldProxyErrorStateMatcher(
+    this.formField.field,
+    true,
+  );
+
   constructor() {
     effect(() => {
       const field = this.formField?.field();
@@ -164,10 +166,12 @@ export class ReferenceSelect<
 
       if (!control || !field) return;
 
-      if (this.defaultErrorStateMatcher.isSignalErrorState) {
-        const result = this.defaultErrorStateMatcher.isSignalErrorState(field);
-        control.errorState = result;
-      }
+      // since inner implmenetation doesnt use formfield we have to sync errorState.
+      // we have to trigger state change manualle because this component uses new
+      // changeDetection default onPush, therefore child doesnt get any updates unless we tell.
+      const result = this.customErrorMatcher.isInErrorState();
+      control.errorState = result;
+      control.stateChanges.next();
     });
   }
 

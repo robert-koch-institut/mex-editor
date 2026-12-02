@@ -3,7 +3,6 @@ import {
   Component,
   computed,
   effect,
-  inject,
   input,
   output,
   signal,
@@ -46,8 +45,6 @@ export class TextEditor<TNullable extends boolean = false> extends NullableFormV
   readonly disabled = input(false);
   readonly readonly = input(false);
   readonly touch = output<void>();
-
-  private readonly formField = inject(FormField<TextFormModel | null>);
 
   private readonly tree = computed(() => {
     const field = this.formField.field();

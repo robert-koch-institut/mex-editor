@@ -1,5 +1,8 @@
 @let val = value();
 @let query = searchQuery();
+<div>INVALID: {{ invalid() }}</div>
+<div>ERRORS: {{ errors().length }}</div>
+<div>TOCUHED: {{ touched() }}</div>
 <mat-form-field *transloco="let t">
   <mat-label> {{ label() }}</mat-label>
   <mat-icon matPrefix>search</mat-icon>

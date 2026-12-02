@@ -2,6 +2,7 @@ import type { ElementRef, Signal } from "@angular/core";
 import {
   Component,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
@@ -11,8 +12,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import type { FormControl, FormGroupDirective, NgForm } from "@angular/forms";
-import type { Field, FieldState, FormValueControl } from "@angular/forms/signals";
+import type { Field, FormValueControl } from "@angular/forms/signals";
 import {
   disabled as disableField,
   form,
@@ -20,7 +20,7 @@ import {
   readonly as makeReadonly,
 } from "@angular/forms/signals";
 import type { MatDateFormats } from "@angular/material/core";
-import { DateAdapter, ErrorStateMatcher, MAT_DATE_FORMATS } from "@angular/material/core";
+import { DateAdapter, MAT_DATE_FORMATS } from "@angular/material/core";
 import type { MatDatepicker, MatDatepickerInputEvent } from "@angular/material/datepicker";
 import { MatDatepickerModule } from "@angular/material/datepicker";
 import { MatFormField, MatHint, MatPrefix, MatSuffix } from "@angular/material/form-field";
@@ -28,6 +28,7 @@ import { MatInput } from "@angular/material/input";
 import { TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 import { DateTime } from "luxon";
 
+import { FormFieldProxyErrorStateMatcher } from "../form-field-proxy-error-state-matcher";
 import type { DatepickerPrecision } from "./precision";
 import {
   ALL_PRECISIONS,
@@ -62,7 +63,7 @@ export type { DatepickerPrecision } from "./precision";
   ],
   templateUrl: "./datepicker.html",
   styleUrl: "./datepicker.scss",
-  hostDirectives: [{ directive: FormField, inputs: ["formField"] }],
+  // hostDirectives: [{ directive: FormField, inputs: ["formField"] }],
 })
 /**
  * Wrapper für MatDatepicker. Value ist ein String in einem von vier Formaten
@@ -70,7 +71,7 @@ export type { DatepickerPrecision } from "./precision";
  */
 export class Datepicker implements FormValueControl<string | null> {
   private readonly dateAdapter = inject(DateAdapter<DateTime>);
-  private readonly hostFormField = inject(FormField);
+  private readonly formField = inject(FormField);
   private readonly translocoService = inject(TranslocoService);
   protected readonly formats = inject(MAT_DATE_FORMATS) as PrecisionDateFormats;
 
@@ -78,6 +79,7 @@ export class Datepicker implements FormValueControl<string | null> {
   readonly disabled = input<boolean>(false);
   readonly readonly = input<boolean>(false);
   readonly touch = output<void>();
+  readonly touched = input(false);
 
   readonly minDate = input<DateTime | null>(null);
   readonly maxDate = input<DateTime | null>(null);
@@ -155,7 +157,7 @@ export class Datepicker implements FormValueControl<string | null> {
 
   protected readonly customErrorMatcher = new DatepickerErrorStateMatcher(
     this.hasParseError,
-    this.hostFormField.state,
+    this.formField.field,
   );
 
   private readonly dateInput = viewChild.required<ElementRef<HTMLInputElement>>("dateInput");
@@ -167,6 +169,12 @@ export class Datepicker implements FormValueControl<string | null> {
     this.translocoService.langChanges$
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.pickerValue.update((date) => date?.plus(0) ?? null));
+
+    effect(() => {
+      if (this.touched()) {
+        this.dateForm().markAsTouched();
+      }
+    });
   }
 
   focus(): void {
@@ -268,28 +276,18 @@ export class Datepicker implements FormValueControl<string | null> {
 /**
  * Error state of the host form field, plus an error while the typed text cannot be parsed.
  */
-export class DatepickerErrorStateMatcher extends ErrorStateMatcher {
-  private readonly defaultErrorStateMatcher = inject(ErrorStateMatcher);
+export class DatepickerErrorStateMatcher extends FormFieldProxyErrorStateMatcher {
+  // private readonly defaultErrorStateMatcher = inject(ErrorStateMatcher);
 
   constructor(
     private readonly hasParseError: Signal<boolean>,
-    private readonly formField: Signal<FieldState<unknown>>,
+    formField: Signal<Field<unknown>>,
   ) {
-    super();
+    super(formField);
   }
 
-  override isErrorState(
-    control: FormControl | null,
-    formObj: FormGroupDirective | NgForm | null,
-  ): boolean {
-    return this.defaultErrorStateMatcher.isErrorState(control, formObj);
-  }
-
-  override isSignalErrorState(_field: Field<unknown> | null): boolean {
-    const formFieldState = this.defaultErrorStateMatcher.isSignalErrorState
-      ? this.defaultErrorStateMatcher.isSignalErrorState(() => this.formField())
-      : false;
-    return formFieldState || this.hasParseError();
+  override isInErrorState(): boolean {
+    return super.isInErrorState() || this.hasParseError();
   }
 }
 

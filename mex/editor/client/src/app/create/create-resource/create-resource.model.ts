@@ -15,6 +15,8 @@ import { reference } from "../../shared/models/zod-reference";
  * Schema for CreateResourceModel.
  */
 export const CreateResourceModelSchema = BaseResourceSchema.extend({
+  created: ExtractedResourceSchema.shape.created.unwrap().unwrap(),
+
   accessPlatform: reference(ExtractedResourceSchema.shape.accessPlatform, [
     "ContactPoint",
     /* TODO(FE): MergedAccessPlatformIdentifier does not exist */

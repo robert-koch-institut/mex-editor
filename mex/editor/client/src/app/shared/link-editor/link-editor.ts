@@ -3,7 +3,6 @@ import {
   Component,
   computed,
   effect,
-  inject,
   input,
   output,
   signal,
@@ -49,7 +48,6 @@ export class LinkEditor<TNullable extends boolean = false> extends NullableFormV
   readonly readonly = input(false);
   readonly touch = output<void>();
 
-  private readonly formField = inject(FormField<LinkFormModel | null>);
   private readonly tree = computed(() => {
     const field = this.formField.field();
     return field().fieldTree as FieldTree<LinkFormModel>;

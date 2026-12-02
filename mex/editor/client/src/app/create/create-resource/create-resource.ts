@@ -1,6 +1,6 @@
 import type { StepperSelectionEvent } from "@angular/cdk/stepper";
 import type { Signal } from "@angular/core";
-import { Component, computed, inject, input, signal } from "@angular/core";
+import { Component, computed, effect, inject, input, signal } from "@angular/core";
 import type { Field, ValidationError } from "@angular/forms/signals";
 import {
   form,
@@ -105,10 +105,15 @@ export class CreateResource {
     return index === -1 ? 0 : index;
   });
 
-  onStepChanged(event: StepperSelectionEvent, info: { isLastStep: boolean }) {
-    if (info.isLastStep) {
-      this.resourceForm().markAsTouched();
-    }
+  constructor() {
+    effect(() => {
+      if (this.step() === "summary") {
+        this.resourceForm().markAsTouched();
+      }
+    });
+  }
+
+  onStepChanged(event: StepperSelectionEvent) {
     const stepName = this.availableSteps().at(event.selectedIndex);
     if (stepName) {
       this.router.navigate(["..", stepName], {

@@ -7,7 +7,7 @@
       #stepper
       class="create-stepper"
       [selectedIndex]="selectedIndex()"
-      (selectionChange)="onStepChanged($event, { isLastStep: $event.selectedStep === summaryStep })"
+      (selectionChange)="onStepChanged($event)"
     >
       @let fieldGroups = groups();
       @for (group of fieldGroups; track group.groupName) {

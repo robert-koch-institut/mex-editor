@@ -47,7 +47,7 @@ export const groupConf: CategoryGroupConfig = {
       },
       {
         id: "relatedResources",
-        properties: ["isPartOfActivity", "succeeds", "relatedActivity" /*"wasGeneratedBy"*/],
+        properties: ["isPartOfActivity", "succeeds", "relatedActivity"],
         title: "Related Resources",
       },
       {
@@ -165,7 +165,7 @@ export const groupConf: CategoryGroupConfig = {
       },
       {
         id: "variables",
-        properties: [/* "usedIn" */],
+        properties: [],
         title: "Variables",
       },
     ],

@@ -14,6 +14,7 @@ import {
 } from "@angular/core";
 import type { Field, FormValueControl } from "@angular/forms/signals";
 import { FormField } from "@angular/forms/signals";
+import { ErrorStateMatcher } from "@angular/material/core";
 import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
 import { MatFormField, MatOption, MatPrefix, MatSelect } from "@angular/material/select";
@@ -271,6 +272,7 @@ function datePrecisionsOfUnion(schema: z.ZodUnion): DatepickerPrecision[] | null
   templateUrl: "./zod-field-editor.html",
   styleUrl: "./zod-field-editor.scss",
   hostDirectives: [{ directive: FormField, inputs: ["formField"] }],
+  providers: [{ provide: ErrorStateMatcher, useFactory: () => new ErrorStateMatcher() }],
 })
 /**
  * ZodFieldEditor API documentation.

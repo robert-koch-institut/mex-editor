@@ -39,9 +39,9 @@ import type { PreviewItem } from "../models";
 import type { CreateItem } from "../models/create-item";
 import { isCreateItem } from "../models/create-item";
 import type { PaginatedItemsContainer } from "../models/paginated-items-container";
+import type { ReferenceType } from "../models/zod-reference";
 import { ToLabelPipe } from "../to-label-pipe";
 import { TypeToIconNamePipe } from "../type-to-icon-name-pipe";
-import type { ReferenceType } from "../models/zod-reference";
 import type {
   CreateItemDialogData,
   CreateItemDialogResult,

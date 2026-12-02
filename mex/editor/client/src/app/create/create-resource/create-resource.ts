@@ -1,4 +1,5 @@
 import type { StepperSelectionEvent } from "@angular/cdk/stepper";
+import { JsonPipe } from "@angular/common";
 import type { Signal } from "@angular/core";
 import { Component, computed, effect, inject, input, signal } from "@angular/core";
 import type { Field, ValidationError } from "@angular/forms/signals";
@@ -50,6 +51,7 @@ export interface FieldGroup {
     Fieldset,
     FormField,
     FormRoot,
+    JsonPipe,
     MatButton,
     MatStepperModule,
     TranslocoDirective,

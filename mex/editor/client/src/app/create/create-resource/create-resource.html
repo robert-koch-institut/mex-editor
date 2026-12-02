@@ -90,6 +90,8 @@
           } @else {
             <div>ALLES SUPER! Bitte speichern!</div>
           }
+          <h2>DEBUG</h2>
+          <pre><code>{{ model() | json }}</code></pre>
           <div class="action-buttons">
             <button type="button" matButton="filled" matStepperPrevious class="previous-button">
               {{ t("create.buttons.previousStep") }}

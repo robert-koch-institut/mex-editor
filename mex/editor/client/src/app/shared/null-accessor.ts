@@ -68,7 +68,7 @@ export class NullableNumberAccessor implements ControlValueAccessor {
   };
 
   writeValue(value: number | null | undefined): void {
-    this.element.nativeElement.value = value?.toLocaleString() ?? "";
+    this.element.nativeElement.value = String(value);
   }
 
   registerOnChange(fn: (value: number | null) => void): void {
@@ -84,6 +84,6 @@ export class NullableNumberAccessor implements ControlValueAccessor {
   }
 
   protected onInput(value: string): void {
-    this.onChange(value === "" ? null : Number.parseInt(value));
+    this.onChange(value === "" ? null : Number(value));
   }
 }

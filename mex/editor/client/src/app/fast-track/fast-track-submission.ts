@@ -89,7 +89,7 @@ export class FastTrackSubmission {
         error:
           error instanceof Error
             ? error
-            : new Error("Unknwon Error while submitting 'FastTrackResource'.", { cause: model }),
+            : new Error("Unknown Error while submitting fast-track item.", { cause: model }),
       };
     }
   }
@@ -204,7 +204,7 @@ export class FastTrackSubmission {
         : [],
       start: model.start ? [model.start] : [],
       end: model.end ? [model.end] : [],
-      website: structuredClone(model.website),
+      website: model.website,
       activityType: model.activityType,
     };
     return AdditiveActivitySchema.parse(mapped);

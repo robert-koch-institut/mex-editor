@@ -1,0 +1,25 @@
+<div class="link-editor" role="group" *transloco="let t">
+  <div class="url">
+    <mat-form-field class="w-100">
+      <mat-label>{{ t("Link.url") }}</mat-label>
+      <input matInput #focusInput type="url" [formField]="urlField()" (blur)="touch.emit()" />
+    </mat-form-field>
+    <mex-field-errors [formField]="urlField()" [fieldLabel]="t('Link.url')"></mex-field-errors>
+  </div>
+  <div class="title">
+    <mat-form-field class="w-100">
+      <mat-label>{{ t("Link.title") }}</mat-label>
+      <input matInput mexNullableString [formField]="titleField()" (blur)="touch.emit()" />
+      <mex-link-language-menu
+        matSuffix
+        [language]="language()"
+        [nullable]="true"
+        (languageSelected)="selectLanguage($event)"
+      ></mex-link-language-menu>
+    </mat-form-field>
+    <mex-field-errors [formField]="titleField()" [fieldLabel]="t('Link.title')"></mex-field-errors>
+    @if (languageField(); as field) {
+      <mex-field-errors [formField]="field" [fieldLabel]="t('Link.language')"></mex-field-errors>
+    }
+  </div>
+</div>

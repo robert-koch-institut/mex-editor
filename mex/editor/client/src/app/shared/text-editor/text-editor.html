@@ -1,0 +1,22 @@
+<div class="text-editor" role="group" *transloco="let t">
+  <mat-form-field class="title w-100">
+    <mat-label>{{ t("Text.value") }}</mat-label>
+    <input
+      matInput
+      #focusInput
+      [formField]="valueField()"
+      (blur)="touch.emit()"
+      /* [errorStateMatcher]="errorStateMatcher" */
+    />
+    <mex-text-language-menu
+      matSuffix
+      [language]="language()"
+      [nullable]="true"
+      (languageSelected)="selectLanguage($event)"
+    ></mex-text-language-menu>
+  </mat-form-field>
+  <mex-field-errors [formField]="valueField()" [fieldLabel]="t('Text.value')"></mex-field-errors>
+  @if (languageField(); as field) {
+    <mex-field-errors [formField]="field" [fieldLabel]="t('Text.language')"></mex-field-errors>
+  }
+</div>

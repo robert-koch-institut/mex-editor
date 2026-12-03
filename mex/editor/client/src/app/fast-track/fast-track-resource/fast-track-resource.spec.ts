@@ -11,6 +11,7 @@ import { Router } from "@angular/router";
 import { TranslocoService } from "@jsverse/transloco";
 
 import { ConceptLookups } from "../../shared/concept-lookups.service";
+import { Fieldset } from "../../shared/fieldset/fieldset";
 import type { PreviewItem } from "../../shared/models";
 import type { CreateItem } from "../../shared/models/create-item";
 import {
@@ -21,12 +22,11 @@ import {
 } from "../../shared/models/generated/resource";
 import { ThemeSchema } from "../../shared/models/generated/shared";
 import { SubmissionError } from "../../shared/models/submission-result";
+import { ReferenceSelect } from "../../shared/reference-select/reference-select";
 import { ToastNotifier } from "../../shared/toasts/toast-notifier";
-import { Fieldset } from "../fieldset/fieldset";
-import { ReferenceSelect } from "../reference-select/reference-select";
+import type { FastTrackResourceModel } from "../fast-track-resource.models";
+import { FastTrackSubmission } from "../fast-track-submission";
 import { FastTrackResource } from "./fast-track-resource";
-import type { FastTrackResourceModel } from "./fast-track-resource.models";
-import { FastTrackResourceSubmission } from "./fast-track-resource-submission";
 
 const THEME_ID = ThemeSchema.enum["https://mex.rki.de/item/theme-1"];
 const RESOURCE_TYPE_ID =
@@ -34,16 +34,23 @@ const RESOURCE_TYPE_ID =
 const RESOURCE_CREATION_METHOD_ID =
   ResourceCreationMethodSchema.enum["https://mex.rki.de/item/resource-creation-method-1"];
 const FREQUENCY_ID = FrequencySchema.enum["https://mex.rki.de/item/frequency-1"];
+const ACCESS_RESTRICTION_ID =
+  AccessRestrictionSchema.enum["https://mex.rki.de/item/access-restriction-1"];
 
 const conceptOptionsStub = {
-  themeOptions: () => [{ id: THEME_ID, label: "Theme 1" }],
-  resourceTypeGeneralOptions: () => [{ id: RESOURCE_TYPE_ID, label: "Type 1" }],
-  resourceCreationMethodOptions: () => [{ id: RESOURCE_CREATION_METHOD_ID, label: "Method 1" }],
-  frequencyOptions: () => [{ id: FREQUENCY_ID, label: "Frequency 1" }],
+  themeOptions: () => [{ value: THEME_ID, label: "Theme 1", data: THEME_ID }],
+  resourceTypeGeneralOptions: () => [
+    { value: RESOURCE_TYPE_ID, label: "Type 1", data: RESOURCE_TYPE_ID },
+  ],
+  resourceCreationMethodOptions: () => [
+    { value: RESOURCE_CREATION_METHOD_ID, label: "Method 1", data: RESOURCE_CREATION_METHOD_ID },
+  ],
+  frequencyOptions: () => [{ value: FREQUENCY_ID, label: "Frequency 1", data: FREQUENCY_ID }],
   accessRestrictionOptions: () => [
     {
-      id: AccessRestrictionSchema.enum["https://mex.rki.de/item/access-restriction-1"],
+      value: ACCESS_RESTRICTION_ID,
       label: "Restriction 1",
+      data: ACCESS_RESTRICTION_ID,
     },
   ],
 };
@@ -126,7 +133,7 @@ describe("FastTrackResource", () => {
       imports: [FastTrackResource],
       providers: [
         { provide: ConceptLookups, useValue: conceptOptionsStub },
-        { provide: FastTrackResourceSubmission, useValue: { submit: vi.fn() } },
+        { provide: FastTrackSubmission, useValue: { submit: vi.fn() } },
         {
           provide: ToastNotifier,
           useValue: { success: vi.fn(), error: vi.fn(), submissionError: vi.fn() },
@@ -223,7 +230,7 @@ describe("FastTrackResource", () => {
     });
 
     it("sets the selected accrual periodicity in the model", async () => {
-      const frequencySelect = await vocabSelect(loader, "frequency");
+      const frequencySelect = await vocabSelect(loader, "accrualPeriodicity");
       await frequencySelect.open();
       await frequencySelect.clickOptions({ text: "Frequency 1" });
       expect(component.model().accrualPeriodicity).toEqual(FREQUENCY_ID);
@@ -519,7 +526,7 @@ describe("FastTrackResource", () => {
       const methodSelect = await vocabSelect(loader, "resourceCreationMethod");
       await methodSelect.open();
       await methodSelect.clickOptions({ text: "Method 1" });
-      const frequencySelect = await vocabSelect(loader, "frequency");
+      const frequencySelect = await vocabSelect(loader, "accrualPeriodicity");
       await frequencySelect.open();
       await frequencySelect.clickOptions({ text: "Frequency 1" });
 
@@ -604,7 +611,7 @@ describe("FastTrackResource", () => {
       fillEveryRequiredField();
       const expectedModel = component.model();
 
-      const submission = TestBed.inject(FastTrackResourceSubmission);
+      const submission = TestBed.inject(FastTrackSubmission);
       const router = TestBed.inject(Router);
       const notifier = TestBed.inject(ToastNotifier);
 
@@ -612,7 +619,7 @@ describe("FastTrackResource", () => {
       vi.mocked(submission.submit).mockResolvedValue({
         success: true,
         response: { $type: "ResourceRuleSetResponse", stableTargetId: "resource-123" },
-      } as Awaited<ReturnType<FastTrackResourceSubmission["submit"]>>);
+      } as Awaited<ReturnType<FastTrackSubmission["submit"]>>);
 
       const form = fixture.nativeElement.querySelector("form") as HTMLFormElement;
       expect(form).toBeTruthy();
@@ -633,7 +640,7 @@ describe("FastTrackResource", () => {
     it("passes a failed submission result to the failure notifier", async () => {
       fillEveryRequiredField();
 
-      const submission = TestBed.inject(FastTrackResourceSubmission);
+      const submission = TestBed.inject(FastTrackSubmission);
       const router = TestBed.inject(Router);
       const notifier = TestBed.inject(ToastNotifier);
 
@@ -643,7 +650,7 @@ describe("FastTrackResource", () => {
       const submitResult = {
         success: false,
         error: submitError,
-      } as Awaited<ReturnType<FastTrackResourceSubmission["submit"]>>;
+      } as Awaited<ReturnType<FastTrackSubmission["submit"]>>;
       vi.mocked(submission.submit).mockResolvedValue(submitResult);
 
       const form = fixture.nativeElement.querySelector("form") as HTMLFormElement;
@@ -663,7 +670,7 @@ describe("FastTrackResource", () => {
     });
 
     it("does not submit when required fields are missing", async () => {
-      const submission = TestBed.inject(FastTrackResourceSubmission);
+      const submission = TestBed.inject(FastTrackSubmission);
 
       const form = fixture.nativeElement.querySelector("form") as HTMLFormElement;
       expect(form).toBeTruthy();
@@ -677,15 +684,13 @@ describe("FastTrackResource", () => {
     it("disables the submit button and shows a spinner while submitting", async () => {
       fillEveryRequiredField();
 
-      const submission = TestBed.inject(FastTrackResourceSubmission);
+      const submission = TestBed.inject(FastTrackSubmission);
       const router = TestBed.inject(Router);
 
       vi.spyOn(router, "navigate").mockResolvedValue(true);
 
       // Keep the submission pending so we can inspect the loading state.
-      let resolveSubmit!: (
-        result: Awaited<ReturnType<FastTrackResourceSubmission["submit"]>>,
-      ) => void;
+      let resolveSubmit!: (result: Awaited<ReturnType<FastTrackSubmission["submit"]>>) => void;
 
       vi.mocked(submission.submit).mockReturnValue(
         new Promise((resolve) => {

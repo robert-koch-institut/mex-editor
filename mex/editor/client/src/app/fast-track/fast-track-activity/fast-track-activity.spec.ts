@@ -5,21 +5,29 @@ import { TestBed } from "@angular/core/testing";
 import { MatDatepickerInputHarness } from "@angular/material/datepicker/testing";
 import { MatSelectHarness } from "@angular/material/select/testing";
 import { By } from "@angular/platform-browser";
+import { Router } from "@angular/router";
 import { TranslocoService } from "@jsverse/transloco";
 
 import { ConceptLookups } from "../../shared/concept-lookups.service";
+import { Fieldset } from "../../shared/fieldset/fieldset";
 import type { PreviewItem } from "../../shared/models";
 import { asLinkLanguage } from "../../shared/models";
 import type { CreateItem } from "../../shared/models/create-item";
 import { ActivityTypeSchema } from "../../shared/models/generated/activity";
-import { Fieldset } from "../fieldset/fieldset";
-import { ReferenceSelect } from "../reference-select/reference-select";
+import { SubmissionError } from "../../shared/models/submission-result";
+import { ReferenceSelect } from "../../shared/reference-select/reference-select";
+import { ToastNotifier } from "../../shared/toasts/toast-notifier";
+import { FastTrackSubmission } from "../fast-track-submission";
 import { FastTrackActivity } from "./fast-track-activity";
 
 const ACTIVITY_TYPE_ID = ActivityTypeSchema.enum["https://mex.rki.de/item/activity-type-1"];
 
 const conceptOptionsStub = {
-  activityTypeOptions: () => [{ id: ACTIVITY_TYPE_ID, label: "Type 1" }],
+  activityTypeOptions: () => [{ value: ACTIVITY_TYPE_ID, label: "Type 1", data: ACTIVITY_TYPE_ID }],
+  linkLanguageOptions: () => [
+    { value: asLinkLanguage("de"), label: "German", data: asLinkLanguage("de") },
+    { value: asLinkLanguage("en"), label: "English", data: asLinkLanguage("en") },
+  ],
 };
 
 function createId(identifier: string): string {
@@ -82,6 +90,7 @@ function setNativeValue(
   input.value = value;
   input.dispatchEvent(new Event("input"));
   input.dispatchEvent(new Event("change"));
+  input.dispatchEvent(new Event("blur"));
   fixture.detectChanges();
 }
 
@@ -109,7 +118,14 @@ describe("FastTrackActivity", () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [FastTrackActivity],
-      providers: [{ provide: ConceptLookups, useValue: conceptOptionsStub }],
+      providers: [
+        { provide: ConceptLookups, useValue: conceptOptionsStub },
+        { provide: FastTrackSubmission, useValue: { submit: vi.fn() } },
+        {
+          provide: ToastNotifier,
+          useValue: { success: vi.fn(), error: vi.fn(), submissionError: vi.fn() },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FastTrackActivity);
@@ -124,7 +140,7 @@ describe("FastTrackActivity", () => {
   });
 
   function fillEveryRequiredField() {
-    const title = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+    const title = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
     setNativeValue(fixture, title, "A valid title");
     const abstract = fieldsetEl(fixture, "abstract").query(By.css("textarea")).nativeElement;
     setNativeValue(fixture, abstract, "A valid abstract");
@@ -159,7 +175,7 @@ describe("FastTrackActivity", () => {
 
   describe("free-text fields", () => {
     it("captures the title", () => {
-      const input = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+      const input = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
       setNativeValue(fixture, input, "Sentinel surveillance project");
       expect(component.model().title).toBe("Sentinel surveillance project");
     });
@@ -366,7 +382,7 @@ describe("FastTrackActivity", () => {
 
     it("is invalid when title is empty", () => {
       fillEveryRequiredField();
-      const title = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+      const title = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
       setNativeValue(fixture, title, "");
       expect(component.activityForm().valid()).toBe(false);
     });
@@ -401,7 +417,7 @@ describe("FastTrackActivity", () => {
 
   describe("fills every wired field and checks the whole model", () => {
     it("ends up with the expected model after filling every field the UI currently supports", async () => {
-      const title = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+      const title = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
       setNativeValue(fixture, title, "Sentinel surveillance project");
       const shortName = fieldsetEl(fixture, "shortName").query(By.css("input")).nativeElement;
       setNativeValue(fixture, shortName, "SSP");
@@ -460,25 +476,69 @@ describe("FastTrackActivity", () => {
   });
 
   describe("form submission", () => {
-    it("submits the valid model", async () => {
+    it("submits the valid model and handles a successful response", async () => {
       fillEveryRequiredField();
       const expectedModel = component.model();
-      const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+      const submission = TestBed.inject(FastTrackSubmission);
+      const router = TestBed.inject(Router);
+      const notifier = TestBed.inject(ToastNotifier);
+
+      vi.spyOn(router, "navigate").mockResolvedValue(true);
+      vi.mocked(submission.submit).mockResolvedValue({
+        success: true,
+        response: { $type: "ActivityRuleSetResponse", stableTargetId: "activity-123" },
+      } as Awaited<ReturnType<FastTrackSubmission["submit"]>>);
 
       await submitForm();
 
       expect(component.activityForm().valid()).toBe(true);
-      expect(log).toHaveBeenCalledOnce();
-      expect(log).toHaveBeenCalledWith("SUBMITTED", expectedModel);
+      expect(submission.submit).toHaveBeenCalledOnce();
+      expect(submission.submit).toHaveBeenCalledWith(expectedModel);
+      expect(router.navigate).toHaveBeenCalledWith(["edit", "activity-123"]);
+      expect(notifier.success).toHaveBeenCalledWith(
+        { msgKey: "fasttrack.activity.toast.success.message" },
+        { msgKey: "fasttrack.activity.toast.success.title" },
+      );
+      expect(notifier.error).not.toHaveBeenCalled();
+    });
+
+    it("passes a failed submission result to the failure notifier", async () => {
+      fillEveryRequiredField();
+
+      const submission = TestBed.inject(FastTrackSubmission);
+      const router = TestBed.inject(Router);
+      const notifier = TestBed.inject(ToastNotifier);
+
+      vi.spyOn(router, "navigate").mockResolvedValue(true);
+
+      const submitError = new SubmissionError({ $type: "ActivityRuleSetRequest", additive: {} });
+      const submitResult = {
+        success: false,
+        error: submitError,
+      } as Awaited<ReturnType<FastTrackSubmission["submit"]>>;
+      vi.mocked(submission.submit).mockResolvedValue(submitResult);
+
+      await submitForm();
+
+      expect(component.activityForm().valid()).toBe(true);
+      expect(submission.submit).toHaveBeenCalledOnce();
+      expect(notifier.submissionError).toHaveBeenCalledWith(
+        { msgKey: "fasttrack.activity.toast.submissionError.message" },
+        { msgKey: "fasttrack.activity.toast.submissionError.title" },
+        submitError,
+      );
+      expect(router.navigate).not.toHaveBeenCalled();
+      expect(notifier.success).not.toHaveBeenCalled();
     });
 
     it("does not submit when required fields are missing", async () => {
-      const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+      const submission = TestBed.inject(FastTrackSubmission);
 
       await submitForm();
 
       expect(component.activityForm().valid()).toBe(false);
-      expect(log).not.toHaveBeenCalled();
+      expect(submission.submit).not.toHaveBeenCalled();
     });
 
     it("focuses the first invalid control when submitting an invalid form", async () => {
@@ -486,7 +546,7 @@ describe("FastTrackActivity", () => {
 
       await submitForm();
 
-      const titleInput = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+      const titleInput = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
       expect(document.activeElement).toBe(titleInput);
     });
 
@@ -500,6 +560,56 @@ describe("FastTrackActivity", () => {
         TestBed.inject(TranslocoService).translate("fasttrack.activity.save-button.label"),
       );
     });
+
+    it("disables the submit button and shows a spinner while submitting", async () => {
+      fillEveryRequiredField();
+
+      const submission = TestBed.inject(FastTrackSubmission);
+      const router = TestBed.inject(Router);
+
+      vi.spyOn(router, "navigate").mockResolvedValue(true);
+
+      // Keep the submission pending so we can inspect the loading state.
+      let resolveSubmit!: (result: Awaited<ReturnType<FastTrackSubmission["submit"]>>) => void;
+
+      vi.mocked(submission.submit).mockReturnValue(
+        new Promise((resolve) => {
+          resolveSubmit = resolve;
+        }),
+      );
+
+      const form = fixture.nativeElement.querySelector("form") as HTMLFormElement;
+      const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+
+      expect(submitButton).toBeTruthy();
+      expect(submitButton.disabled).toBe(false);
+
+      // Trigger submission, but don't resolve the promise yet.
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+
+      // Let the async submission action start and render its pending state.
+      await Promise.resolve();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      // Assert the loading UI.
+      expect(submitButton.disabled).toBe(true);
+      expect(submitButton.querySelector("mat-progress-spinner")).not.toBeNull();
+
+      // Finish the pending submission to cleanly complete the test.
+      resolveSubmit({
+        success: false,
+        error: new SubmissionError({ $type: "ActivityRuleSetRequest" }),
+      });
+
+      await vi.waitFor(() => expect(component.activityForm().submitting()).toBe(false));
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(submitButton.disabled).toBe(false);
+      expect(submitButton.querySelector("mat-progress-spinner")).toBeNull();
+    });
   });
 
   describe("enter key handling", () => {
@@ -510,7 +620,7 @@ describe("FastTrackActivity", () => {
     };
 
     it("prevents the default action for Enter in single-line inputs (no accidental submit)", () => {
-      const input = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;
+      const input = fieldsetEl(fixture, "Activity.title").query(By.css("input")).nativeElement;
       expect(pressEnter(input).defaultPrevented).toBe(true);
     });
 

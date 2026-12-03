@@ -4,21 +4,28 @@ import { TestBed } from "@angular/core/testing";
 import { TranslocoService } from "@jsverse/transloco";
 
 import { ConceptLookups } from "./concept-lookups.service";
-import type { Lookup } from "./to-lookup-pipe";
 import { ToastNotifier } from "./toasts/toast-notifier";
 
+// eslint-disable-next-line max-lines-per-function
 describe("ConceptLookups", () => {
   let httpMock: HttpTestingController;
   let transloco: TranslocoService;
   let notifier: { error: ReturnType<typeof vi.fn> };
 
-  const vocabularyNames = [
+  const conceptVocabularyNames = [
     "theme",
     "resource-type-general",
     "resource-creation-method",
     "frequency",
     "access-restriction",
     "activity-type",
+    "personal-data",
+    "license",
+    "anonymization-pseudonymization",
+    "language",
+    "purpose",
+    "health-category",
+    "data-processing-state",
   ];
 
   beforeEach(() => {
@@ -43,7 +50,7 @@ describe("ConceptLookups", () => {
 
     TestBed.tick(); // fires the effects behind each httpResource
 
-    for (const name of vocabularyNames) {
+    for (const name of conceptVocabularyNames) {
       httpMock.expectOne(`api/v0/vocabulary/${name}`); // .flush({ items: [], total: 0 });
     }
   });
@@ -67,27 +74,27 @@ describe("ConceptLookups", () => {
       ],
       total: 2,
     });
-    for (const name of vocabularyNames.filter((n) => n !== "theme")) {
+    for (const name of conceptVocabularyNames.filter((n) => n !== "theme")) {
       httpMock.expectOne(`api/v0/vocabulary/${name}`).flush({ items: [], total: 0 });
     }
 
     await TestBed.inject(ApplicationRef).whenStable();
-    const trimData = (x: Lookup<unknown>) => {
+    const trimData = (x: { data: unknown }) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { data, ...rest } = x;
+      const { data: data, ...rest } = x;
       return rest;
     };
 
     expect(service.themeOptions().map(trimData)).toEqual([
-      { id: "1", label: "Bevölkerung" },
-      { id: "2", label: "Gesundheit" },
+      { value: "1", label: "Bevölkerung" },
+      { value: "2", label: "Gesundheit" },
     ]);
 
     transloco.setActiveLang("en");
 
     expect(service.themeOptions().map(trimData)).toEqual([
-      { id: "2", label: "Health" },
-      { id: "1", label: "Population" },
+      { value: "2", label: "Health" },
+      { value: "1", label: "Population" },
     ]);
   });
 
@@ -106,7 +113,7 @@ describe("ConceptLookups", () => {
     });
 
     // Complete the other requests so afterEach(httpMock.verify) passes.
-    for (const name of vocabularyNames.filter((n) => n !== "theme")) {
+    for (const name of conceptVocabularyNames.filter((n) => n !== "theme")) {
       httpMock.expectOne(`api/v0/vocabulary/${name}`).flush({ items: [], total: 0 });
     }
 

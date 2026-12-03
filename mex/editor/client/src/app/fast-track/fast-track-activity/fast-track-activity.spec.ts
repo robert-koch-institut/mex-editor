@@ -115,7 +115,7 @@ describe("FastTrackActivity", () => {
       imports: [FastTrackActivity],
       providers: [
         { provide: ConceptLookups, useValue: conceptOptionsStub },
-        { provide: FastTrackSubmission, useValue: { submit: vi.fn() } },
+        { provide: FastTrackSubmission, useValue: { submitActivity: vi.fn() } },
         {
           provide: ToastNotifier,
           useValue: { success: vi.fn(), error: vi.fn(), submissionError: vi.fn() },
@@ -470,6 +470,7 @@ describe("FastTrackActivity", () => {
     });
   });
 
+  // eslint-disable-next-line max-lines-per-function
   describe("form submission", () => {
     it("submits the valid model and handles a successful response", async () => {
       fillEveryRequiredField();
@@ -480,16 +481,16 @@ describe("FastTrackActivity", () => {
       const notifier = TestBed.inject(ToastNotifier);
 
       vi.spyOn(router, "navigate").mockResolvedValue(true);
-      vi.mocked(submission.submit).mockResolvedValue({
+      vi.mocked(submission.submitActivity).mockResolvedValue({
         success: true,
         response: { $type: "ActivityRuleSetResponse", stableTargetId: "activity-123" },
-      } as Awaited<ReturnType<FastTrackSubmission["submit"]>>);
+      } as Awaited<ReturnType<FastTrackSubmission["submitActivity"]>>);
 
       await submitForm();
 
       expect(component.activityForm().valid()).toBe(true);
-      expect(submission.submit).toHaveBeenCalledOnce();
-      expect(submission.submit).toHaveBeenCalledWith(expectedModel);
+      expect(submission.submitActivity).toHaveBeenCalledOnce();
+      expect(submission.submitActivity).toHaveBeenCalledWith(expectedModel);
       expect(router.navigate).toHaveBeenCalledWith(["edit", "activity-123"]);
       expect(notifier.success).toHaveBeenCalledWith(
         { msgKey: "fasttrack.activity.toast.success.message" },
@@ -511,13 +512,13 @@ describe("FastTrackActivity", () => {
       const submitResult = {
         success: false,
         error: submitError,
-      } as Awaited<ReturnType<FastTrackSubmission["submit"]>>;
-      vi.mocked(submission.submit).mockResolvedValue(submitResult);
+      } as Awaited<ReturnType<FastTrackSubmission["submitActivity"]>>;
+      vi.mocked(submission.submitActivity).mockResolvedValue(submitResult);
 
       await submitForm();
 
       expect(component.activityForm().valid()).toBe(true);
-      expect(submission.submit).toHaveBeenCalledOnce();
+      expect(submission.submitActivity).toHaveBeenCalledOnce();
       expect(notifier.submissionError).toHaveBeenCalledWith(
         { msgKey: "fasttrack.activity.toast.submissionError.message" },
         { msgKey: "fasttrack.activity.toast.submissionError.title" },
@@ -533,7 +534,7 @@ describe("FastTrackActivity", () => {
       await submitForm();
 
       expect(component.activityForm().valid()).toBe(false);
-      expect(submission.submit).not.toHaveBeenCalled();
+      expect(submission.submitActivity).not.toHaveBeenCalled();
     });
 
     it("focuses the first invalid control when submitting an invalid form", async () => {
@@ -565,9 +566,11 @@ describe("FastTrackActivity", () => {
       vi.spyOn(router, "navigate").mockResolvedValue(true);
 
       // Keep the submission pending so we can inspect the loading state.
-      let resolveSubmit!: (result: Awaited<ReturnType<FastTrackSubmission["submit"]>>) => void;
+      let resolveSubmit!: (
+        result: Awaited<ReturnType<FastTrackSubmission["submitActivity"]>>,
+      ) => void;
 
-      vi.mocked(submission.submit).mockReturnValue(
+      vi.mocked(submission.submitActivity).mockReturnValue(
         new Promise((resolve) => {
           resolveSubmit = resolve;
         }),

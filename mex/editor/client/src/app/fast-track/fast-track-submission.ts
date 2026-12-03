@@ -70,21 +70,21 @@ export class FastTrackSubmission {
   private transloco = inject(TranslocoService);
 
   submitResource(model: FastTrackResourceModel) {
-    return this.submit(model, this.buildResourceSubmitRequest);
+    return this.submit(model, (x) => this.buildResourceSubmitRequest(model, x));
   }
   submitActivity(model: FastTrackActivityModel) {
-    return this.submit(model, this.buildActivitySubmitRequest);
+    return this.submit(model, (x) => this.buildActivitySubmitRequest(model, x));
   }
 
   private async submit<TModel, TResponse>(
     model: TModel,
-    buildRequest: (model: TModel, language: TextLanguage) => Observable<TResponse>,
+    buildRequest: (language: TextLanguage) => Observable<TResponse>,
   ): Promise<SubmissionResult<TResponse>> {
     const currentLanguage = this.transloco.getActiveLang();
     const language = asTextLanguage(currentLanguage);
 
     try {
-      const response = await firstValueFrom(buildRequest(model, language));
+      const response = await firstValueFrom(buildRequest(language));
       return { success: true, response: response };
     } catch (error: unknown) {
       return {

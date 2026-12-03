@@ -23,7 +23,6 @@ const id = (name: string) => name.padEnd(14, "0");
 
 const makeResourceModel = (overrides: ResourceModelOverrides = {}): FastTrackResourceModel =>
   ({
-    $type: "FastTrackResourceModel",
     title: "Titel",
     description: "Beschreibung",
     theme: [],
@@ -51,7 +50,6 @@ type ActivityModelOverrides = {
 
 const makeActivityModel = (overrides: ActivityModelOverrides = {}): FastTrackActivityModel =>
   ({
-    $type: "FastTrackActivityModel",
     title: "Aktivität",
     abstract: "Beschreibung der Aktivität",
     contact: [previewPerson(id("contact1"))],
@@ -149,7 +147,7 @@ describe("FasttrackSubmission", () => {
   const activityAdditive = (request: TestRequest) => (bodyOf(request)["additive"] ?? {}) as Body;
 
   async function sentActivityAdditive(model: FastTrackActivityModel): Promise<Body> {
-    const { done } = track(service.submit(model));
+    const { done } = track(service.submitActivity(model));
     const [request] = activityRequests();
     const additive = activityAdditive(request);
     request.flush({ $type: "ActivityRuleSetResponse" });
@@ -159,7 +157,7 @@ describe("FasttrackSubmission", () => {
 
   /** Submits a model that needs no new items and returns the `additive` part of the POSTed resource. */
   async function sentAdditive(model: FastTrackResourceModel): Promise<Body> {
-    const { done } = track(service.submit(model));
+    const { done } = track(service.submitResource(model));
     const [request] = resourceRequests();
     const additive = (bodyOf(request)["additive"] ?? {}) as Body;
     request.flush({ $type: "ResourceRuleSetResponse" });
@@ -182,7 +180,7 @@ describe("FasttrackSubmission", () => {
   describe("the POSTed resource", () => {
     it("is a ResourceRuleSetRequest with an AdditiveResource", async () => {
       const model = makeResourceModel({});
-      const { done } = track(service.submit(model));
+      const { done } = track(service.submitResource(model));
 
       const [request] = resourceRequests();
       expect(request.request.method).toBe("POST");
@@ -331,7 +329,7 @@ describe("FasttrackSubmission", () => {
         unitInCharge: [previewUnit(id("unit1"))],
       });
 
-      const { state, done } = track(service.submit(model));
+      const { state, done } = track(service.submitResource(model));
 
       expect(personRequests()).toHaveLength(0);
       expect(contactPointRequests()).toHaveLength(0);
@@ -349,7 +347,7 @@ describe("FasttrackSubmission", () => {
   describe("submit: creating new reference items first", () => {
     it("posts a new Person as a PersonRuleSetRequest and uses the returned stableTargetId", async () => {
       const { state, done } = track(
-        service.submit(makeResourceModel({ creator: [createPerson("Jane", "Doe")] })),
+        service.submitResource(makeResourceModel({ creator: [createPerson("Jane", "Doe")] })),
       );
 
       const [request] = personRequests();
@@ -372,7 +370,9 @@ describe("FasttrackSubmission", () => {
 
     it("posts a new ContactPoint as a ContactPointRuleSetRequest (email as a list) and uses the returned stableTargetId", async () => {
       const { done } = track(
-        service.submit(makeResourceModel({ contact: [createContactPoint("info@example.org")] })),
+        service.submitResource(
+          makeResourceModel({ contact: [createContactPoint("info@example.org")] }),
+        ),
       );
 
       const [request] = contactPointRequests();
@@ -395,7 +395,7 @@ describe("FasttrackSubmission", () => {
         contact: [createContactPoint()],
         creator: [createPerson()],
       });
-      const { done } = track(service.submit(model));
+      const { done } = track(service.submitResource(model));
 
       const [person] = personRequests();
       const [contactPoint] = contactPointRequests();
@@ -413,7 +413,7 @@ describe("FasttrackSubmission", () => {
 
     it("does not send the resource until EVERY new item has been answered", async () => {
       const { done } = track(
-        service.submit(
+        service.submitResource(
           makeResourceModel({ contact: [createContactPoint()], creator: [createPerson()] }),
         ),
       );
@@ -441,7 +441,7 @@ describe("FasttrackSubmission", () => {
           createPerson("B", "Two"),
         ],
       });
-      const { done } = track(service.submit(model));
+      const { done } = track(service.submitResource(model));
 
       const requests = personRequests();
       expect(requests).toHaveLength(2);
@@ -465,7 +465,7 @@ describe("FasttrackSubmission", () => {
         creator: [createPerson("C", "Creator")],
         contributor: [createPerson("D", "Contributor")],
       });
-      const { state, done } = track(service.submit(model));
+      const { state, done } = track(service.submitResource(model));
 
       const [contactPoint] = contactPointRequests();
       const requests = personRequests();
@@ -490,7 +490,7 @@ describe("FasttrackSubmission", () => {
   describe("submit: the resource request itself fails", () => {
     it("resolves (does not reject) with success:false and a SubmissionError holding the payload that was sent and the HTTP error", async () => {
       const { state, done } = track(
-        service.submit(makeResourceModel({ contact: [previewPerson(id("contact1"))] })),
+        service.submitResource(makeResourceModel({ contact: [previewPerson(id("contact1"))] })),
       );
 
       const [request] = resourceRequests();
@@ -508,7 +508,7 @@ describe("FasttrackSubmission", () => {
     });
 
     it("reports a network error (status 0) the same way", async () => {
-      const { state, done } = track(service.submit(makeResourceModel()));
+      const { state, done } = track(service.submitResource(makeResourceModel()));
 
       resourceRequests()[0].error(new ProgressEvent("error"));
       await done;
@@ -519,7 +519,7 @@ describe("FasttrackSubmission", () => {
 
     it("still contains the ids of items that were already created before the failure", async () => {
       const { state, done } = track(
-        service.submit(makeResourceModel({ creator: [createPerson()] })),
+        service.submitResource(makeResourceModel({ creator: [createPerson()] })),
       );
 
       personRequests()[0].flush({ stableTargetId: id("person1") });
@@ -547,7 +547,7 @@ describe("FasttrackSubmission", () => {
     ] as [string, ResourceModelOverrides, string][])(
       "resolves with success:false and a SubmissionError holding the failed request and the HTTP error ('%s')",
       async (_list, overrides, type) => {
-        const { state, done } = track(service.submit(makeResourceModel(overrides)));
+        const { state, done } = track(service.submitResource(makeResourceModel(overrides)));
 
         const [request] = [...personRequests(), ...contactPointRequests()];
         fail(request);
@@ -564,7 +564,9 @@ describe("FasttrackSubmission", () => {
     );
 
     it("never sends the resource when a new item failed", async () => {
-      const { done } = track(service.submit(makeResourceModel({ creator: [createPerson()] })));
+      const { done } = track(
+        service.submitResource(makeResourceModel({ creator: [createPerson()] })),
+      );
 
       fail(personRequests()[0]);
       await done;
@@ -574,7 +576,7 @@ describe("FasttrackSubmission", () => {
 
     it("reports a network error (status 0) the same way", async () => {
       const { state, done } = track(
-        service.submit(makeResourceModel({ contact: [createContactPoint()] })),
+        service.submitResource(makeResourceModel({ contact: [createContactPoint()] })),
       );
 
       contactPointRequests()[0].error(new ProgressEvent("error"));
@@ -590,7 +592,7 @@ describe("FasttrackSubmission", () => {
         creator: [createPerson("A", "One")],
         contributor: [createPerson("B", "Two")],
       });
-      const { state, done } = track(service.submit(model));
+      const { state, done } = track(service.submitResource(model));
 
       const requests = personRequests();
       const [contactPoint] = contactPointRequests();
@@ -609,7 +611,7 @@ describe("FasttrackSubmission", () => {
       const model = makeResourceModel({
         creator: [createPerson("Erste", "Person"), createPerson("Zweite", "Person")],
       });
-      const { state, done } = track(service.submit(model));
+      const { state, done } = track(service.submitResource(model));
 
       const requests = personRequests();
       requests.find((r) => givenNameOf(r) === "Erste")!.flush({ stableTargetId: id("person1") });
@@ -627,7 +629,7 @@ describe("FasttrackSubmission", () => {
         creator: [createPerson("A", "One")],
         contact: [createContactPoint()],
       });
-      const { state, done } = track(service.submit(model));
+      const { state, done } = track(service.submitResource(model));
 
       const [person] = personRequests();
       const [contactPoint] = contactPointRequests();
@@ -646,7 +648,7 @@ describe("FasttrackSubmission", () => {
       const model = makeResourceModel({
         creator: [createPerson("A", "One"), createPerson("B", "Two")],
       });
-      const { state, done } = track(service.submit(model));
+      const { state, done } = track(service.submitResource(model));
 
       const [first, second] = personRequests();
       fail(first, 500);
@@ -658,7 +660,7 @@ describe("FasttrackSubmission", () => {
 
     it("treats a response without stableTargetId as a failure of that item", async () => {
       const { state, done } = track(
-        service.submit(makeResourceModel({ creator: [createPerson()] })),
+        service.submitResource(makeResourceModel({ creator: [createPerson()] })),
       );
 
       const [request] = personRequests();
@@ -675,7 +677,7 @@ describe("FasttrackSubmission", () => {
 
     it("treats an empty response body (null) as a failure of that item as well", async () => {
       const { state, done } = track(
-        service.submit(makeResourceModel({ contact: [createContactPoint()] })),
+        service.submitResource(makeResourceModel({ contact: [createContactPoint()] })),
       );
 
       contactPointRequests()[0].flush(null);
@@ -687,12 +689,14 @@ describe("FasttrackSubmission", () => {
     });
 
     it("stays usable after a failed submit (no state carried over)", async () => {
-      const failing = track(service.submit(makeResourceModel({ creator: [createPerson()] })));
+      const failing = track(
+        service.submitResource(makeResourceModel({ creator: [createPerson()] })),
+      );
       fail(personRequests()[0]);
       await failing.done;
       expect(failing.state.value).toMatchObject({ success: false });
 
-      const retry = track(service.submit(makeResourceModel({ creator: [createPerson()] })));
+      const retry = track(service.submitResource(makeResourceModel({ creator: [createPerson()] })));
       personRequests()[0].flush({ stableTargetId: id("person2") });
       resourceRequests()[0].flush({ $type: "ResourceRuleSetResponse" });
       await retry.done;
@@ -702,7 +706,9 @@ describe("FasttrackSubmission", () => {
 
     it("returns success:false (does not reject) when the data of a new item is invalid", async () => {
       const { state, done } = track(
-        service.submit(makeResourceModel({ contact: [createContactPoint("not-an-email")] })),
+        service.submitResource(
+          makeResourceModel({ contact: [createContactPoint("not-an-email")] }),
+        ),
       );
       await done;
 
@@ -713,7 +719,7 @@ describe("FasttrackSubmission", () => {
 
   describe("the POSTed activity", () => {
     it("is an ActivityRuleSetRequest with an AdditiveActivity", async () => {
-      const { done } = track(service.submit(makeActivityModel()));
+      const { done } = track(service.submitActivity(makeActivityModel()));
 
       expect(resourceRequests()).toHaveLength(0);
       const [request] = activityRequests();
@@ -827,7 +833,7 @@ describe("FasttrackSubmission", () => {
   describe("submit: activity with new reference items", () => {
     it("creates a new contact person and uses its stableTargetId", async () => {
       const { done } = track(
-        service.submit(makeActivityModel({ contact: [createPerson("Jane", "Doe")] })),
+        service.submitActivity(makeActivityModel({ contact: [createPerson("Jane", "Doe")] })),
       );
 
       const [person] = personRequests();
@@ -851,7 +857,7 @@ describe("FasttrackSubmission", () => {
 
     it("creates a new contact point and uses its stableTargetId", async () => {
       const { done } = track(
-        service.submit(
+        service.submitActivity(
           makeActivityModel({
             contact: [createContactPoint("info@example.org")],
           }),
@@ -878,7 +884,7 @@ describe("FasttrackSubmission", () => {
 
     it("creates involved persons and preserves their original order", async () => {
       const { done } = track(
-        service.submit(
+        service.submitActivity(
           makeActivityModel({
             involvedPerson: [
               previewPerson(id("existing1")),
@@ -916,7 +922,7 @@ describe("FasttrackSubmission", () => {
 
     it("creates a new organization and uses its stableTargetId", async () => {
       const { done } = track(
-        service.submit(
+        service.submitActivity(
           makeActivityModel({
             funderOrCommissioner: [createOrganization("Forschungsinstitut")],
           }),
@@ -944,7 +950,7 @@ describe("FasttrackSubmission", () => {
 
     it("waits for all new items before submitting the activity", async () => {
       const { done } = track(
-        service.submit(
+        service.submitActivity(
           makeActivityModel({
             contact: [createContactPoint()],
             involvedPerson: [createPerson()],
@@ -971,7 +977,7 @@ describe("FasttrackSubmission", () => {
 
     it("does not send the activity when creating a new item fails", async () => {
       const { state, done } = track(
-        service.submit(makeActivityModel({ involvedPerson: [createPerson()] })),
+        service.submitActivity(makeActivityModel({ involvedPerson: [createPerson()] })),
       );
 
       fail(personRequests()[0]);
@@ -987,7 +993,7 @@ describe("FasttrackSubmission", () => {
 
     it("cancels outstanding reference requests when one fails", async () => {
       const { state, done } = track(
-        service.submit(
+        service.submitActivity(
           makeActivityModel({
             contact: [createContactPoint()],
             involvedPerson: [createPerson("Alice", "One"), createPerson("Bob", "Two")],
@@ -1009,7 +1015,7 @@ describe("FasttrackSubmission", () => {
 
     it("treats a response without stableTargetId as a failure", async () => {
       const { state, done } = track(
-        service.submit(makeActivityModel({ involvedPerson: [createPerson()] })),
+        service.submitActivity(makeActivityModel({ involvedPerson: [createPerson()] })),
       );
 
       personRequests()[0].flush({});
@@ -1023,7 +1029,7 @@ describe("FasttrackSubmission", () => {
 
     it("treats an empty response body as a failure", async () => {
       const { state, done } = track(
-        service.submit(makeActivityModel({ contact: [createContactPoint()] })),
+        service.submitActivity(makeActivityModel({ contact: [createContactPoint()] })),
       );
 
       contactPointRequests()[0].flush(null);
@@ -1036,7 +1042,7 @@ describe("FasttrackSubmission", () => {
 
   describe("submit: the activity request itself fails", () => {
     it("resolves with success:false and a SubmissionError holding the payload and HTTP error", async () => {
-      const { state, done } = track(service.submit(makeActivityModel()));
+      const { state, done } = track(service.submitActivity(makeActivityModel()));
 
       const [request] = activityRequests();
       fail(request);
@@ -1053,7 +1059,7 @@ describe("FasttrackSubmission", () => {
     });
 
     it("reports network errors with status 0", async () => {
-      const { state, done } = track(service.submit(makeActivityModel()));
+      const { state, done } = track(service.submitActivity(makeActivityModel()));
 
       activityRequests()[0].error(new ProgressEvent("error"));
       await done;
@@ -1065,14 +1071,14 @@ describe("FasttrackSubmission", () => {
     });
 
     it("remains usable after a failed submission", async () => {
-      const failing = track(service.submit(makeActivityModel()));
+      const failing = track(service.submitActivity(makeActivityModel()));
 
       fail(activityRequests()[0]);
       await failing.done;
 
       expect(failing.state.value).toMatchObject({ success: false });
 
-      const retry = track(service.submit(makeActivityModel()));
+      const retry = track(service.submitActivity(makeActivityModel()));
 
       activityRequests()[0].flush({
         $type: "ActivityRuleSetResponse",

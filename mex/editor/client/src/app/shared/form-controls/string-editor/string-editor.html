@@ -1,0 +1,13 @@
+<mat-form-field>
+  <input
+    matInput
+    #focusInput
+    type="text"
+    [value]="value() ?? ''"
+    [placeholder]="placeholder() ?? ''"
+    [disabled]="disabled()"
+    [readOnly]="readonly()"
+    (input)="onInput($event)"
+    (blur)="touch.emit()"
+  />
+</mat-form-field>

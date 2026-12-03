@@ -8,7 +8,7 @@ import { RouterTestingHarness } from "@angular/router/testing";
 import { TranslocoService } from "@jsverse/transloco";
 
 import { App } from "./app";
-import { LANGUAGE_QUERY_PARAM, translocoConfig } from "./transloco";
+import { LANGUAGE_QUERY_PARAM, translocoConfig } from "./core/i18n/transloco";
 
 describe("App", () => {
   let component: App;

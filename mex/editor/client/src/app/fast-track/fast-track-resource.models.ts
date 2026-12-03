@@ -15,7 +15,6 @@ import { recommended } from "../shared/models/zod-types";
  * Schema for FasttrackResourceModel
  */
 export const FastTrackResourceModelSchema = z.object({
-  $type: z.literal("FastTrackResourceModel"),
   // required fields
   title: TextSchema.shape.value,
   description: TextSchema.shape.value,

@@ -15,7 +15,6 @@ import { recommended } from "../shared/models/zod-types";
  * Schema for FasttrackActivityModel
  */
 export const FastTrackActivityModelSchema = z.object({
-  $type: z.literal("FastTrackActivityModel"),
   // required fields
   title: TextSchema.shape.value,
   abstract: TextSchema.shape.value,

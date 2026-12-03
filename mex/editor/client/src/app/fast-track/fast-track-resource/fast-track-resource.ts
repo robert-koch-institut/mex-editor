@@ -73,7 +73,6 @@ export class FastTrackResource {
 
   isPrefillChecked = signal(false);
   model = signal<FastTrackResourceModel>({
-    $type: "FastTrackResourceModel",
     title: "",
     description: "",
     theme: [],
@@ -106,7 +105,7 @@ export class FastTrackResource {
       submission: {
         action: async (field) => {
           const validModel = field().value();
-          const submitResult = await this.submission.submit(validModel);
+          const submitResult = await this.submission.submitResource(validModel);
           if (submitResult.success) {
             this.router.navigate(["edit", submitResult.response.stableTargetId]);
             this.notifier.success(

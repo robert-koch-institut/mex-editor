@@ -72,7 +72,6 @@ export class FastTrackActivity {
   protected readonly activitySchema = FastTrackActivityModelSchema;
 
   model = signal<FastTrackActivityModel>({
-    $type: "FastTrackActivityModel",
     title: "",
     shortName: "",
     abstract: "",
@@ -96,7 +95,7 @@ export class FastTrackActivity {
       submission: {
         action: async (field) => {
           const validModel = field().value();
-          const submitResult = await this.submission.submit(validModel);
+          const submitResult = await this.submission.submitActivity(validModel);
           if (submitResult.success) {
             this.router.navigate(["edit", submitResult.response.stableTargetId]);
             this.notifier.success(

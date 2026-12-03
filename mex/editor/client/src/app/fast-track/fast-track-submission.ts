@@ -69,19 +69,22 @@ export class FastTrackSubmission {
   private http = inject(HttpClient);
   private transloco = inject(TranslocoService);
 
-  async submit(
-    model: FastTrackResourceModel | FastTrackActivityModel,
-  ): Promise<SubmissionResult<ResourceRuleSetResponse | ActivityRuleSetResponse>> {
+  submitResource(model: FastTrackResourceModel) {
+    return this.submit(model, this.buildResourceSubmitRequest);
+  }
+  submitActivity(model: FastTrackActivityModel) {
+    return this.submit(model, this.buildActivitySubmitRequest);
+  }
+
+  private async submit<TModel, TResponse>(
+    model: TModel,
+    buildRequest: (model: TModel, language: TextLanguage) => Observable<TResponse>,
+  ): Promise<SubmissionResult<TResponse>> {
     const currentLanguage = this.transloco.getActiveLang();
     const language = asTextLanguage(currentLanguage);
 
     try {
-      const submitRequest =
-        model.$type === "FastTrackResourceModel"
-          ? firstValueFrom(this.buildResourceSubmitRequest(model, language))
-          : firstValueFrom(this.buildActivitySubmitRequest(model, language));
-
-      const response = await submitRequest;
+      const response = await firstValueFrom(buildRequest(model, language));
       return { success: true, response: response };
     } catch (error: unknown) {
       return {

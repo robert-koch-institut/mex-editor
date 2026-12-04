@@ -33,7 +33,6 @@ import type { FastTrackResourceModel } from "./fast-track-resource.model";
 import { FastTrackResourceModelSchema } from "./fast-track-resource.model";
 
 @Component({
-  selector: "mex-fast-track-resource",
   imports: [
     Datepicker,
     FieldCategoryPipe,

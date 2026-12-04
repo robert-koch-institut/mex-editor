@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - BaseFormValueControl for optional nullable handling
 - StringEditor as nullable FormValueControl to edit string
 - NumberEditor as nullable FormValueControl to edit numbers
+- Fasttrack for activity including submission
+- Component to edit links (LinkEditor)
+- Component to handle array edits in forms (ArrayFormValueControl)
+- Components to show error messages (FieldErrorSummary and FieldError)
+- Component to create Organizations in the dialog (OrganizationCreateDialog)
 
 ### Changes
 

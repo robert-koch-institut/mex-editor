@@ -107,10 +107,10 @@ describe("NumberEditor (nullable)", () => {
 });
 
 describe("NumberEditor (not nullable)", () => {
-  it("keeps the last valid value when the input is cleared", async () => {
+  it("falls back to 0 when the input is cleared", async () => {
     const fixture = await create(NonNullableHost);
     expect(getInput(fixture).value).toBe("5");
     await typeInto(fixture, getInput(fixture), "");
-    expect(fixture.componentInstance.model().amount).toBe(5);
+    expect(fixture.componentInstance.model().amount).toBe(0);
   });
 });

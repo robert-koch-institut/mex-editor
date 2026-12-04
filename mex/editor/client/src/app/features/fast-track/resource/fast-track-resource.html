@@ -205,6 +205,7 @@
         >
           <mex-datepicker
             [formField]="resourceForm.start"
+            [nullable]="true"
             [allowedPrecisions]="['day']"
             (keydown.enter)="$event.preventDefault()"
           ></mex-datepicker>
@@ -218,6 +219,7 @@
         >
           <mex-datepicker
             [formField]="resourceForm.end"
+            [nullable]="true"
             [allowedPrecisions]="['day']"
             (keydown.enter)="$event.preventDefault()"
           ></mex-datepicker>

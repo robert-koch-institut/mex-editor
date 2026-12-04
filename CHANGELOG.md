@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Explanation of project structure and dev hint for location decisions of app parts.
+- BaseFormValueControl for optional nullable handling
+- StringEditor as nullable FormValueControl to edit string
+- NumberEditor as nullable FormValueControl to edit numbers
 - Fasttrack for activity including submission
 - Component to edit links (LinkEditor)
 - Component to handle array edits in forms (ArrayFormValueControl)

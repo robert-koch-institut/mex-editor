@@ -173,7 +173,7 @@ A layer may import from the layers to its right, never from the left. Features n
 src/app/
 ├── app.ts, app.config.ts, app.routes.ts
 ├── core/        config/  i18n/  api/  notifications/  layout/
-├── shared/      models/  pipes/  ui/  form-controls/
+├── shared/      models/  pipes/  form-controls/
 └── features/    start-page/  edit/  fast-track/  dev/
 ```
 
@@ -183,7 +183,7 @@ Stateless and independent of the rest of the app: types, pipes and generic compo
 
 - `shared/models/generated/person.ts`
 - `shared/pipes/to-label-pipe.ts`
-- `shared/ui/fieldset/fieldset.ts`
+- `shared/fieldset/fieldset.ts`
 - `shared/form-controls/datepicker/datepicker.ts`
 
 ### `core`: app-wide singletons
@@ -212,7 +212,7 @@ One folder per page or workflow, usually with its own route. Composes `shared` c
 | ---------------------------------------------------------------- | -------------------------------------------------------- |
 | A type, schema or generated model                                | `shared/models`                                          |
 | A pipe                                                           | `shared/pipes`                                           |
-| A component without page-specific logic (e.g. a field, a dialog) | `shared/ui` or `shared/form-controls`                    |
+| A component without page-specific logic (e.g. a field, a dialog) | `shared/` or `shared/form-controls`                    |
 | A service injected app-wide (HTTP access, notifications)         | `core/api` or `core/notifications`                       |
 | A provider or initializer configured at startup                  | `core/config`                                            |
 | A page or workflow with its own route                            | `features/<name>`                                        |

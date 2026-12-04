@@ -154,6 +154,70 @@ cosign verify-blob \
   <path-to-artifact>
 ```
 
+## Project structure
+
+The app code in `src/app` is organized into layers. The Angular [style guide](https://angular.dev/style-guide) recommends organizing a project by feature areas, and the NgModule [module types guide](https://angular.dev/guide/ngmodules/module-types) separates feature, service and shared building blocks.
+
+Dependencies point in one direction only:
+
+```
+app  →  features  →  core  →  shared
+```
+
+A layer may import from the layers to its right, never from the left. Features never import from each other.
+
+```
+src/app/
+├── app.ts, app.config.ts, app.routes.ts
+├── core/        config/  i18n/  api/  notifications/  layout/
+├── shared/      models/  pipes/  form-controls/
+└── features/    start-page/  edit/  fast-track/  dev/
+```
+
+### `shared`: reusable building blocks
+
+Stateless and independent of the rest of the app: types, pipes and generic components. No app-wide services, no knowledge of routes or pages.
+
+- `shared/models/generated/person.ts`
+- `shared/pipes/to-label-pipe.ts`
+- `shared/fieldset/fieldset.ts`
+- `shared/form-controls/datepicker/datepicker.ts`
+
+### `core`: app-wide singletons
+
+Exists once per app and is set up at startup: provider configuration, app-wide services and the application shell. May use `shared`, never a feature.
+
+- `core/config/zod.provider.ts`
+- `core/i18n/transloco.ts`
+- `core/api/concept-lookups.service.ts`
+- `core/layout/nav-bar/nav-bar.ts`
+
+### `features`: pages and workflows
+
+One folder per page or workflow, usually with its own route. Composes `shared` components with `core` services. May use `core` and `shared`.
+
+- `features/start-page/start-page.ts`
+- `features/fast-track/resource/fast-track-resource.ts`
+
+### `app`: composition root
+
+`app.config.ts` assembles the providers from `core`. `app.routes.ts` is the only place that maps URLs to features.
+
+### Where do I put new code?
+
+| I am creating…                                                   | It goes in                                               |
+| ---------------------------------------------------------------- | -------------------------------------------------------- |
+| A type, schema or generated model                                | `shared/models`                                          |
+| A pipe                                                           | `shared/pipes`                                           |
+| A component without page-specific logic (e.g. a field, a dialog) | `shared/` or `shared/form-controls`                    |
+| A service injected app-wide (HTTP access, notifications)         | `core/api` or `core/notifications`                       |
+| A provider or initializer configured at startup                  | `core/config`                                            |
+| A page or workflow with its own route                            | `features/<name>`                                        |
+| A component used by only one feature                             | inside that feature's folder                             |
+| Code that two features both need                                 | move it down to `shared` (stateless) or `core` (service) |
+
+When in doubt, start in the feature that uses the code and move it down once a second feature needs it. Keep a component's `.ts`, `.html`, `.scss` and `.spec.ts` together in one folder.
+
 ## Commands
 
 - run `uv run {command} --help` to print instructions

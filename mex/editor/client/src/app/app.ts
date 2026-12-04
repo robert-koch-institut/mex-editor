@@ -2,7 +2,7 @@ import { Component } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
 import { TranslocoDirective } from "@jsverse/transloco";
 
-import { NavBar } from "./nav-bar/nav-bar";
+import { NavBar } from "./core/layout/nav-bar/nav-bar";
 
 @Component({
   selector: "mex-root",

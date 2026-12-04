@@ -1,10 +1,10 @@
 import { isDevMode } from "@angular/core";
 import type { Routes } from "@angular/router";
 
-import { Edit } from "./edit/edit";
-import { FastTrackActivity } from "./fast-track/fast-track-activity/fast-track-activity";
-import { FastTrackResource } from "./fast-track/fast-track-resource/fast-track-resource";
-import { StartPage } from "./start-page/start-page";
+import { Edit } from "./features/edit/edit";
+import { FastTrackActivity } from "./features/fast-track/activity/fast-track-activity";
+import { FastTrackResource } from "./features/fast-track/resource/fast-track-resource";
+import { StartPage } from "./features/start-page/start-page";
 
 /**
  * All routes for the app.
@@ -27,7 +27,8 @@ const appRoutes: Routes = [
 const devRoutes: Routes = [
   {
     path: "dev/figma-test",
-    loadComponent: () => import("./figma-test-page/figma-test-page").then((m) => m.FigmaTestPage),
+    loadComponent: () =>
+      import("./features/dev/figma-test-page/figma-test-page").then((m) => m.FigmaTestPage),
   },
 ];
 

@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import type { ValidationError } from "@angular/forms/signals";
 import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
 
-import { ValidationErrorMessagePipe } from "../validation-error-message-pipe";
+import { ValidationErrorMessagePipe } from "../pipes/validation-error-message-pipe";
 import { FieldError } from "./field-error";
 
 /** Isolates FieldError from the real mapping of validation errors to message keys. */

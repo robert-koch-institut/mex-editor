@@ -4,10 +4,10 @@ import { signal } from "@angular/core";
 import { provideRouter } from "@angular/router";
 import { TranslocoTestingModule } from "@jsverse/transloco";
 
-import { materialDefaultOptionProviders } from "./app/app.config";
-import { iconAppInitializer } from "./app/icon-initializer";
-import { ConceptLookups } from "./app/shared/concept-lookups.service";
-import { translocoConfig, translocoProviders } from "./app/transloco";
+import { ConceptLookups } from "./app/core/api/concept-lookups.service";
+import { iconAppInitializer } from "./app/core/config/icons.provider";
+import { materialDefaultOptionProviders } from "./app/core/config/material-defaults.provider";
+import { translocoConfig, translocoProviders } from "./app/core/i18n/transloco";
 
 /* eslint-disable @typescript-eslint/naming-convention */
 const de = {

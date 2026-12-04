@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Explanation of project structure and dev hint for location decisions of app parts.
 - Fasttrack for activity including submission
 - Component to edit links (LinkEditor)
 - Component to handle array edits in forms (ArrayFormValueControl)
@@ -16,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Component to create Organizations in the dialog (OrganizationCreateDialog)
 
 ### Changes
+
+- Restructured angular app (`mex\editor\client\src\app`) into shared, core and feature modules.
 
 ### Deprecated
 

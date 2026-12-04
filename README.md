@@ -32,9 +32,10 @@ find research data from the RKI.
 For further details, please consult our
 [project page](https://www.rki.de/DE/Aktuelles/Publikationen/Forschungsdaten/MEx/metadata-exchange-plattform-mex-node.html).
 
-[^1]: FAIR is referencing the so-called
-[FAIR data principles](https://www.go-fair.org/fair-principles/) – guidelines to make
-data Findable, Accessible, Interoperable and Reusable.
+[^1]:
+    FAIR is referencing the so-called
+    [FAIR data principles](https://www.go-fair.org/fair-principles/) – guidelines to make
+    data Findable, Accessible, Interoperable and Reusable.
 
 **Contact** \
 For more information, please feel free to email us at [mex@rki.de](mailto:mex@rki.de).
@@ -137,6 +138,7 @@ Python release artifacts (source distributions and wheels) published to GitHub R
 To verify a release artifact manually, download the artifact (e.g. `mex_editor-<tag>-py3-none-any.whl`) and its Sigstore bundle (`mex_editor-<tag>-py3-none-any.whl.sigstore.json`), then run either:
 
 **Using `sigstore`**:
+
 ```bash
 sigstore verify identity \
   --bundle <path-to-bundle> \
@@ -146,6 +148,7 @@ sigstore verify identity \
 ```
 
 **Using `cosign`**:
+
 ```bash
 cosign verify-blob \
   --bundle <path-to-bundle> \

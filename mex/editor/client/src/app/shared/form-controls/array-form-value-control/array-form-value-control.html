@@ -1,4 +1,4 @@
-<div class="array-field" role="group" [attr.aria-invalid]="invalid()">
+<div class="array-field" role="group">
   <ul class="list">
     @for (row of rows(); track row.id) {
       <li class="row">
@@ -29,6 +29,7 @@
           }
           <button
             type="button"
+            #focusElement
             matIconButton
             [disabled]="!canRemove()"
             (click)="remove(row.context.index)"
@@ -40,7 +41,7 @@
     }
   </ul>
 
-  <button type="button" matIconButton="filled" [disabled]="!canAdd()" (click)="add()">
+  <button type="button" #focusElement matIconButton="filled" [disabled]="!canAdd()" (click)="add()">
     <mat-icon>add</mat-icon>
   </button>
 </div>

@@ -177,6 +177,7 @@
         >
           <mex-datepicker
             [formField]="activityForm.start"
+            [nullable]="true"
             (keydown.enter)="$event.preventDefault()"
           ></mex-datepicker>
         </mex-fieldset>
@@ -189,6 +190,7 @@
         >
           <mex-datepicker
             [formField]="activityForm.end"
+            [nullable]="true"
             (keydown.enter)="$event.preventDefault()"
           ></mex-datepicker>
         </mex-fieldset>

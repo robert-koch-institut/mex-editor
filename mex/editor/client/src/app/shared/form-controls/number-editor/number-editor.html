@@ -4,10 +4,11 @@
     #focusInput
     type="number"
     step="any"
+    [value]="rawValue()"
     [placeholder]="placeholder() ?? ''"
     [disabled]="disabled()"
     [readOnly]="readonly()"
-    (input)="onInput($event)"
+    (input)="rawValue.set($event.target.value)"
     (blur)="touch.emit()"
   />
 </mat-form-field>

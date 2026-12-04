@@ -9,17 +9,19 @@ import {
 import { MatAutocompleteModule } from "@angular/material/autocomplete";
 import { MatButton } from "@angular/material/button";
 import { MatChipsModule } from "@angular/material/chips";
+import { MatOption } from "@angular/material/core";
 import { MatDatepickerModule } from "@angular/material/datepicker";
-import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatFormFieldModule, MatPrefix } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
-import { MatOption, MatPrefix, MatSelect } from "@angular/material/select";
+import { MatSelect } from "@angular/material/select";
 import { MatSlideToggle } from "@angular/material/slide-toggle";
 import { Router } from "@angular/router";
 import { TranslocoDirective, TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 
 import { ConceptLookups } from "../../../core/api/concept-lookups.service";
+import { FastTrackSubmission } from "../../../core/api/fast-track-submission";
 import { ToastNotifier } from "../../../core/notifications/toasts/toast-notifier";
 import { Fieldset } from "../../../shared/fieldset/fieldset";
 import { Datepicker } from "../../../shared/form-controls/datepicker/datepicker";
@@ -27,11 +29,8 @@ import { ReferenceSelect } from "../../../shared/form-controls/reference-select/
 import type { Frequency } from "../../../shared/models/generated/resource";
 import { SubmissionError } from "../../../shared/models/submission-result";
 import { FieldCategoryPipe } from "../../../shared/pipes/field-category-pipe";
-import {
-  type FastTrackResourceModel,
-  FastTrackResourceModelSchema,
-} from "./fast-track-resource.models";
-import { FastTrackResourceSubmission } from "./fast-track-resource-submission";
+import type { FastTrackResourceModel } from "./fast-track-resource.model";
+import { FastTrackResourceModelSchema } from "./fast-track-resource.model";
 
 @Component({
   selector: "mex-fast-track-resource",
@@ -64,13 +63,12 @@ import { FastTrackResourceSubmission } from "./fast-track-resource-submission";
  * Page to create a resource the fast way.
  */
 export class FastTrackResource {
-  private readonly translocoService = inject(TranslocoService);
-
   private readonly router = inject(Router);
   private readonly notifier = inject(ToastNotifier);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly submission = inject(FastTrackSubmission);
   protected readonly resourceSchema = FastTrackResourceModelSchema;
   protected readonly conceptOptions = inject(ConceptLookups);
-  protected readonly submission = inject(FastTrackResourceSubmission);
 
   isPrefillChecked = signal(false);
   model = signal<FastTrackResourceModel>({
@@ -106,7 +104,7 @@ export class FastTrackResource {
       submission: {
         action: async (field) => {
           const validModel = field().value();
-          const submitResult = await this.submission.submit(validModel);
+          const submitResult = await this.submission.submitResource(validModel);
           if (submitResult.success) {
             this.router.navigate(["edit", submitResult.response.stableTargetId]);
             this.notifier.success(

@@ -1,5 +1,6 @@
 import type { ElementRef } from "@angular/core";
 import { Component, input, viewChild } from "@angular/core";
+import { transformedValue } from "@angular/forms/signals";
 import { MatFormField } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 
@@ -19,16 +20,19 @@ export class StringEditor<TNullable extends boolean = false> extends NullableFor
   string,
   TNullable
 > {
-  private readonly focusInput = viewChild.required<ElementRef<HTMLInputElement>>("focusInput");
   readonly placeholder = input<string>();
 
+  protected readonly rawValue = transformedValue(this.value, {
+    format: (value) => value ?? "",
+
+    parse: (raw) => {
+      const update = raw === "" && this.nullable() ? null : raw;
+      return { value: update as MaybeNull<string, TNullable> };
+    },
+  });
+
+  private readonly focusInput = viewChild.required<ElementRef<HTMLInputElement>>("focusInput");
   override focus(_options?: FocusOptions): void {
     this.focusInput().nativeElement.focus();
-  }
-
-  protected onInput(event: Event): void {
-    const text = (event.target as HTMLInputElement).value;
-    const update = text === "" && this.nullable() ? null : text;
-    this.value.set(update as MaybeNull<string, TNullable>);
   }
 }

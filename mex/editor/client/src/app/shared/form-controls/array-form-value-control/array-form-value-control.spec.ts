@@ -1,4 +1,4 @@
-import { Component, signal } from "@angular/core";
+import { Component, input, signal } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { disabled, form, FormField } from "@angular/forms/signals";
 
@@ -13,6 +13,7 @@ import { ArrayFormValueControl, ArrayItemTemplate } from "./array-form-value-con
       [minItems]="minItems()"
       [maxItems]="maxItems()"
       [reorderable]="reorderable()"
+      [nullable]="nullable()"
     >
       <ng-template [mexArrayItem]="f" let-field="field">
         <input [formField]="field" />
@@ -21,7 +22,8 @@ import { ArrayFormValueControl, ArrayItemTemplate } from "./array-form-value-con
   `,
 })
 class HostComponent {
-  readonly model = signal<string[]>(["a", "b", "c"]);
+  readonly model = signal<string[] | null>(["a", "b", "c"]);
+  readonly nullable = input(false);
   readonly isDisabled = signal(false);
   readonly minItems = signal(0);
   readonly maxItems = signal<number | undefined>(undefined);
@@ -115,5 +117,24 @@ describe("ArrayFormValueControl", () => {
     const secondInput = inputs()[1];
     await click(button("close", 0));
     expect(inputs()[0]).toBe(secondInput);
+  });
+
+  it("sets the model to null when the last item is removed and nullable is true", async () => {
+    fixture.componentRef.setInput("nullable", true);
+    host.model.set(["a"]);
+
+    await fixture.whenStable();
+    await click(button("close", 0));
+
+    expect(host.model()).toBeNull();
+  });
+
+  it("keeps an empty array when the last item is removed and nullable is false", async () => {
+    host.model.set(["a"]);
+
+    await fixture.whenStable();
+    await click(button("close", 0));
+
+    expect(host.model()).toEqual([]);
   });
 });

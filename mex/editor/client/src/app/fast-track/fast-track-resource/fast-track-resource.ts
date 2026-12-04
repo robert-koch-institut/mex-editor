@@ -25,13 +25,13 @@ import type { Frequency } from "../../shared/models/generated/resource";
 import { SubmissionError } from "../../shared/models/submission-result";
 import { ToastNotifier } from "../../shared/toasts/toast-notifier";
 import { Datepicker } from "../datepicker/datepicker";
-import { Fieldset } from "../fieldset/fieldset";
-import { ReferenceSelect } from "../reference-select/reference-select";
 import {
   type FastTrackResourceModel,
   FastTrackResourceModelSchema,
-} from "./fast-track-resource.models";
-import { FastTrackResourceSubmission } from "./fast-track-resource-submission";
+} from "../fast-track-resource.models";
+import { FastTrackSubmission } from "../fast-track-submission";
+import { Fieldset } from "../fieldset/fieldset";
+import { ReferenceSelect } from "../reference-select/reference-select";
 
 @Component({
   selector: "mex-fast-track-resource",
@@ -64,13 +64,12 @@ import { FastTrackResourceSubmission } from "./fast-track-resource-submission";
  * Page to create a resource the fast way.
  */
 export class FastTrackResource {
-  private readonly translocoService = inject(TranslocoService);
-
   private readonly router = inject(Router);
   private readonly notifier = inject(ToastNotifier);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly submission = inject(FastTrackSubmission);
   protected readonly resourceSchema = FastTrackResourceModelSchema;
   protected readonly conceptOptions = inject(ConceptLookups);
-  protected readonly submission = inject(FastTrackResourceSubmission);
 
   isPrefillChecked = signal(false);
   model = signal<FastTrackResourceModel>({
@@ -106,7 +105,7 @@ export class FastTrackResource {
       submission: {
         action: async (field) => {
           const validModel = field().value();
-          const submitResult = await this.submission.submit(validModel);
+          const submitResult = await this.submission.submitResource(validModel);
           if (submitResult.success) {
             this.router.navigate(["edit", submitResult.response.stableTargetId]);
             this.notifier.success(

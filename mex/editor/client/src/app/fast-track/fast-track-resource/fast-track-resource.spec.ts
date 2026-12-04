@@ -22,11 +22,11 @@ import {
 import { ThemeSchema } from "../../shared/models/generated/shared";
 import { SubmissionError } from "../../shared/models/submission-result";
 import { ToastNotifier } from "../../shared/toasts/toast-notifier";
+import type { FastTrackResourceModel } from "../fast-track-resource.models";
+import { FastTrackSubmission } from "../fast-track-submission";
 import { Fieldset } from "../fieldset/fieldset";
 import { ReferenceSelect } from "../reference-select/reference-select";
 import { FastTrackResource } from "./fast-track-resource";
-import type { FastTrackResourceModel } from "./fast-track-resource.models";
-import { FastTrackResourceSubmission } from "./fast-track-resource-submission";
 
 const THEME_ID = ThemeSchema.enum["https://mex.rki.de/item/theme-1"];
 const RESOURCE_TYPE_ID =
@@ -126,7 +126,7 @@ describe("FastTrackResource", () => {
       imports: [FastTrackResource],
       providers: [
         { provide: ConceptLookups, useValue: conceptOptionsStub },
-        { provide: FastTrackResourceSubmission, useValue: { submit: vi.fn() } },
+        { provide: FastTrackSubmission, useValue: { submitResource: vi.fn() } },
         {
           provide: ToastNotifier,
           useValue: { success: vi.fn(), error: vi.fn(), submissionError: vi.fn() },
@@ -604,15 +604,15 @@ describe("FastTrackResource", () => {
       fillEveryRequiredField();
       const expectedModel = component.model();
 
-      const submission = TestBed.inject(FastTrackResourceSubmission);
+      const submission = TestBed.inject(FastTrackSubmission);
       const router = TestBed.inject(Router);
       const notifier = TestBed.inject(ToastNotifier);
 
       vi.spyOn(router, "navigate").mockResolvedValue(true);
-      vi.mocked(submission.submit).mockResolvedValue({
+      vi.mocked(submission.submitResource).mockResolvedValue({
         success: true,
         response: { $type: "ResourceRuleSetResponse", stableTargetId: "resource-123" },
-      } as Awaited<ReturnType<FastTrackResourceSubmission["submit"]>>);
+      } as Awaited<ReturnType<FastTrackSubmission["submitResource"]>>);
 
       const form = fixture.nativeElement.querySelector("form") as HTMLFormElement;
       expect(form).toBeTruthy();
@@ -620,8 +620,8 @@ describe("FastTrackResource", () => {
       await fixture.whenStable();
 
       expect(component.resourceForm().valid()).toBe(true);
-      expect(submission.submit).toHaveBeenCalledOnce();
-      expect(submission.submit).toHaveBeenCalledWith(expectedModel);
+      expect(submission.submitResource).toHaveBeenCalledOnce();
+      expect(submission.submitResource).toHaveBeenCalledWith(expectedModel);
       expect(router.navigate).toHaveBeenCalledWith(["edit", "resource-123"]);
       expect(notifier.success).toHaveBeenCalledWith(
         { msgKey: "fasttrack.resource.toast.success.message" },
@@ -633,7 +633,7 @@ describe("FastTrackResource", () => {
     it("passes a failed submission result to the failure notifier", async () => {
       fillEveryRequiredField();
 
-      const submission = TestBed.inject(FastTrackResourceSubmission);
+      const submission = TestBed.inject(FastTrackSubmission);
       const router = TestBed.inject(Router);
       const notifier = TestBed.inject(ToastNotifier);
 
@@ -643,8 +643,8 @@ describe("FastTrackResource", () => {
       const submitResult = {
         success: false,
         error: submitError,
-      } as Awaited<ReturnType<FastTrackResourceSubmission["submit"]>>;
-      vi.mocked(submission.submit).mockResolvedValue(submitResult);
+      } as Awaited<ReturnType<FastTrackSubmission["submitResource"]>>;
+      vi.mocked(submission.submitResource).mockResolvedValue(submitResult);
 
       const form = fixture.nativeElement.querySelector("form") as HTMLFormElement;
       expect(form).toBeTruthy();
@@ -652,7 +652,7 @@ describe("FastTrackResource", () => {
       await fixture.whenStable();
 
       expect(component.resourceForm().valid()).toBe(true);
-      expect(submission.submit).toHaveBeenCalledOnce();
+      expect(submission.submitResource).toHaveBeenCalledOnce();
       expect(notifier.submissionError).toHaveBeenCalledWith(
         { msgKey: "fasttrack.resource.toast.submissionError.message" },
         { msgKey: "fasttrack.resource.toast.submissionError.title" },
@@ -663,7 +663,7 @@ describe("FastTrackResource", () => {
     });
 
     it("does not submit when required fields are missing", async () => {
-      const submission = TestBed.inject(FastTrackResourceSubmission);
+      const submission = TestBed.inject(FastTrackSubmission);
 
       const form = fixture.nativeElement.querySelector("form") as HTMLFormElement;
       expect(form).toBeTruthy();
@@ -671,23 +671,23 @@ describe("FastTrackResource", () => {
       await fixture.whenStable();
 
       expect(component.resourceForm().valid()).toBe(false);
-      expect(submission.submit).not.toHaveBeenCalled();
+      expect(submission.submitResource).not.toHaveBeenCalled();
     });
 
     it("disables the submit button and shows a spinner while submitting", async () => {
       fillEveryRequiredField();
 
-      const submission = TestBed.inject(FastTrackResourceSubmission);
+      const submission = TestBed.inject(FastTrackSubmission);
       const router = TestBed.inject(Router);
 
       vi.spyOn(router, "navigate").mockResolvedValue(true);
 
       // Keep the submission pending so we can inspect the loading state.
       let resolveSubmit!: (
-        result: Awaited<ReturnType<FastTrackResourceSubmission["submit"]>>,
+        result: Awaited<ReturnType<FastTrackSubmission["submitResource"]>>,
       ) => void;
 
-      vi.mocked(submission.submit).mockReturnValue(
+      vi.mocked(submission.submitResource).mockReturnValue(
         new Promise((resolve) => {
           resolveSubmit = resolve;
         }),

@@ -5,14 +5,11 @@ import {
   CreateOrPreviewContactPointSchema,
   CreateOrPreviewOrganizationSchema,
   CreateOrPreviewPersonSchema,
-} from "../../shared/models";
-import {
-  ActivityTypeSchema,
-  ExtractedActivitySchema,
-} from "../../shared/models/generated/activity";
-import { PreviewOrganizationalUnitSchema } from "../../shared/models/generated/organizational-unit";
-import { LinkSchema, TextSchema } from "../../shared/models/generated/shared";
-import { recommended } from "../../shared/models/zod-types";
+} from "../shared/models";
+import { ActivityTypeSchema, ExtractedActivitySchema } from "../shared/models/generated/activity";
+import { PreviewOrganizationalUnitSchema } from "../shared/models/generated/organizational-unit";
+import { LinkSchema, TextSchema } from "../shared/models/generated/shared";
+import { recommended } from "../shared/models/zod-types";
 
 /**
  * Schema for FasttrackActivityModel
@@ -30,7 +27,7 @@ export const FastTrackActivityModelSchema = z.object({
     .array()
     .nonempty(),
   responsibleUnit: z.array(PreviewOrganizationalUnitSchema).nonempty(),
-  activityType: z.array(ActivityTypeSchema).nonempty(),
+  activityType: z.array(ActivityTypeSchema),
 
   // recommended fields
   shortName: recommended(z.string()),

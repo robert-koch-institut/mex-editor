@@ -29,10 +29,11 @@ describe("FieldError", () => {
           // eslint-disable-next-line @typescript-eslint/naming-convention
           langs: { en: { "test.key": "{{field}} needs {{min}}" } },
           translocoConfig: { availableLangs: ["en"], defaultLang: "en" },
+          preloadLangs: true,
         }),
       ],
     }).compileComponents();
-    vitest.spyOn(TestBed.inject(TranslocoService), "getActiveLang").mockReturnValue("en");
+    TestBed.inject(TranslocoService).setActiveLang("en");
 
     fixture = TestBed.createComponent(FieldError);
     fixture.componentRef.setInput("error", { kind: "minLength" } as ValidationError.WithFieldTree);

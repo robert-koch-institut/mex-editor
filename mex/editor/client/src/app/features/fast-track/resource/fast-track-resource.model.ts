@@ -12,7 +12,7 @@ import {
   ResourceCreationMethodSchema,
 } from "../../../shared/models/generated/resource";
 import { TextSchema, ThemeSchema } from "../../../shared/models/generated/shared";
-import { recommended } from "../../../shared/models/zod-types";
+import { recommended } from "../../../shared/models/zod-meta";
 
 /**
  * Schema for FasttrackResourceModel

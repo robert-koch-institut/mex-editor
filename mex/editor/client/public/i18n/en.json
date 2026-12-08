@@ -1,5 +1,14 @@
 {
   "Activity.temporal": "Project duration",
+  "Link": {
+    "language": "Language",
+    "title": "Title",
+    "url": "Link"
+  },
+  "Text": {
+    "language": "Language",
+    "value": "Text"
+  },
   "categories": {
     "optional": "optional",
     "recommended": "recommended",

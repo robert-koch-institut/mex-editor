@@ -3,6 +3,29 @@ import { Pipe } from "@angular/core";
 import type { ValidationError } from "@angular/forms/signals";
 import { StandardSchemaValidationError } from "@angular/forms/signals";
 
+/**
+ * Transforms a validation error into a message containing key and param.
+ * @param value The error to transform to a message.
+ * @returns The transformed error as message.
+ */
+export function transformValidationErrorToMessage(
+  value: ValidationError.WithFieldTree,
+  fieldLabel?: string,
+) {
+  let msgKey = value.message ?? "";
+  let params = { ...(fieldLabel ? { fieldLabel } : {}) };
+  if (value instanceof StandardSchemaValidationError) {
+    const { message, ...rest } = value.issue;
+    msgKey = message;
+    params = { ...rest, ...params };
+  }
+
+  return {
+    msgKey,
+    params,
+  };
+}
+
 @Pipe({
   name: "validationErrorMessage",
 })
@@ -10,39 +33,7 @@ import { StandardSchemaValidationError } from "@angular/forms/signals";
  * Pipe to transform validation errors into text messages.
  */
 export class ValidationErrorMessagePipe implements PipeTransform {
-  transform(value: ValidationError.WithFieldTree) {
-    if (value instanceof StandardSchemaValidationError) {
-      const isNestedIssue = value.issue.path && value.issue.path.length >= 2;
-      if (isNestedIssue) {
-        const indexer = value.issue.path[1];
-        if (typeof indexer === "number") {
-          return {
-            msgKey: "validation.arrayError",
-            params: {
-              index: indexer + 1,
-            },
-          };
-        }
-        return {
-          msgKey: "validation.objectError",
-          params: {
-            index: indexer,
-          },
-        };
-      }
-
-      const { message, ...rest } = value.issue;
-      return {
-        msgKey: message,
-        params: {
-          ...rest,
-        },
-      };
-    }
-
-    return {
-      msgKey: value.message,
-      params: {},
-    };
+  transform(value: ValidationError.WithFieldTree, fieldLabel?: string) {
+    return transformValidationErrorToMessage(value, fieldLabel);
   }
 }

@@ -1,0 +1,28 @@
+<h3>Enums</h3>
+<mat-form-field>
+  <mat-label>Enum Schema</mat-label>
+  <mat-select [(value)]="enumSchema">
+    @for (option of enumOptions; track option.value.def) {
+      <mat-option [value]="option.value">{{ option.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+<mat-slide-toggle
+  #multipleToggle
+  [checked]="allowMultipleEnum()"
+  (change)="allowMultipleEnum.set($event.checked)"
+  >Multiple</mat-slide-toggle
+>
+<mat-slide-toggle [checked]="allowNullableEnum()" (change)="allowNullableEnum.set($event.checked)"
+  >Nullable</mat-slide-toggle
+>
+<mex-zod-enum-field-editor
+  [schema]="enumSchema()"
+  [formField]="enumForm"
+  [nullable]="allowNullableEnum()"
+  [multiple]="allowMultipleEnum()"
+></mex-zod-enum-field-editor>
+<h4>Form</h4>
+<pre>
+  <code>{{ enumModel() | json }} </code>
+</pre>

@@ -16,12 +16,19 @@ export class ConceptLookups {
   private lookupPipe = new ToLookupPipe();
   private notifier = inject(ToastNotifier);
 
-  themeOptions = this.buildConceptOptions("theme");
-  resourceTypeGeneralOptions = this.buildConceptOptions("resource-type-general");
-  resourceCreationMethodOptions = this.buildConceptOptions("resource-creation-method");
-  frequencyOptions = this.buildConceptOptions("frequency");
   accessRestrictionOptions = this.buildConceptOptions("access-restriction");
   activityTypeOptions = this.buildConceptOptions("activity-type");
+  anonymizationPseudonymizationOptions = this.buildConceptOptions("anonymization-pseudonymization");
+  dataProcessingStateOptions = this.buildConceptOptions("data-processing-state");
+  frequencyOptions = this.buildConceptOptions("frequency");
+  healthCategoryOptions = this.buildConceptOptions("health-category");
+  languageOptions = this.buildConceptOptions("language");
+  licenseOptions = this.buildConceptOptions("license");
+  personalDataOptions = this.buildConceptOptions("personal-data");
+  purposeOptions = this.buildConceptOptions("purpose");
+  themeOptions = this.buildConceptOptions("theme");
+  resourceCreationMethodOptions = this.buildConceptOptions("resource-creation-method");
+  resourceTypeGeneralOptions = this.buildConceptOptions("resource-type-general");
 
   private sortedValues(vocabulary: PaginatedItemsContainer<Concept>) {
     const currentLang = this.transloco.activeLang();

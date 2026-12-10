@@ -1,0 +1,25 @@
+<mat-form-field>
+  <mat-icon matPrefix>search</mat-icon>
+  @if (multiple()) {
+    <mat-select
+      #focusControl
+      multiple
+      [formField]="field()"
+      [placeholder]="'select.placeholder' | transloco"
+    >
+      @for (option of options(); track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  } @else {
+    <mat-select
+      #focusControl
+      [formField]="field()"
+      [placeholder]="'select.placeholder' | transloco"
+    >
+      @for (option of options(); track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  }
+</mat-form-field>

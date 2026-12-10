@@ -125,8 +125,8 @@
           [placeholder]="'select.placeholder' | transloco"
           data-testid="activityType-select"
         >
-          @for (option of conceptOptions.activityTypeOptions(); track option.id) {
-            <mat-option [value]="option.id">{{ option.label }}</mat-option>
+          @for (option of conceptOptions.activityTypeOptions(); track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
           }
         </mat-select>
       </mat-form-field>

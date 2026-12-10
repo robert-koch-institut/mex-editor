@@ -7,14 +7,11 @@ import {
   inject,
   input,
   linkedSignal,
-  model,
-  output,
   signal,
   viewChild,
 } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
-import { FormField, type FormValueControl } from "@angular/forms/signals";
 import type { MatAutocompleteTrigger } from "@angular/material/autocomplete";
 import { MatAutocompleteModule } from "@angular/material/autocomplete";
 import { MatButtonModule } from "@angular/material/button";
@@ -41,6 +38,8 @@ import { isCreateItem } from "../../models/create-item";
 import type { PaginatedItemsContainer } from "../../models/paginated-items-container";
 import { ToLabelPipe } from "../../pipes/to-label-pipe";
 import { TypeToIconNamePipe } from "../../pipes/type-to-icon-name-pipe";
+import type { MaybeNull } from "../nullable-form-value-control";
+import { NullableFormValueControl } from "../nullable-form-value-control";
 import type {
   CreateItemDialogData,
   CreateItemDialogResult,
@@ -75,22 +74,17 @@ export type ReferenceSelectTypes =
   ],
   templateUrl: "./reference-select.html",
   styleUrl: "./reference-select.scss",
-  hostDirectives: [{ directive: FormField, inputs: ["formField"] }],
 })
 /**
  * Component to search and/or create a reference entity.
  */
 export class ReferenceSelect<
   T extends PreviewItem | CreateItem = PreviewItem | CreateItem,
-> implements FormValueControl<T[]> {
-  protected readonly transloco = inject(TranslocoService);
+  TNullable extends boolean = false,
+> extends NullableFormValueControl<T[], TNullable> {
+  private readonly transloco = inject(TranslocoService);
   private readonly labelPipe = new ToLabelPipe();
   private readonly dialog = inject(MatDialog);
-  private readonly formField = inject(FormField, { self: true, optional: true });
-
-  inputControl = viewChild("input", {
-    read: MatInput,
-  });
 
   readonly validEntityTypes = input<ReferenceSelectTypes[]>([
     "Person",
@@ -98,12 +92,11 @@ export class ReferenceSelect<
     "OrganizationalUnit",
     "Organization",
   ]);
-  readonly value = model<T[]>([]);
-  isCreationEnabled = input(false);
-  readonly touch = output<void>();
+  readonly isCreationEnabled = input(false);
 
-  disabled = input<boolean>(false);
-  readonly = input<boolean>(false);
+  protected readonly inputControl = viewChild("input", {
+    read: MatInput,
+  });
   protected readonly isInputFocused = signal(false);
 
   protected readonly searchQuery = signal("");
@@ -128,7 +121,7 @@ export class ReferenceSelect<
   );
   protected readonly label = computed(() => {
     const isFocused = this.isInputFocused();
-    const val = this.value();
+    const val = this.value() ?? [];
     const lang = this.transloco.activeLang();
     if (!isFocused && val.length > 0) {
       return val.map((x) => this.labelPipe.transform(x, lang)).join(", ");
@@ -166,6 +159,7 @@ export class ReferenceSelect<
 
   protected defaultErrorStateMatcher = inject(ErrorStateMatcher);
   constructor() {
+    super();
     effect(() => {
       const field = this.formField?.field();
       const control = this.inputControl();
@@ -239,15 +233,19 @@ export class ReferenceSelect<
     a.length === b.length && a.every((value) => b.includes(value));
 
   protected removeValue(item: T) {
-    const update = isCreateItem(item)
-      ? this.value().filter((x) => x !== item)
-      : this.value().filter((x) => (isCreateItem(x) ? true : x.identifier !== item.identifier));
-    this.value.set(update);
+    const arrayValue = this.value();
+    if (arrayValue) {
+      const filterArray = isCreateItem(item)
+        ? arrayValue.filter((x) => x !== item)
+        : arrayValue.filter((x) => (isCreateItem(x) ? true : x.identifier !== item.identifier));
+      const update = filterArray.length === 0 && this.nullable() ? null : filterArray;
+      this.value.set(update as MaybeNull<T[], TNullable>);
+    }
   }
 
   protected addValue(item: T) {
     if (item) {
-      const update = this.uniqueById([...this.value(), item]);
+      const update = this.uniqueById([...(this.value() ?? []), item]);
       this.value.set(update);
       this.searchQuery.set("");
     }

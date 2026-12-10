@@ -1,18 +1,18 @@
 import type { ElementRef, Signal } from "@angular/core";
 import {
+  afterRenderEffect,
   Component,
   computed,
   inject,
   input,
   linkedSignal,
-  model,
-  output,
   signal,
+  untracked,
   viewChild,
 } from "@angular/core";
-import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { toSignal } from "@angular/core/rxjs-interop";
 import type { FormControl, FormGroupDirective, NgForm } from "@angular/forms";
-import type { Field, FieldState, FormValueControl } from "@angular/forms/signals";
+import type { Field } from "@angular/forms/signals";
 import {
   disabled as disableField,
   form,
@@ -28,6 +28,8 @@ import { MatInput } from "@angular/material/input";
 import { TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 import { DateTime } from "luxon";
 
+import type { MaybeNull } from "../nullable-form-value-control";
+import { NullableFormValueControl } from "../nullable-form-value-control";
 import type { DatepickerPrecision } from "./precision";
 import {
   ALL_PRECISIONS,
@@ -62,22 +64,20 @@ export type { DatepickerPrecision } from "./precision";
   ],
   templateUrl: "./datepicker.html",
   styleUrl: "./datepicker.scss",
-  hostDirectives: [{ directive: FormField, inputs: ["formField"] }],
+  // hostDirectives: [{ directive: FormField, inputs: ["formField"] }],
 })
 /**
  * Wrapper für MatDatepicker. Value ist ein String in einem von vier Formaten
  * (YYYY, YYYY-MM, YYYY-MM-DD, Datum+Zeit in UTC); der Editiermodus folgt dem Format.
  */
-export class Datepicker implements FormValueControl<string | null> {
+export class Datepicker<TNullable extends boolean = false> extends NullableFormValueControl<
+  string,
+  TNullable
+> {
   private readonly dateAdapter = inject(DateAdapter<DateTime>);
-  private readonly hostFormField = inject(FormField);
   private readonly translocoService = inject(TranslocoService);
+  private readonly activeLang = toSignal(this.translocoService.langChanges$);
   protected readonly formats = inject(MAT_DATE_FORMATS) as PrecisionDateFormats;
-
-  readonly value = model<string | null>(null);
-  readonly disabled = input<boolean>(false);
-  readonly readonly = input<boolean>(false);
-  readonly touch = output<void>();
 
   readonly minDate = input<DateTime | null>(null);
   readonly maxDate = input<DateTime | null>(null);
@@ -96,7 +96,7 @@ export class Datepicker implements FormValueControl<string | null> {
 
   protected readonly mode = linkedSignal<
     {
-      value: string | null;
+      value: MaybeNull<string, TNullable>;
       precision: DatepickerPrecision | null;
       allowed: readonly DatepickerPrecision[];
     },
@@ -115,8 +115,6 @@ export class Datepicker implements FormValueControl<string | null> {
     this.mode() === "year" || this.mode() === "month" ? "multi-year" : "month",
   );
 
-  private readonly activeLang = toSignal(this.translocoService.langChanges$);
-
   /** Input format of the current precision, re-evaluated when the language changes. */
   protected readonly inputFormat = computed<string>(() => {
     this.activeLang();
@@ -126,15 +124,27 @@ export class Datepicker implements FormValueControl<string | null> {
   private readonly parsed = computed(() => parseValue(this.value()));
 
   /**
-   * Date shown in the picker input. Our own emissions are not written back,
-   * otherwise partial input would be overwritten while typing.
+   * Date shown in the picker input. If the new value is what the current display serializes to,
+   * it is our own emission and the display is kept, otherwise partial input would be overwritten
+   * while typing. Any other value comes from outside and is parsed.
+   * The precision is read untracked: a precision change alone must not recompute the display,
+   * the handlers set display and value explicitly.
    */
-  private lastEmitted: string | null = null;
-  protected readonly pickerValue = linkedSignal<string | null, DateTime | null>({
+  protected readonly pickerValue = linkedSignal<MaybeNull<string, TNullable>, DateTime | null>({
     source: this.value,
     computation: (value, previous) =>
-      previous && value === this.lastEmitted ? previous.value : parseValue(value),
+      previous && value === this.serializeDisplay(previous.value, untracked(this.mode))
+        ? previous.value
+        : parseValue(value),
   });
+
+  /**
+   * Value the shown date stands for. An invalid date (partial input) stands for null,
+   * which is also what is emitted for it, so the typed text is not overwritten.
+   */
+  private serializeDisplay(date: DateTime | null, mode: DatepickerPrecision): string | null {
+    return date?.isValid ? serializeValue(date, mode) : null;
+  }
 
   /**
    * Internal date as signal form, so the error state matcher receives a field.
@@ -155,18 +165,20 @@ export class Datepicker implements FormValueControl<string | null> {
 
   protected readonly customErrorMatcher = new DatepickerErrorStateMatcher(
     this.hasParseError,
-    this.hostFormField.state,
+    this.field,
   );
 
   private readonly dateInput = viewChild.required<ElementRef<HTMLInputElement>>("dateInput");
 
   constructor() {
+    super();
     this.formats.bindPrecision(this.mode);
 
     // Re-render the shown date when the language changes
-    this.translocoService.langChanges$
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.pickerValue.update((date) => date?.plus(0) ?? null));
+    afterRenderEffect(() => {
+      this.activeLang();
+      untracked(() => this.pickerValue.update((date) => date?.plus(0) ?? null));
+    });
   }
 
   focus(): void {
@@ -260,8 +272,9 @@ export class Datepicker implements FormValueControl<string | null> {
 
   private commit(date: DateTime | null): void {
     const serialized = date ? serializeValue(date, this.mode()) : null;
-    this.lastEmitted = serialized;
-    this.value.set(serialized);
+    this.value.set(
+      serialized === null && !this.nullable() ? "" : (serialized as MaybeNull<string, TNullable>),
+    );
   }
 }
 
@@ -273,7 +286,7 @@ export class DatepickerErrorStateMatcher implements ErrorStateMatcher {
 
   constructor(
     private readonly hasParseError: Signal<boolean>,
-    private readonly formField: Signal<FieldState<unknown>>,
+    private readonly field: Signal<Field<unknown>>,
   ) {}
 
   isErrorState(control: FormControl | null, formObj: FormGroupDirective | NgForm | null): boolean {
@@ -282,7 +295,7 @@ export class DatepickerErrorStateMatcher implements ErrorStateMatcher {
 
   isSignalErrorState(_field: Field<unknown> | null): boolean {
     const formFieldState = this.defaultErrorStateMatcher.isSignalErrorState
-      ? this.defaultErrorStateMatcher.isSignalErrorState(() => this.formField())
+      ? this.defaultErrorStateMatcher.isSignalErrorState(this.field())
       : false;
     return formFieldState || this.hasParseError();
   }

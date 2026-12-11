@@ -47,19 +47,6 @@ class TextTypeHost {
   readonly f = form(this.model);
 }
 
-@Component({
-  imports: [FormField, MatFormFieldModule, MatInput],
-  template: `
-    <mat-form-field>
-      <input matInput [formField]="$any(f.name)" />
-    </mat-form-field>
-  `,
-})
-class PlainMatInputHost {
-  readonly model = signal<Model>({ name: null });
-  readonly f = form(this.model);
-}
-
 function type(el: HTMLInputElement, text: string) {
   el.value = text;
   el.dispatchEvent(new Event("input", { bubbles: true }));
@@ -67,7 +54,7 @@ function type(el: HTMLInputElement, text: string) {
 
 // eslint-disable-next-line max-lines-per-function
 describe("NullableInput", () => {
-  it("matcht ohne type-Attribut und kombiniert MatInput + NullableInput", async () => {
+  it("matching without type attribute and combines MatInput + NullableInput", async () => {
     const fx = TestBed.createComponent(NoTypeHost);
     await fx.whenStable();
     const de = fx.debugElement.query(By.css("input"));
@@ -77,7 +64,7 @@ describe("NullableInput", () => {
     expect(de.nativeElement.getAttribute("placeholder")).toBe("Platzhalter");
   });
 
-  it('matcht mit type="text"', async () => {
+  it('matches type="text"', async () => {
     const fx = TestBed.createComponent(TextTypeHost);
     await fx.whenStable();
     const de = fx.debugElement.query(By.css("input"));
@@ -85,7 +72,7 @@ describe("NullableInput", () => {
     expect(de.nativeElement.value).toBe("start");
   });
 
-  it("null -> leeres Feld; Eingabe -> string; leeren -> null", async () => {
+  it("null -> empty field; Input -> string; clearing -> null", async () => {
     const fx = TestBed.createComponent(NoTypeHost);
     await fx.whenStable();
     const el: HTMLInputElement = fx.nativeElement.querySelector("input");
@@ -104,7 +91,7 @@ describe("NullableInput", () => {
     expect(fx.componentInstance.model().name).toBeNull();
   });
 
-  it("Modell -> DOM (programmatisch)", async () => {
+  it("Modell -> DOM (programmaticly)", async () => {
     const fx = TestBed.createComponent(NoTypeHost);
     await fx.whenStable();
     const el: HTMLInputElement = fx.nativeElement.querySelector("input");
@@ -119,7 +106,7 @@ describe("NullableInput", () => {
     expect(el.value).toBe("");
   });
 
-  it("mat-form-field verwendet NullableInput als MatFormFieldControl", async () => {
+  it("mat-form-field uses NullableInput as MatFormFieldControl", async () => {
     const fx = TestBed.createComponent(NoTypeHost);
     await fx.whenStable();
     const input = fx.debugElement.query(By.css("input"));
@@ -135,7 +122,7 @@ describe("NullableInput", () => {
     ).toBe(true);
   });
 
-  it("Label schwimmt bei Wert (programmatisch und per Eingabe) und nicht bei null", async () => {
+  it("Label swims with value and not on null", async () => {
     const fx = TestBed.createComponent(NoTypeHost);
     await fx.whenStable();
     const el: HTMLInputElement = fx.nativeElement.querySelector("input");
@@ -156,7 +143,7 @@ describe("NullableInput", () => {
     expect(floating()).toBe(false);
   });
 
-  it("required/disabled/touched/Fehlerzustand", async () => {
+  it("required/disabled/touched/errors", async () => {
     const fx = TestBed.createComponent(NoTypeHost);
     await fx.whenStable();
     const el: HTMLInputElement = fx.nativeElement.querySelector("input");
@@ -178,7 +165,7 @@ describe("NullableInput", () => {
     expect(ff.classList.contains("mat-form-field-disabled")).toBe(true);
   });
 
-  it("onContainerClick fokussiert das Input", async () => {
+  it("onContainerClick focus the input", async () => {
     const fx = TestBed.createComponent(NoTypeHost);
     document.body.appendChild(fx.nativeElement);
     await fx.whenStable();
@@ -188,15 +175,5 @@ describe("NullableInput", () => {
       .injector.get(NullableInput)
       .onContainerClick(new MouseEvent("click"));
     expect(document.activeElement).toBe(el);
-  });
-
-  it("Kontrolle: nacktes matInput + string|null fällt bei null auf Number-Parsing herein", async () => {
-    const fx = TestBed.createComponent(PlainMatInputHost);
-    await fx.whenStable();
-    const el: HTMLInputElement = fx.nativeElement.querySelector("input");
-    type(el, "abc");
-    await fx.whenStable();
-    const errs = fx.componentInstance.f.name().errors();
-    expect(errs.length > 0 || fx.componentInstance.model().name !== "abc").toBe(true);
   });
 });

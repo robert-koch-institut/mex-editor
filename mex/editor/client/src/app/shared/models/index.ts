@@ -11,7 +11,8 @@ import { type PreviewOrganization, PreviewOrganizationSchema } from "./generated
 import type { PreviewOrganizationalUnit } from "./generated/organizational-unit";
 import { type PreviewPerson, PreviewPersonSchema } from "./generated/person";
 import type { LinkLanguage, TextLanguage } from "./generated/shared";
-import { LinkLanguageSchema, TextLanguageSchema } from "./generated/shared";
+import { LinkLanguageSchema, LinkSchema, TextLanguageSchema, TextSchema } from "./generated/shared";
+import { formModelSchema } from "./zod-form-model";
 
 /**
  * UnionType for all preview items.
@@ -59,6 +60,24 @@ export const CreateOrPreviewOrganizationSchema = z.union([
  * UnionType for CreateOrganization and PreviewOrganization.
  */
 export type CreateOrPreviewOrganization = z.infer<typeof CreateOrPreviewOrganizationSchema>;
+
+/**
+ * Schema for link in a form.
+ */
+export const LinkFormModelSchema = formModelSchema(LinkSchema);
+/**
+ * Model for link in a form.
+ */
+export type LinkFormModel = z.infer<typeof LinkFormModelSchema>;
+
+/**
+ * Schema for text in a form.
+ */
+export const TextFormModelSchema = formModelSchema(TextSchema);
+/**
+ * Model for text in forms.
+ */
+export type TextFormModel = z.infer<typeof TextFormModelSchema>;
 
 /**
  * Gives the given string as LinkLanguage. If its not a valid LinkLanguage it will fallback to "de".

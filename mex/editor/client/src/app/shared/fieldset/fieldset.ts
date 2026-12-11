@@ -2,12 +2,12 @@ import { Component, computed, HostBinding, input } from "@angular/core";
 import { type FieldTree } from "@angular/forms/signals";
 import { TranslocoPipe } from "@jsverse/transloco";
 
-import { FieldErrorSummary } from "../field-error-summary/field-error-summary";
+import { FieldErrors } from "../field-errors/field-errors";
 import type { FieldCategory } from "../models";
 
 @Component({
   selector: "mex-fieldset",
-  imports: [FieldErrorSummary, TranslocoPipe],
+  imports: [FieldErrors, TranslocoPipe],
   templateUrl: "./fieldset.html",
   styleUrl: "./fieldset.scss",
 })

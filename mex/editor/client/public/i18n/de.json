@@ -1,5 +1,14 @@
 {
   "Activity.temporal": "Projektlaufzeit",
+  "Link": {
+    "language": "Sprache",
+    "title": "Titel",
+    "url": "Link"
+  },
+  "Text": {
+    "language": "Sprache",
+    "value": "Text"
+  },
   "categories": {
     "optional": "Optional",
     "recommended": "Empfohlen",

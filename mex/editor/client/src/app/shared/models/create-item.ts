@@ -2,6 +2,7 @@
 import z from "zod";
 
 import { BaseContactPointSchema } from "../models/generated/contact-point";
+import type { PreviewItem } from ".";
 import { BaseOrganizationSchema } from "./generated/organization";
 import { BasePersonSchema } from "./generated/person";
 
@@ -49,6 +50,11 @@ export type CreateOrganization = z.infer<typeof CreateOrganizationSchema>;
  * UnionType for creatable items.
  */
 export type CreateItem = CreatePerson | CreateContactPoint | CreateOrganization;
+
+/**
+ * Union type of all reference types.
+ */
+export type ReferenceItem = CreateItem | PreviewItem;
 
 /**
  * Determines if the given object is a {@link CreateItem}.

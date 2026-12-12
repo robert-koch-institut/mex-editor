@@ -1,9 +1,11 @@
 import type { z, ZodType } from "zod";
 
+import type { ReferenceSelectTypes } from "../form-controls/reference-select/reference-select";
+
 interface MexMeta {
   description?: string;
   recommended?: boolean;
-  referenceTypes?: string[];
+  referenceTypes?: ReferenceSelectTypes[];
   title?: string;
 }
 

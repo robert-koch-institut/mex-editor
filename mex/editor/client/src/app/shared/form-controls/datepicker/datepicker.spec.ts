@@ -18,8 +18,8 @@ import { DateTime } from "luxon";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Datepicker, DatepickerErrorStateMatcher, PrecisionDateFormats } from "./datepicker";
-import type { DatepickerPrecision } from "./precision";
-import { ALL_PRECISIONS } from "./precision";
+import type { DatepickerPrecision } from "../../models/date-precision";
+import { ALL_PRECISIONS } from "../../models/date-precision";
 import { PrecisionMenu } from "./precision-menu";
 
 /*

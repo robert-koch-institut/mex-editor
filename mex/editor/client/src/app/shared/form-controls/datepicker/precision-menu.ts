@@ -4,7 +4,7 @@ import { MatIcon } from "@angular/material/icon";
 import { MatMenu, MatMenuItem, MatMenuTrigger } from "@angular/material/menu";
 import { TranslocoPipe } from "@jsverse/transloco";
 
-import type { DatepickerPrecision } from "./precision";
+import type { DatePrecision } from "../../models/date-precision";
 
 @Component({
   selector: "mex-precision-menu",
@@ -18,9 +18,9 @@ import type { DatepickerPrecision } from "./precision";
  */
 export class PrecisionMenu {
   /** Currently selected precision, shown on the button. */
-  readonly precision = input.required<DatepickerPrecision>();
+  readonly precision = input.required<DatePrecision>();
   /** Precisions offered in the menu. */
-  readonly options = input.required<readonly DatepickerPrecision[]>();
+  readonly options = input.required<readonly DatePrecision[]>();
   readonly disabled = input<boolean>(false);
-  readonly precisionSelected = output<DatepickerPrecision>();
+  readonly precisionSelected = output<DatePrecision>();
 }

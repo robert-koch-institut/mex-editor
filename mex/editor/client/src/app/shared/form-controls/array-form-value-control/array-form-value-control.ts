@@ -11,8 +11,7 @@ import {
   TemplateRef,
   viewChild,
 } from "@angular/core";
-import type { FieldTree } from "@angular/forms/signals";
-import { FormField } from "@angular/forms/signals";
+import type { Field, FieldTree } from "@angular/forms/signals";
 import { MatIconButton } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
 
@@ -37,7 +36,7 @@ export interface ArrayItemContext<T> {
  */
 export class ArrayItemTemplate<T, TNullable extends boolean = false> {
   /** Only a type hint for the template type checker. Pass the same field as on the host. */
-  readonly mexArrayItem = input.required<FieldTree<MaybeNull<T[], TNullable>>>();
+  readonly mexArrayItem = input.required<Field<MaybeNull<T[], TNullable>>>();
   readonly template = inject<TemplateRef<ArrayItemContext<T>>>(TemplateRef);
 
   static ngTemplateContextGuard<T>(
@@ -53,7 +52,6 @@ export class ArrayItemTemplate<T, TNullable extends boolean = false> {
   imports: [MatIcon, MatIconButton, NgTemplateOutlet],
   templateUrl: "./array-form-value-control.html",
   styleUrl: "./array-form-value-control.scss",
-  hostDirectives: [{ directive: FormField, inputs: ["formField"] }],
 })
 /**
  * Generic control to add and remove items from an array.

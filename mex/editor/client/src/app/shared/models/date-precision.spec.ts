@@ -1,7 +1,7 @@
 import { DateTime } from "luxon";
 import { vi } from "vitest";
 
-import type { DatepickerPrecision } from "./precision";
+import type { DatePrecision } from "./date-precision";
 import {
   applyPrecision,
   detectPrecision,
@@ -9,16 +9,16 @@ import {
   resolvePrecision,
   resolvePrecisionFromText,
   serializeValue,
-} from "./precision";
+} from "./date-precision";
 
-const SAMPLES: [DatepickerPrecision, string][] = [
+const SAMPLES: [DatePrecision, string][] = [
   ["year", "2026"],
   ["month", "2026-03"],
   ["day", "2026-03-15"],
   ["datetime", "2026-03-15T10:30:00Z"],
 ];
 
-const ALL: DatepickerPrecision[] = ["year", "month", "day", "datetime"];
+const ALL: DatePrecision[] = ["year", "month", "day", "datetime"];
 
 describe("detectPrecision", () => {
   it.each(SAMPLES)("detects %s", (precision, value) => {
@@ -92,8 +92,8 @@ describe("resolvePrecision", () => {
 
 describe("resolvePrecisionFromText", () => {
   const fits =
-    (...precisions: DatepickerPrecision[]) =>
-    (precision: DatepickerPrecision) =>
+    (...precisions: DatePrecision[]) =>
+    (precision: DatePrecision) =>
       precisions.includes(precision);
 
   it("returns null for empty text without asking for matches", () => {

@@ -66,7 +66,8 @@ function resolveEnumSchema(unwrapped: UnwrappedSchema, field: Field<unknown>) {
   return null;
 }
 function resolveReferenceSchema(unwrapped: UnwrappedSchema, field: Field<unknown>) {
-  const referenceTypes = unwrapped.source.meta()?.referenceTypes;
+  const referenceTypes =
+    unwrapped.source.meta()?.referenceTypes ?? unwrapped.schema.meta()?.referenceTypes;
   if (referenceTypes) {
     return {
       $type: "reference" as const,

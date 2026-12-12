@@ -1,14 +1,24 @@
 import { JsonPipe } from "@angular/common";
 import type { ElementRef } from "@angular/core";
-import { Component, computed, forwardRef, input, viewChild } from "@angular/core";
-import type { SchemaPathTree } from "@angular/forms/signals";
+import {
+  Component,
+  computed,
+  effect,
+  forwardRef,
+  input,
+  untracked,
+  viewChild,
+} from "@angular/core";
+import type { SchemaPath, SchemaPathTree } from "@angular/forms/signals";
 import { type FieldTree, FormField } from "@angular/forms/signals";
 import type z from "zod";
 
 import { FieldErrors } from "../../../field-errors/field-errors";
 import { Fieldset } from "../../../fieldset/fieldset";
+import { validateZodSchema } from "../../../models/validate-zod-schema";
 import { createEmptyValue } from "../../../models/zod-util";
 import { FieldCategoryPipe } from "../../../pipes/field-category-pipe";
+import type { MaybeNull } from "../../nullable-form-value-control";
 import { ObjectFormValueControl } from "../../object-form-value-control";
 import { ZodFieldEditor } from "../zod-field-editor";
 
@@ -35,17 +45,12 @@ export class ZodObjectFieldEditor<
   schema = input.required<T>();
 
   protected override tree = computed(() => {
-    const field = this.field();
-    const state = field();
-    console.log(
-      "ZodObjectFieldEditor :: tree",
-      state.value(),
-      state.value() === null ? "INNER" : "OUTER",
-    );
-
     if (this.value() === null) {
       return this.placeholderForm().fieldTree as FieldTree<z.infer<T>, string, "writable">;
     }
+
+    const field = this.field();
+    const state = field();
     return state.fieldTree as FieldTree<z.infer<T>, string, "writable">;
   });
 
@@ -60,9 +65,24 @@ export class ZodObjectFieldEditor<
     }));
   });
 
+  constructor() {
+    super();
+    effect(() => {
+      this.schema();
+      untracked(() => {
+        const newValue = this.nullable() ? null : this.createEmpty();
+        this.value.set(newValue as MaybeNull<z.infer<T>, TNullable>);
+      });
+    });
+  }
+
   protected override initializeForm(path: SchemaPathTree<z.infer<T>>): void {
     super.initializeForm(path);
-    // TODO: add validation based on schema, but its a input and the form is created at initialization.
+    validateZodSchema(
+      path as SchemaPath<unknown>,
+      () => this.schema(),
+      () => this.value() !== null,
+    );
   }
 
   protected override areEqual(left: z.infer<T>, right: z.infer<T>): boolean {

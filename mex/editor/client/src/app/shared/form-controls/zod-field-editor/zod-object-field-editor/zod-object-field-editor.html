@@ -6,7 +6,5 @@
     [category]="entry.schema | fieldCategory"
   >
     <mex-zod-field-editor #focusControl [formField]="entry.field" [schema]="entry.schema" />
-    <mex-field-errors [errors]="entry.field().errors()"></mex-field-errors>
   </mex-fieldset>
-  <pre><code>{{ entry.field | json }}</code></pre>
 }

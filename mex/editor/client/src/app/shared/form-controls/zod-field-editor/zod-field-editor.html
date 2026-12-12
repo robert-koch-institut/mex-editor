@@ -43,7 +43,6 @@
     >
       <ng-template [mexArrayItem]="resolved_schema.field" let-field="field" let-index="index">
         <mex-zod-field-editor [formField]="field" [schema]="resolved_schema.elementSchema" />
-        <mex-field-errors [errors]="field().errors()"></mex-field-errors>
       </ng-template>
     </mex-array-form-value-control>
   }

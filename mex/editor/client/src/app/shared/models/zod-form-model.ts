@@ -41,7 +41,7 @@ function unwrapOptional(schema: z.ZodType) {
 
 function formModelField(schema: z.ZodType): z.ZodType {
   const { schema: inner, nullish } = unwrapOptional(schema);
-  return nullish ? copyMexMeta(inner.nullable(), inner) : inner;
+  return copyMexMeta(nullish ? inner.nullable() : inner, schema);
 }
 
 /**

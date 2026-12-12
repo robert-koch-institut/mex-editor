@@ -22,7 +22,6 @@ export abstract class ObjectFormValueControl<
     return this.field()().fieldTree as FieldTree<T>;
   });
 
-  // private readonly emptyValue: T;
   protected readonly placeholder = linkedSignal(() => this.value() ?? this.createEmpty(), {
     equal: (left, right) => {
       return this.areEqual(left, right);

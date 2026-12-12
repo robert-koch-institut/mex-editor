@@ -1,0 +1,62 @@
+<h3>Enum</h3>
+<mat-form-field>
+  <mat-label>Enum Schema</mat-label>
+  <mat-select [(value)]="enumSchema">
+    @for (option of enumOptions; track option.value.def) {
+      <mat-option [value]="option.value">{{ option.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+<mat-slide-toggle
+  #multipleToggle
+  [checked]="allowMultipleEnum()"
+  (change)="allowMultipleEnum.set($event.checked)"
+  >Multiple</mat-slide-toggle
+>
+<mat-slide-toggle [checked]="allowNullableEnum()" (change)="allowNullableEnum.set($event.checked)"
+  >Nullable</mat-slide-toggle
+>
+<mex-zod-enum-field-editor
+  [schema]="enumSchema()"
+  [formField]="enumForm"
+  [nullable]="allowNullableEnum()"
+  [multiple]="allowMultipleEnum()"
+></mex-zod-enum-field-editor>
+<h4>Form</h4>
+<pre>
+  <code>{{ enumModel() | json }} </code>
+</pre>
+
+<h3>Link</h3>
+<mat-slide-toggle [checked]="allowNullableLink()" (change)="allowNullableLink.set($event.checked)"
+  >Nullable</mat-slide-toggle
+>
+<mex-link-editor [formField]="linkForm" [nullable]="allowNullableLink()"></mex-link-editor>
+<h4>Form</h4>
+<pre>
+  <code>{{ linkModel() | json }} </code>
+</pre>
+
+<h3>Objekt</h3>
+<mat-form-field>
+  <mat-label>Object Schema</mat-label>
+  <mat-select [(value)]="objectSchema">
+    @for (option of objectOptions; track option.value.def) {
+      <mat-option [value]="option.value">{{ option.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+<mat-slide-toggle
+  [checked]="allowNullableObject()"
+  (change)="allowNullableObject.set($event.checked)"
+  >Nullable</mat-slide-toggle
+>
+<mex-zod-object-field-editor
+  [formField]="objectForm"
+  [nullable]="allowNullableObject()"
+  [schema]="objectSchema()"
+></mex-zod-object-field-editor>
+<h4>Form</h4>
+<pre>
+  <code>{{ objectModel() | json }} </code>
+</pre>

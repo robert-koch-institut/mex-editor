@@ -8,7 +8,7 @@ import type { TranslateParams } from "@jsverse/transloco";
 import { TranslocoService } from "@jsverse/transloco";
 import { vi } from "vitest";
 
-import type { DatepickerPrecision } from "./precision";
+import type { DatepickerPrecision } from "../../models/date-precision";
 import { PrecisionMenu } from "./precision-menu";
 
 describe("PrecisionMenu", () => {

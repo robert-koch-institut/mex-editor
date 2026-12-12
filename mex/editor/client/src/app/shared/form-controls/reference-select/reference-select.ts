@@ -7,14 +7,11 @@ import {
   inject,
   input,
   linkedSignal,
-  model,
-  output,
   signal,
   viewChild,
 } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
-import { FormField, type FormValueControl } from "@angular/forms/signals";
 import type { MatAutocompleteTrigger } from "@angular/material/autocomplete";
 import { MatAutocompleteModule } from "@angular/material/autocomplete";
 import { MatButtonModule } from "@angular/material/button";
@@ -39,19 +36,16 @@ import type { PreviewItem } from "../../models";
 import type { CreateItem } from "../../models/create-item";
 import { isCreateItem } from "../../models/create-item";
 import type { PaginatedItemsContainer } from "../../models/paginated-items-container";
+import type { ReferenceType } from "../../models/zod-meta";
 import { ToLabelPipe } from "../../pipes/to-label-pipe";
 import { TypeToIconNamePipe } from "../../pipes/type-to-icon-name-pipe";
+import type { MaybeNull } from "../nullable-form-value-control";
+import { NullableFormValueControl } from "../nullable-form-value-control";
 import type {
   CreateItemDialogData,
   CreateItemDialogResult,
 } from "./create-item-dialog/create-item-dialog";
 import { CreateItemDialog } from "./create-item-dialog/create-item-dialog";
-
-/**
- * Type for valid reference select types.
- */
-export type ReferenceSelectTypes =
-  "Person" | "ContactPoint" | "OrganizationalUnit" | "Organization";
 
 @Component({
   selector: "mex-reference-select",
@@ -75,42 +69,33 @@ export type ReferenceSelectTypes =
   ],
   templateUrl: "./reference-select.html",
   styleUrl: "./reference-select.scss",
-  hostDirectives: [{ directive: FormField, inputs: ["formField"] }],
 })
 /**
  * Component to search and/or create a reference entity.
  */
 export class ReferenceSelect<
   T extends PreviewItem | CreateItem = PreviewItem | CreateItem,
-> implements FormValueControl<T[]> {
-  protected readonly transloco = inject(TranslocoService);
+  TNullable extends boolean = false,
+> extends NullableFormValueControl<T[], TNullable> {
+  private readonly transloco = inject(TranslocoService);
   private readonly labelPipe = new ToLabelPipe();
   private readonly dialog = inject(MatDialog);
-  private readonly formField = inject(FormField, { self: true, optional: true });
 
-  inputControl = viewChild("input", {
-    read: MatInput,
-  });
-
-  readonly validEntityTypes = input<ReferenceSelectTypes[]>([
+  readonly validEntityTypes = input<ReferenceType[]>([
     "Person",
     "ContactPoint",
     "OrganizationalUnit",
     "Organization",
   ]);
-  readonly value = model<T[]>([]);
-  isCreationEnabled = input(false);
-  readonly touch = output<void>();
+  readonly isCreationEnabled = input(false);
 
-  disabled = input<boolean>(false);
-  readonly = input<boolean>(false);
+  protected readonly inputControl = viewChild("input", {
+    read: MatInput,
+  });
   protected readonly isInputFocused = signal(false);
 
   protected readonly searchQuery = signal("");
-  protected readonly searchEntityTypes = linkedSignal<
-    ReferenceSelectTypes[],
-    ReferenceSelectTypes[]
-  >({
+  protected readonly searchEntityTypes = linkedSignal<ReferenceType[], ReferenceType[]>({
     source: this.validEntityTypes,
     computation: (validTypes, previous) => {
       const previousSelection = previous?.value ?? [];
@@ -128,7 +113,7 @@ export class ReferenceSelect<
   );
   protected readonly label = computed(() => {
     const isFocused = this.isInputFocused();
-    const val = this.value();
+    const val = this.value() ?? [];
     const lang = this.transloco.activeLang();
     if (!isFocused && val.length > 0) {
       return val.map((x) => this.labelPipe.transform(x, lang)).join(", ");
@@ -166,6 +151,7 @@ export class ReferenceSelect<
 
   protected defaultErrorStateMatcher = inject(ErrorStateMatcher);
   constructor() {
+    super();
     effect(() => {
       const field = this.formField?.field();
       const control = this.inputControl();
@@ -220,7 +206,7 @@ export class ReferenceSelect<
     setTimeout(() => trigger.openPanel(), 10);
   }
 
-  protected toggleSearchEntityType(entityType: ReferenceSelectTypes) {
+  protected toggleSearchEntityType(entityType: ReferenceType) {
     const values = this.searchEntityTypes();
     const isToggled = values.length > 0 && values.includes(entityType);
     if (!isToggled && !this.validEntityTypes().includes(entityType)) {
@@ -235,19 +221,23 @@ export class ReferenceSelect<
     }
   }
 
-  areEqual = (a: ReferenceSelectTypes[], b: ReferenceSelectTypes[]) =>
+  areEqual = (a: ReferenceType[], b: ReferenceType[]) =>
     a.length === b.length && a.every((value) => b.includes(value));
 
   protected removeValue(item: T) {
-    const update = isCreateItem(item)
-      ? this.value().filter((x) => x !== item)
-      : this.value().filter((x) => (isCreateItem(x) ? true : x.identifier !== item.identifier));
-    this.value.set(update);
+    const arrayValue = this.value();
+    if (arrayValue) {
+      const filterArray = isCreateItem(item)
+        ? arrayValue.filter((x) => x !== item)
+        : arrayValue.filter((x) => (isCreateItem(x) ? true : x.identifier !== item.identifier));
+      const update = filterArray.length === 0 && this.nullable() ? null : filterArray;
+      this.value.set(update as MaybeNull<T[], TNullable>);
+    }
   }
 
   protected addValue(item: T) {
     if (item) {
-      const update = this.uniqueById([...this.value(), item]);
+      const update = this.uniqueById([...(this.value() ?? []), item]);
       this.value.set(update);
       this.searchQuery.set("");
     }

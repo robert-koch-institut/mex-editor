@@ -16,9 +16,6 @@ const appRoutes: Routes = [
   { path: "create/resource", component: FastTrackResource },
 
   { path: "edit/:entityId", component: Edit },
-
-  // Optional: Redirect any unknown URLs back to the root
-  { path: "**", redirectTo: "" },
 ];
 
 /**
@@ -29,6 +26,13 @@ const devRoutes: Routes = [
     path: "dev/figma-test",
     loadComponent: () =>
       import("./features/dev/figma-test-page/figma-test-page").then((m) => m.FigmaTestPage),
+  },
+  {
+    path: "dev/zodeditor-test",
+    loadComponent: () =>
+      import("./features/dev/zod-field-editor-test-page/zod-field-editor-test-page").then(
+        (m) => m.ZodFieldEditorTestPage,
+      ),
   },
 ];
 

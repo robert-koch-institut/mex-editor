@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `formModelSchema` method to transform schemas into schemas that don't contain optional (undefined) types.
+- Base component (`ObjectFormValueControl`) to enable object based editors, including two concrete components
+  - TextEditor for editing Text
+  - LinkEditor for editing Link
 - Explanation of project structure and dev hint for location decisions of app parts.
 - BaseFormValueControl for optional nullable handling
 - StringEditor as nullable FormValueControl to edit string
@@ -22,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changes
 
 - Restructured angular app (`mex\editor\client\src\app`) into shared, core and feature modules.
+- FormValueControls now use NullableFormValueControl as base
 
 ### Deprecated
 

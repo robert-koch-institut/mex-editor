@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common";
+import type { ElementRef } from "@angular/core";
 import {
   Component,
   computed,
@@ -7,14 +8,15 @@ import {
   inject,
   input,
   linkedSignal,
-  model,
-  output,
   TemplateRef,
+  viewChild,
 } from "@angular/core";
-import type { FieldTree, ValidationError, WithOptionalFieldTree } from "@angular/forms/signals";
-import { FORM_FIELD, FormField, type FormValueControl } from "@angular/forms/signals";
+import type { Field, FieldTree } from "@angular/forms/signals";
 import { MatIconButton } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
+
+import type { MaybeNull } from "../nullable-form-value-control";
+import { NullableFormValueControl } from "../nullable-form-value-control";
 
 /**
  * ArrayItemContext API documentation.
@@ -32,9 +34,9 @@ export interface ArrayItemContext<T> {
 /**
  * ArrayItemTemplate API documentation.
  */
-export class ArrayItemTemplate<T> {
+export class ArrayItemTemplate<T, TNullable extends boolean = false> {
   /** Only a type hint for the template type checker. Pass the same field as on the host. */
-  readonly mexArrayItem = input<FieldTree<T[]> | undefined>();
+  readonly mexArrayItem = input.required<Field<MaybeNull<T[], TNullable>>>();
   readonly template = inject<TemplateRef<ArrayItemContext<T>>>(TemplateRef);
 
   static ngTemplateContextGuard<T>(
@@ -50,37 +52,26 @@ export class ArrayItemTemplate<T> {
   imports: [MatIcon, MatIconButton, NgTemplateOutlet],
   templateUrl: "./array-form-value-control.html",
   styleUrl: "./array-form-value-control.scss",
-  hostDirectives: [{ directive: FormField, inputs: ["formField"] }],
 })
 /**
  * Generic control to add and remove items from an array.
  */
-export class ArrayFormValueControl<T> implements FormValueControl<T[]> {
-  readonly value = model<T[]>([]);
-  // --- Configuration ---
+export class ArrayFormValueControl<
+  T,
+  TNullable extends boolean = false,
+> extends NullableFormValueControl<T[], TNullable> {
   readonly createItem = input.required<() => T>();
   readonly minItems = input(0);
   readonly maxItems = input<number | undefined>(undefined);
   readonly reorderable = input(false);
 
-  // --- Optional form state (filled by [formField]) ---
-  readonly disabled = input(false);
-  readonly readonly = input(false);
-  readonly hidden = input(false);
-  readonly invalid = input(false);
-  readonly errors = input<readonly WithOptionalFieldTree<ValidationError>[]>([]);
-  readonly touch = output<void>();
-
   protected readonly itemTemplate = contentChild.required<ArrayItemTemplate<T>>(ArrayItemTemplate);
-
-  // Throws NG0201 if used without [formField]. That is intended.
-  private readonly formField = inject(FORM_FIELD);
-  private readonly tree = computed(() => this.formField.field() as unknown as FieldTree<T[]>);
+  protected readonly tree = computed(() => this.field() as FieldTree<T[]>);
 
   // --- Stable row ids (so views and focus survive remove/move) ---
   private nextId = 0;
   private readonly ids = linkedSignal<number, number[]>({
-    source: () => this.value().length,
+    source: () => this.value()?.length ?? 0,
     computation: (len, prev) => {
       const ids = prev?.value ?? [];
       if (ids.length === len) return ids;
@@ -91,36 +82,39 @@ export class ArrayFormValueControl<T> implements FormValueControl<T[]> {
 
   protected readonly rows = computed(() => {
     const items = this.value();
-    const tree = this.tree();
-    const ids = this.ids();
-    return ids.map((id, index) => {
-      const field = tree[index] as unknown as FieldTree<T>;
-      const context: ArrayItemContext<T> = {
-        $implicit: field,
-        field,
-        value: items[index] as T,
-        index,
-        first: index === 0,
-        last: index === ids.length - 1,
-      };
-      return { id, context };
-    });
+    if (items) {
+      const tree = this.tree();
+      const ids = this.ids();
+      return ids.map((id, index) => {
+        const field = tree[index] as unknown as FieldTree<T>;
+        const context: ArrayItemContext<T> = {
+          $implicit: field,
+          field,
+          value: items[index] as T,
+          index,
+          first: index === 0,
+          last: index === ids.length - 1,
+        };
+        return { id, context };
+      });
+    }
+    return [];
   });
 
   protected readonly editable = computed(() => !this.disabled() && !this.readonly());
   protected readonly canAdd = computed(() => {
     const max = this.maxItems();
-    return this.editable() && (max === undefined || this.value().length < max);
+    return this.editable() && (max === undefined || (this.value()?.length ?? 0) < max);
   });
   protected readonly canRemove = computed(
-    () => this.editable() && this.value().length > this.minItems(),
+    () => this.editable() && (this.value()?.length ?? 0) > this.minItems(),
   );
 
   protected add(): void {
     if (!this.canAdd()) return;
     const item = this.createItem()();
     this.ids.update((ids) => [...ids, this.nextId++]);
-    this.value.update((arr) => [...arr, item]);
+    this.value.update((arr) => [...(arr ?? []), item]);
 
     // if its already touched, mark new added fields also as touched
     if (this.formField.state().touched()) {
@@ -133,16 +127,28 @@ export class ArrayFormValueControl<T> implements FormValueControl<T[]> {
   }
 
   protected remove(index: number): void {
-    if (!this.canRemove()) return;
+    if (this.value() == null || !this.canRemove()) return;
     this.ids.update((ids) => ids.filter((_, i) => i !== index));
-    this.value.update((arr) => arr.filter((_, i) => i !== index));
+    this.value.update((arr) => {
+      const filteredArray = (arr ?? []).filter((_, i) => i !== index);
+      const update = filteredArray.length === 0 && this.nullable() ? null : filteredArray;
+      return update as MaybeNull<T[], TNullable>;
+    });
   }
 
   protected move(index: number, delta: -1 | 1): void {
-    const target = index + delta;
-    if (!this.editable() || target < 0 || target >= this.value().length) return;
-    this.ids.update((ids) => swap(ids, index, target));
-    this.value.update((arr) => swap(arr, index, target));
+    const value = this.value();
+    if (value) {
+      const target = index + delta;
+      if (!this.editable() || target < 0 || target >= value.length) return;
+      this.ids.update((ids) => swap(ids, index, target));
+      this.value.update((arr) => swap(arr!, index, target));
+    }
+  }
+
+  protected readonly focusElement = viewChild<ElementRef<HTMLElement>>("focusElement");
+  override focus(options?: FocusOptions): void {
+    this.focusElement()?.nativeElement.focus(options);
   }
 }
 

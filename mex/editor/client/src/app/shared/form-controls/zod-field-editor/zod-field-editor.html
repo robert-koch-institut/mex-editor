@@ -1,0 +1,70 @@
+@let resolved_schema = resolvedSchema();
+@switch (resolved_schema.$type) {
+  @case ("string") {
+    <mex-string-editor
+      [formField]="resolved_schema.field"
+      [nullable]="resolved_schema.nullable"
+    ></mex-string-editor>
+  }
+  @case ("number") {
+    <mex-number-editor
+      [formField]="resolved_schema.field"
+      [nullable]="resolved_schema.nullable"
+    ></mex-number-editor>
+  }
+  @case ("date") {
+    <mex-datepicker
+      [allowedPrecisions]="resolved_schema.allowedPrecisions"
+      [formField]="resolved_schema.field"
+      [nullable]="resolved_schema.nullable"
+    ></mex-datepicker>
+  }
+  @case ("enum") {
+    <mex-zod-enum-field-editor
+      [schema]="resolved_schema.schema"
+      [formField]="resolved_schema.field"
+      [nullable]="resolved_schema.nullable"
+      [multiple]="resolved_schema.multiple"
+    ></mex-zod-enum-field-editor>
+  }
+  @case ("link") {
+    <mex-link-editor [formField]="resolved_schema.field" [nullable]="resolved_schema.nullable">
+    </mex-link-editor>
+  }
+  @case ("text") {
+    <mex-text-editor [formField]="resolved_schema.field" [nullable]="resolved_schema.nullable">
+    </mex-text-editor>
+  }
+  @case ("array") {
+    <mex-array-form-value-control
+      [createItem]="createEmptyItem(resolved_schema.elementSchema)"
+      [formField]="resolved_schema.field"
+      [nullable]="resolved_schema.nullable"
+    >
+      <ng-template [mexArrayItem]="resolved_schema.field" let-field="field" let-index="index">
+        <mex-zod-field-editor [formField]="field" [schema]="resolved_schema.elementSchema" />
+      </ng-template>
+    </mex-array-form-value-control>
+  }
+  @case ("object") {
+    <mex-zod-object-field-editor
+      [schema]="resolved_schema.schema"
+      [formField]="resolved_schema.field"
+      [nullable]="resolved_schema.nullable"
+    ></mex-zod-object-field-editor>
+  }
+  @case ("reference") {
+    <mex-reference-select
+      [validEntityTypes]="resolved_schema.allowedReferences"
+      [formField]="resolved_schema.field"
+      [nullable]="resolved_schema.nullable"
+    ></mex-reference-select>
+  }
+  @case ("union") {
+    <mex-zod-union-field-editor></mex-zod-union-field-editor>
+  }
+  @case ("unknown") {
+    <div style="color: red">UNKNOWN</div>
+    <pre><code>{{ resolved_schema.schema | json }}</code></pre>
+  }
+}

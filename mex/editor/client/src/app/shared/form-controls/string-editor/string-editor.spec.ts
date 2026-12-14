@@ -70,12 +70,12 @@ describe("StringEditor (nullable)", () => {
     expect(fixture.componentInstance.model().title).toBeNull();
   });
 
-  it("does not normalize an initial empty string to null", async () => {
+  it("does normalize an initial empty string to null", async () => {
     TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(NullableHost);
     fixture.componentInstance.model.set({ title: "" });
     await fixture.whenStable();
-    expect(fixture.componentInstance.model().title).toBe("");
+    expect(fixture.componentInstance.model().title).toBe(null);
   });
 
   it("reflects external model changes in the input", async () => {

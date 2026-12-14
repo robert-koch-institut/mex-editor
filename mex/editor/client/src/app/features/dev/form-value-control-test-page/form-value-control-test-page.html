@@ -1,0 +1,43 @@
+<h3>String</h3>
+<mat-slide-toggle
+  [checked]="allowNullableString()"
+  (change)="allowNullableString.set($event.checked)"
+  >Nullable</mat-slide-toggle
+>
+<mex-string-editor [formField]="stringForm" [nullable]="allowNullableString()"></mex-string-editor>
+<h4>Form</h4>
+<pre>
+  <code>{{ stringModel() | json }} </code>
+</pre>
+
+<h3>Number</h3>
+<mat-slide-toggle
+  [checked]="allowNullableNumber()"
+  (change)="allowNullableNumber.set($event.checked)"
+  >Nullable</mat-slide-toggle
+>
+<mex-number-editor [formField]="numberForm" [nullable]="allowNullableNumber()"></mex-number-editor>
+<h4>Form</h4>
+<pre>
+  <code>{{ numberModel() | json }} </code>
+</pre>
+
+<h3>Link</h3>
+<mat-slide-toggle [checked]="allowNullableLink()" (change)="allowNullableLink.set($event.checked)"
+  >Nullable</mat-slide-toggle
+>
+<mex-link-editor [formField]="linkForm" [nullable]="allowNullableLink()"></mex-link-editor>
+<h4>Form</h4>
+<pre>
+  <code>{{ linkModel() | json }} </code>
+</pre>
+
+<h3>Text</h3>
+<mat-slide-toggle [checked]="allowNullableText()" (change)="allowNullableText.set($event.checked)"
+  >Nullable</mat-slide-toggle
+>
+<mex-text-editor [formField]="textForm" [nullable]="allowNullableText()"></mex-text-editor>
+<h4>Form</h4>
+<pre>
+  <code>{{ textModel() | json }} </code>
+</pre>

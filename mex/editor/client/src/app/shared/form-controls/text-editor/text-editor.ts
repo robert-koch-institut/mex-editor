@@ -1,14 +1,14 @@
 import type { ElementRef } from "@angular/core";
 import { Component, computed, viewChild } from "@angular/core";
-import { type FieldTree, FormField } from "@angular/forms/signals";
+import type { SchemaPathTree } from "@angular/forms/signals";
+import { type FieldTree, FormField, validateStandardSchema } from "@angular/forms/signals";
 import { MatFormField, MatLabel, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { TranslocoDirective } from "@jsverse/transloco";
 
 import { FieldErrors } from "../../field-errors/field-errors";
-import type { TextFormModel } from "../../models";
+import { type TextFormModel, TextFormModelSchema } from "../../models";
 import type { TextLanguage } from "../../models/generated/shared";
-import type { MaybeNull } from "../nullable-form-value-control";
 import { ObjectFormValueControl } from "../object-form-value-control";
 import { TextLanguageMenu } from "./text-language-menu/text-language-menu";
 
@@ -49,32 +49,19 @@ export class TextEditor<TNullable extends boolean = false> extends ObjectFormVal
     () => this.value()?.language ?? this.placeholder().language ?? null,
   );
 
-  protected override isEmpty(value: TextFormModel): boolean {
-    return value.value === "" && value.language == null;
+  protected override areEqual(left: TextFormModel, right: TextFormModel): boolean {
+    return left.value === right.value && left.language === right.language;
   }
-  protected override createPlaceholder(): TextFormModel {
+  protected override createEmpty(): TextFormModel {
     return {
       value: "",
       language: null,
     };
   }
-  protected override areEqual(
-    value: MaybeNull<TextFormModel, TNullable>,
-    placeholder: TextFormModel,
-  ): boolean {
-    if (value === null) {
-      return this.isEmpty(placeholder);
-    }
-    return value.value === placeholder.value && value.language === placeholder.language;
-  }
-  protected override mergePlaceholder(
-    current: MaybeNull<TextFormModel, TNullable>,
-    placeholder: TextFormModel,
-  ): TextFormModel {
-    return {
-      value: placeholder.value !== "" ? placeholder.value : (current?.value ?? ""),
-      language: placeholder.language ?? current?.language ?? null,
-    };
+
+  protected override initializeForm(path: SchemaPathTree<TextFormModel>): void {
+    super.initializeForm(path);
+    validateStandardSchema(path, TextFormModelSchema);
   }
 
   private readonly focusInput = viewChild.required<ElementRef<HTMLInputElement>>("focusInput");

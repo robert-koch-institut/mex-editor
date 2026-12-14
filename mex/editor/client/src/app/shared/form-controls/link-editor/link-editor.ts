@@ -1,16 +1,15 @@
 import type { ElementRef } from "@angular/core";
 import { Component, computed, viewChild } from "@angular/core";
-import type { FieldTree } from "@angular/forms/signals";
-import { FormField } from "@angular/forms/signals";
+import type { FieldTree, SchemaPathTree } from "@angular/forms/signals";
+import { FormField, validateStandardSchema } from "@angular/forms/signals";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { TranslocoDirective } from "@jsverse/transloco";
 
 import { FieldErrors } from "../../field-errors/field-errors";
-import type { LinkFormModel } from "../../models";
+import { type LinkFormModel, LinkFormModelSchema } from "../../models";
 import type { LinkLanguage } from "../../models/generated/shared";
 import { NullableInput } from "../../nullable-input";
-import type { MaybeNull } from "../nullable-form-value-control";
 import { ObjectFormValueControl } from "../object-form-value-control";
 import { LinkLanguageMenu } from "./link-language-menu/link-language-menu";
 
@@ -55,24 +54,10 @@ export class LinkEditor<TNullable extends boolean = false> extends ObjectFormVal
     () => this.value()?.language ?? this.placeholder().language ?? null,
   );
 
-  protected override isEmpty(value: LinkFormModel): boolean {
-    return value.url === "" && value.title == null && value.language == null;
+  protected override areEqual(left: LinkFormModel, right: LinkFormModel): boolean {
+    return left.url === right.url && left.title === right.title && left.language === right.language;
   }
-  protected override areEqual(
-    value: MaybeNull<LinkFormModel, TNullable>,
-    placeholder: LinkFormModel,
-  ) {
-    if (value === null) {
-      return this.isEmpty(placeholder);
-    }
-    return (
-      value.title === placeholder.title &&
-      value.url === placeholder.url &&
-      value.language === placeholder.language
-    );
-  }
-
-  protected override createPlaceholder() {
+  protected override createEmpty() {
     return {
       url: "",
       title: null,
@@ -80,15 +65,9 @@ export class LinkEditor<TNullable extends boolean = false> extends ObjectFormVal
     };
   }
 
-  protected override mergePlaceholder(
-    current: MaybeNull<LinkFormModel, TNullable>,
-    placeholder: LinkFormModel,
-  ): LinkFormModel {
-    return {
-      url: placeholder.url !== "" ? placeholder.url : (current?.url ?? ""),
-      title: placeholder.title ?? current?.title ?? null,
-      language: placeholder.language ?? current?.language ?? null,
-    };
+  protected override initializeForm(path: SchemaPathTree<LinkFormModel>): void {
+    super.initializeForm(path);
+    validateStandardSchema(path, LinkFormModelSchema);
   }
 
   private readonly focusInput = viewChild.required<ElementRef<HTMLInputElement>>("focusInput");

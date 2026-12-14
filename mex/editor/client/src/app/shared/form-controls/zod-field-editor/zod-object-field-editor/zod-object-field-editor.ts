@@ -1,4 +1,3 @@
-import { JsonPipe } from "@angular/common";
 import type { ElementRef } from "@angular/core";
 import {
   Component,
@@ -13,7 +12,6 @@ import type { SchemaPath, SchemaPathTree } from "@angular/forms/signals";
 import { type FieldTree, FormField } from "@angular/forms/signals";
 import type z from "zod";
 
-import { FieldErrors } from "../../../field-errors/field-errors";
 import { Fieldset } from "../../../fieldset/fieldset";
 import { validateZodSchema } from "../../../models/validate-zod-schema";
 import { createEmptyValue } from "../../../models/zod-util";
@@ -23,14 +21,7 @@ import { ObjectFormValueControl } from "../../object-form-value-control";
 import { ZodFieldEditor } from "../zod-field-editor";
 
 @Component({
-  imports: [
-    FieldCategoryPipe,
-    FieldErrors,
-    Fieldset,
-    FormField,
-    forwardRef(() => ZodFieldEditor),
-    JsonPipe,
-  ],
+  imports: [FieldCategoryPipe, Fieldset, FormField, forwardRef(() => ZodFieldEditor)],
   selector: "mex-zod-object-field-editor",
   styleUrl: "./zod-object-field-editor.scss",
   templateUrl: "./zod-object-field-editor.html",

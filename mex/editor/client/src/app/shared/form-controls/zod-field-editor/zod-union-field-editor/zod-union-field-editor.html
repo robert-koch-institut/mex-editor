@@ -1,1 +1,11 @@
-<p>zod-union-field-editor works!</p>
+<mat-form-field>
+  <mat-label>Typ</mat-label>
+  <mat-select [value]="selectedSchema()" (valueChange)="selectedSchema.set($event)">
+    @for (option of options(); track option.value) {
+      <mat-option [value]="option.value">{{ option.label | transloco }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+@if (selectedSchema(); as currentSchema) {
+  <mex-zod-field-editor [formField]="field()" [schema]="currentSchema"></mex-zod-field-editor>
+}

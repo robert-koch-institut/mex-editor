@@ -71,7 +71,7 @@ function resolveReferenceSchema(unwrapped: UnwrappedSchema, field: Field<unknown
   if (referenceTypes) {
     return {
       $type: "reference" as const,
-      multiple: unwrapped instanceof z.ZodArray,
+      multiple: unwrapped.schema instanceof z.ZodArray,
       nullable: unwrapped.nullable,
       allowedReferences: referenceTypes,
       field: field as Field<MaybeNull<MaybeArray<ReferenceItem[]>>>,

@@ -44,6 +44,7 @@ const FastTrackActivityTestModelSchema = formModelSchema(
         "ContactPoint",
         "OrganizationalUnit",
       ]),
+      linkOrText: z.union([LinkFormModelSchema, TextFormModelSchema]),
       responsibleUnit: reference(BaseActivitySchema.shape.responsibleUnit, ["OrganizationalUnit"]),
       activityType: z.array(ActivityTypeSchema),
 

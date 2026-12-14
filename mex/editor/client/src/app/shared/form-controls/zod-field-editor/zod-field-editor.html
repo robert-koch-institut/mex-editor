@@ -58,11 +58,15 @@
     ></mex-zod-object-field-editor>
   }
   @case ("reference") {
-    <mex-reference-select
-      [validEntityTypes]="resolved_schema.allowedReferences"
-      [formField]="resolved_schema.field"
-      [nullable]="resolved_schema.nullable"
-    ></mex-reference-select>
+    @if (resolved_schema.multiple) {
+      <mex-reference-select
+        [validEntityTypes]="resolved_schema.allowedReferences"
+        [formField]="resolved_schema.field"
+        [nullable]="resolved_schema.nullable"
+      ></mex-reference-select>
+    } @else {
+      <div class="todo">SINGLE SELECT REFERENCE</div>
+    }
   }
   @case ("union") {
     <mex-zod-union-field-editor

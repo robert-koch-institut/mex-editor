@@ -11,7 +11,6 @@ import { PreviewOrganizationSchema } from "./generated/organization";
 import { PreviewOrganizationalUnitSchema } from "./generated/organizational-unit";
 import { PreviewPersonSchema } from "./generated/person";
 import { copyMexMeta, mexMeta } from "./zod-meta";
-import { unwrapDetailed } from "./zod-util";
 
 const referenceMembers = {
   // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -66,17 +65,14 @@ function buildItemSchema(referenceTypes: readonly ReferenceType[]): z.ZodType {
 }
 
 function buildReference(schema: ReferenceSource, item: z.ZodType): z.ZodType {
-  const unwrapped = unwrapDetailed(schema);
-  if (unwrapped.nullable) {
-    return buildReference(unwrapped.schema as ReferenceSource, item).nullable();
+  if (schema instanceof z.ZodOptional) {
+    return buildReference(schema.unwrap() as ReferenceSource, item).optional();
   }
-  if (unwrapped.optional) {
-    return buildReference(unwrapped.schema as ReferenceSource, item).optional();
+  if (schema instanceof z.ZodNullable) {
+    return buildReference(schema.unwrap() as ReferenceSource, item).nullable();
   }
-  if (unwrapped.schema instanceof z.ZodArray) {
-    return z
-      .array(item)
-      .check(...((unwrapped.schema._zod.def.checks ?? []) as z.core.$ZodCheck<unknown>[]));
+  if (schema instanceof z.ZodArray) {
+    return z.array(item).check(...((schema._zod.def.checks ?? []) as z.core.$ZodCheck<unknown>[]));
   }
   return item;
 }

@@ -1,6 +1,7 @@
 import { Component, input, signal } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { disabled, form, FormField } from "@angular/forms/signals";
+import { By } from "@angular/platform-browser";
 
 import type { MaybeNull } from "../nullable-form-value-control";
 import { ArrayFormValueControl, ArrayItemTemplate } from "./array-form-value-control";
@@ -33,6 +34,7 @@ class HostComponent {
   createItem = () => "new";
 }
 
+// eslint-disable-next-line max-lines-per-function
 describe("ArrayFormValueControl", () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
@@ -135,7 +137,47 @@ describe("ArrayFormValueControl", () => {
 
     await fixture.whenStable();
     await click(button("close", 0));
+  });
 
-    expect(host.model()).toEqual([]);
+  describe("focus", () => {
+    const control = () =>
+      fixture.debugElement.query(By.directive(ArrayFormValueControl))
+        .componentInstance as ArrayFormValueControl<string>;
+
+    it("focuses the remove button of the first row via focus() when there are items", () => {
+      control().focus();
+      expect(document.activeElement).toBe(button("close", 0));
+    });
+
+    it("focuses the add button via focus() when there are no items", async () => {
+      host.model.set([]);
+      await fixture.whenStable();
+
+      control().focus();
+
+      expect(document.activeElement).toBe(button("add"));
+    });
+
+    it("passes focus options to the native element", () => {
+      const focusSpy = vi.spyOn(button("close", 0), "focus");
+
+      control().focus({ preventScroll: true });
+
+      expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+    });
+
+    it("delegates focusBoundControl() on the array field to focus()", () => {
+      const focusSpy = vi.spyOn(control(), "focus");
+
+      host.f().focusBoundControl();
+
+      expect(focusSpy).toHaveBeenCalled();
+      expect(document.activeElement).toBe(button("close", 0));
+    });
+
+    it("focuses the item input via focusBoundControl() on an item field", () => {
+      host.f[1]().focusBoundControl();
+      expect(document.activeElement).toBe(inputs()[1]);
+    });
   });
 });

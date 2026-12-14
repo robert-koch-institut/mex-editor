@@ -64,7 +64,6 @@ export type { DatepickerPrecision } from "./precision";
   ],
   templateUrl: "./datepicker.html",
   styleUrl: "./datepicker.scss",
-  // hostDirectives: [{ directive: FormField, inputs: ["formField"] }],
 })
 /**
  * Wrapper für MatDatepicker. Value ist ein String in einem von vier Formaten

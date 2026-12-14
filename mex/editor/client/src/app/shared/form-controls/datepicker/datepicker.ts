@@ -28,8 +28,6 @@ import { MatInput } from "@angular/material/input";
 import { TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 import { DateTime } from "luxon";
 
-import type { MaybeNull } from "../nullable-form-value-control";
-import { NullableFormValueControl } from "../nullable-form-value-control";
 import type { DatePrecision } from "../../models/date-precision";
 import {
   ALL_PRECISIONS,
@@ -39,6 +37,8 @@ import {
   resolvePrecisionFromText,
   serializeValue,
 } from "../../models/date-precision";
+import type { MaybeNull } from "../nullable-form-value-control";
+import { NullableFormValueControl } from "../nullable-form-value-control";
 import { PrecisionMenu } from "./precision-menu";
 
 export type { DatePrecision as DatepickerPrecision } from "../../models/date-precision";

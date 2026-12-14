@@ -2,14 +2,19 @@ import { JsonPipe } from "@angular/common";
 import { Component, signal } from "@angular/core";
 import type { SchemaPath } from "@angular/forms/signals";
 import { form, FormField, validateStandardSchema } from "@angular/forms/signals";
-import { MatFormField, MatLabel, MatOption, MatSelect } from "@angular/material/select";
+import { MatFormField, MatLabel } from "@angular/material/form-field";
+import { MatOption, MatSelect } from "@angular/material/select";
 import { MatSlideToggle } from "@angular/material/slide-toggle";
 import z from "zod";
 
+import { Datepicker } from "../../../shared/form-controls/datepicker/datepicker";
 import { LinkEditor } from "../../../shared/form-controls/link-editor/link-editor";
+import { NumberEditor } from "../../../shared/form-controls/number-editor/number-editor";
+import { StringEditor } from "../../../shared/form-controls/string-editor/string-editor";
+import { TextEditor } from "../../../shared/form-controls/text-editor/text-editor";
 import { ZodEnumFieldEditor } from "../../../shared/form-controls/zod-field-editor/zod-enum-field-editor/zod-enum-field-editor";
 import { ZodObjectFieldEditor } from "../../../shared/form-controls/zod-field-editor/zod-object-field-editor/zod-object-field-editor";
-import type { LinkFormModel } from "../../../shared/models";
+import type { LinkFormModel, TextFormModel } from "../../../shared/models";
 import { LinkFormModelSchema, TextFormModelSchema } from "../../../shared/models";
 import {
   ActivityTypeSchema,
@@ -61,6 +66,7 @@ const FastTrackActivityTestModelSchema = formModelSchema(
 
 @Component({
   imports: [
+    Datepicker,
     FormField,
     JsonPipe,
     LinkEditor,
@@ -69,17 +75,40 @@ const FastTrackActivityTestModelSchema = formModelSchema(
     MatOption,
     MatSelect,
     MatSlideToggle,
+    NumberEditor,
+    StringEditor,
+    TextEditor,
     ZodEnumFieldEditor,
     ZodObjectFieldEditor,
   ],
-  selector: "mex-zod-field-editor-test-page",
-  styleUrl: "./zod-field-editor-test-page.scss",
-  templateUrl: "./zod-field-editor-test-page.html",
+  selector: "mex-form-value-control-test-page",
+  styleUrl: "./form-value-control-test-page.scss",
+  templateUrl: "./form-value-control-test-page.html",
 })
 /**
- * ZodFieldEditor devTest
+ * Testpage for some form value controls.
  */
-export class ZodFieldEditorTestPage {
+export class FormValueControlTestPage {
+  stringModel = signal<string>(null as unknown as string);
+  allowNullableString = signal(false);
+  stringForm = form(this.stringModel);
+
+  numberModel = signal<number>(Number.NaN as unknown as number);
+  allowNullableNumber = signal(false);
+  numberForm = form(this.numberModel);
+
+  dateModel = signal<string>(null as unknown as string);
+  allowNullableDate = signal(false);
+  dateForm = form(this.dateModel);
+
+  linkModel = signal<LinkFormModel>(null as unknown as LinkFormModel);
+  allowNullableLink = signal(false);
+  linkForm = form(this.linkModel, (path) => validateStandardSchema(path, LinkFormModelSchema));
+
+  textModel = signal<TextFormModel>(null as unknown as TextFormModel);
+  allowNullableText = signal(false);
+  textForm = form(this.textModel, (path) => validateStandardSchema(path, TextFormModelSchema));
+
   enumOptions: { value: z.ZodEnum; label: string }[] = [
     { value: HealthCategorySchema, label: "HealthCategorySchema" },
     { value: ResourceTypeGeneralSchema, label: "ResourceTypeGeneralSchema" },
@@ -91,10 +120,6 @@ export class ZodFieldEditorTestPage {
   allowMultipleEnum = signal(false);
   allowNullableEnum = signal(false);
   enumForm = form(this.enumModel);
-
-  linkModel = signal<LinkFormModel>(null as unknown as LinkFormModel);
-  allowNullableLink = signal(false);
-  linkForm = form(this.linkModel, (path) => validateStandardSchema(path, LinkFormModelSchema));
 
   objectOptions = [
     { value: LinkFormModelSchema, label: "LinkFormModelSchema" },

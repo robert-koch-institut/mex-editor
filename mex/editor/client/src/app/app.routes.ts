@@ -28,10 +28,10 @@ const devRoutes: Routes = [
       import("./features/dev/figma-test-page/figma-test-page").then((m) => m.FigmaTestPage),
   },
   {
-    path: "dev/zodeditor-test",
+    path: "dev/formvalue-test",
     loadComponent: () =>
-      import("./features/dev/zod-field-editor-test-page/zod-field-editor-test-page").then(
-        (m) => m.ZodFieldEditorTestPage,
+      import("./features/dev/form-value-control-test-page/form-value-control-test-page").then(
+        (m) => m.FormValueControlTestPage,
       ),
   },
 ];

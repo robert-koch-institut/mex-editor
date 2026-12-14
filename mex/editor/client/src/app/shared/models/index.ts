@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import z from "zod";
 
+import type { CreateItem } from "./create-item";
 import {
   CreateContactPointSchema,
   CreateOrganizationSchema,
@@ -13,6 +14,7 @@ import { type PreviewPerson, PreviewPersonSchema } from "./generated/person";
 import type { LinkLanguage, TextLanguage } from "./generated/shared";
 import { LinkLanguageSchema, LinkSchema, TextLanguageSchema, TextSchema } from "./generated/shared";
 import { formModelSchema } from "./zod-form-model";
+import { mexMeta } from "./zod-meta";
 
 /**
  * UnionType for all preview items.
@@ -64,7 +66,7 @@ export type CreateOrPreviewOrganization = z.infer<typeof CreateOrPreviewOrganiza
 /**
  * Schema for link in a form.
  */
-export const LinkFormModelSchema = formModelSchema(LinkSchema);
+export const LinkFormModelSchema = formModelSchema(mexMeta(LinkSchema, { title: "Link" }));
 /**
  * Model for link in a form.
  */
@@ -73,7 +75,7 @@ export type LinkFormModel = z.infer<typeof LinkFormModelSchema>;
 /**
  * Schema for text in a form.
  */
-export const TextFormModelSchema = formModelSchema(TextSchema);
+export const TextFormModelSchema = formModelSchema(mexMeta(TextSchema, { title: "Text" }));
 /**
  * Model for text in forms.
  */
@@ -98,3 +100,13 @@ export function asTextLanguage(value: string): TextLanguage {
   const result = TextLanguageSchema.safeParse(value);
   return result.success ? result.data : "de";
 }
+
+/**
+ * All valid reference types as literal.
+ */
+export type ReferenceType = "Person" | "ContactPoint" | "OrganizationalUnit" | "Organization";
+
+/**
+ * All valid reference items.
+ */
+export type ReferenceItem = PreviewItem | CreateItem;

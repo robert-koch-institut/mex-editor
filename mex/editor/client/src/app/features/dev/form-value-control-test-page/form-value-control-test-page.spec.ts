@@ -1,4 +1,6 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import type { ComponentFixture } from "@angular/core/testing";
+import { TestBed } from "@angular/core/testing";
+
 import { FormValueControlTestPage } from "./form-value-control-test-page";
 
 describe("FormValueControlTestPage", () => {

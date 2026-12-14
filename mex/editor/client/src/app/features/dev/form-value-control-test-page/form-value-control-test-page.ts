@@ -1,5 +1,5 @@
 import { JsonPipe } from "@angular/common";
-import { Component, signal } from "@angular/core";
+import { Component, effect, signal, untracked } from "@angular/core";
 import type { SchemaPath } from "@angular/forms/signals";
 import { form, FormField, validateStandardSchema } from "@angular/forms/signals";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
@@ -29,7 +29,8 @@ import {
 import { TextSchema } from "../../../shared/models/generated/shared";
 import { validateZodSchema } from "../../../shared/models/validate-zod-schema";
 import { formModelSchema } from "../../../shared/models/zod-form-model";
-import { recommended, reference } from "../../../shared/models/zod-meta";
+import { recommended } from "../../../shared/models/zod-meta";
+import { reference } from "../../../shared/models/zod-reference";
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
 const FastTrackActivityTestModelSchema = formModelSchema(
@@ -137,4 +138,13 @@ export class FormValueControlTestPage {
       (value) => value === null && this.allowNullableObject(),
     );
   });
+
+  constructor() {
+    effect(() => {
+      this.objectSchema();
+      untracked(() => this.objectForm().reset());
+      // const empty = createEmptyValue(this.objectSchema());
+      // untracked(() => (this.objectForm() as { reset: (x: unknown) => void }).reset(empty));
+    });
+  }
 }

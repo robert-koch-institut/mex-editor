@@ -1,13 +1,19 @@
 {
+  "array.item.label": "{index, plural, =1 {Erster} =2 {Zweiter} =3 {Dritter} other {{index}.}} Eintrag",
   "Activity.temporal": "Projektlaufzeit",
   "Link": {
     "language": "Sprache",
+    "language.description": "Sprache des Links und/oder des Titels.",
     "title": "Titel",
-    "url": "Link"
+    "title.description": "Optionaler Text der anstelle des reinen Links dargestellt werden soll.",
+    "url": "Link",
+    "url.description": "Die Url des Links."
   },
   "Text": {
     "language": "Sprache",
-    "value": "Text"
+    "language.description": "Sprache des Texts.",
+    "value": "Text",
+    "value.description": "Ein Text mit dazugehöriger Sprache."
   },
   "categories": {
     "optional": "Optional",
@@ -107,7 +113,6 @@
   "toast.submissionError.sendMail": "Email an MEx senden",
   "user-logout.logout-button.text": "Abmelden",
   "validation": {
-    "arrayError": "{{field}} {{index}}. Eintrag enthält einen Fehler",
     "custom": "{{field}} ist ungültig",
     "generic": "{{field}} ist ungültig",
     "invalidElement": "{{field}} enthält einen ungültigen Eintrag",

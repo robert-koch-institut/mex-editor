@@ -12,6 +12,7 @@ import {
 } from "@angular/core";
 import { FormField } from "@angular/forms/signals";
 import { FORM_FIELD, type FormValueControl } from "@angular/forms/signals";
+import { TranslocoPipe } from "@jsverse/transloco";
 import type z from "zod";
 
 import { FieldErrors } from "../../field-errors/field-errors";
@@ -45,6 +46,7 @@ import { ZodUnionFieldEditor } from "./zod-union-field-editor/zod-union-field-ed
     ReferenceSelect,
     StringEditor,
     TextEditor,
+    TranslocoPipe,
     ZodEnumFieldEditor,
     ZodUnionFieldEditor,
   ],

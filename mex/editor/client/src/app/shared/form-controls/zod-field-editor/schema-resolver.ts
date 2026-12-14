@@ -140,7 +140,7 @@ function resolveUnionSchema(unwrapped: UnwrappedSchema, field: Field<unknown>) {
     return {
       $type: "union" as const,
       nullable: unwrapped.nullable,
-      schemaOptions: unwrapped.schema.options,
+      schema: unwrapped.schema,
       field: field as Field<MaybeNull<unknown>>,
     };
   }

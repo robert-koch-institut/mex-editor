@@ -17,9 +17,9 @@ import { TranslocoService } from "@jsverse/transloco";
 import { DateTime } from "luxon";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Datepicker, DatepickerErrorStateMatcher, PrecisionDateFormats } from "./datepicker";
 import type { DatepickerPrecision } from "../../models/date-precision";
 import { ALL_PRECISIONS } from "../../models/date-precision";
+import { Datepicker, DatepickerErrorStateMatcher, PrecisionDateFormats } from "./datepicker";
 import { PrecisionMenu } from "./precision-menu";
 
 /*

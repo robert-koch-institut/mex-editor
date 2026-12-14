@@ -71,6 +71,7 @@ export class ZodObjectFieldEditor<
       this.schema();
       untracked(() => {
         const newValue = this.nullable() ? null : this.createEmpty();
+        this.placeholderForm().reset();
         this.value.set(newValue as MaybeNull<z.infer<T>, TNullable>);
       });
     });

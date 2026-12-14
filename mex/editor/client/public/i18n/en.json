@@ -1,13 +1,19 @@
 {
+  "array.item.label": "{index, plural, =1 {1st} =2 {2nd} =3 {3rd} other {{index}th}} entry",
   "Activity.temporal": "Project duration",
   "Link": {
     "language": "Language",
+    "language.description": "Language of the link and/or title.",
     "title": "Title",
-    "url": "Link"
+    "title.description": "Optional text to display instead of the raw link.",
+    "url": "Link",
+    "url.description": "The URL of the link."
   },
   "Text": {
     "language": "Language",
-    "value": "Text"
+    "language.description": "Language of the text.",
+    "value": "Text",
+    "value.description": "The text with corrosponding language."
   },
   "categories": {
     "optional": "optional",
@@ -107,7 +113,6 @@
   "toast.submissionError.sendMail": "Send email to MEx",
   "user-logout.logout-button.text": "Logout",
   "validation": {
-    "arrayError": "{{field}} {index, plural, =1 {1st} =2 {2nd} =3 {3rd} other {{index}th}} entry contains an error",
     "custom": "{{field}} is invalid",
     "generic": "{{field}} is invalid",
     "invalidElement": "{{field}} contains an invalid entry",

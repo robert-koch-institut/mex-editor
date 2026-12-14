@@ -7,6 +7,12 @@
     [descriptionKey]="`${labelKey}.description`"
     [category]="entry.schema | fieldCategory"
   >
-    <mex-zod-field-editor #focusControl [formField]="entry.field" [schema]="entry.schema" />
+    <div>ENTRY IS {{ entry.nullable }}</div>
+    <mex-zod-field-editor
+      #focusControl
+      [formField]="entry.field"
+      [schema]="entry.schema"
+      [nullable]="entry.nullable"
+    />
   </mex-fieldset>
 }

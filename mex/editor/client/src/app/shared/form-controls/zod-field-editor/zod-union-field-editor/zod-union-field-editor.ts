@@ -15,7 +15,7 @@ import { MatOption, MatSelect } from "@angular/material/select";
 import { TranslocoPipe } from "@jsverse/transloco";
 import type z from "zod";
 
-import { createEmptyValue } from "../../../models/zod-util";
+import { createEmptyValue, unwrapDetailed } from "../../../models/zod-util";
 import type { MaybeNull } from "../../nullable-form-value-control";
 import { NullableFormValueControl } from "../../nullable-form-value-control";
 import { ZodFieldEditor } from "../zod-field-editor";
@@ -50,13 +50,28 @@ export class ZodUnionFieldEditor<
     }),
   );
 
-  protected readonly selectedSchema = linkedSignal(() => this.options().at(0)?.value ?? null);
+  protected readonly selectedSchema = linkedSignal(() => {
+    return this.options().at(0)?.value ?? null;
+  });
+
+  protected readonly selectedSchemaNullable = computed(() => {
+    {
+      if (this.nullable()) {
+        console.log("CHECK NULLABLE", this.nullable());
+        return true;
+      }
+      const selectedSchema = this.selectedSchema();
+      return selectedSchema === null ? true : unwrapDetailed(selectedSchema).nullable;
+    }
+  });
 
   constructor() {
     super();
     effect(() => {
       const currentSchema = this.selectedSchema();
-      const update = currentSchema ? createEmptyValue(currentSchema) : null;
+      const currentSchemaNullable = this.selectedSchemaNullable();
+      const update =
+        currentSchema && !currentSchemaNullable ? createEmptyValue(currentSchema) : null;
       untracked(() => this.value.set(update as MaybeNull<z.infer<T>, TNullable>));
     });
   }

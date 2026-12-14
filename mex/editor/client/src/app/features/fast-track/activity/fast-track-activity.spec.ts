@@ -13,9 +13,7 @@ import { FastTrackSubmission } from "../../../core/api/fast-track-submission";
 import { ToastNotifier } from "../../../core/notifications/toasts/toast-notifier";
 import { Fieldset } from "../../../shared/fieldset/fieldset";
 import { ReferenceSelect } from "../../../shared/form-controls/reference-select/reference-select";
-import type { PreviewItem } from "../../../shared/models";
 import { asLinkLanguage } from "../../../shared/models";
-import type { CreateItem } from "../../../shared/models/create-item";
 import { ActivityTypeSchema } from "../../../shared/models/generated/activity";
 import { SubmissionError } from "../../../shared/models/submission-result";
 import { FastTrackActivity } from "./fast-track-activity";
@@ -67,15 +65,12 @@ function fieldsetEl(fixture: ComponentFixture<FastTrackActivity>, labelKey: stri
 }
 
 /** Locates the `mex-reference-select` instance inside a given fieldset. */
-function referenceSelectIn<T extends PreviewItem | CreateItem>(
-  fixture: ComponentFixture<FastTrackActivity>,
-  labelKey: string,
-) {
-  const match = fieldsetEl(fixture, labelKey).query(By.directive(ReferenceSelect<T>));
+function referenceSelectIn(fixture: ComponentFixture<FastTrackActivity>, labelKey: string) {
+  const match = fieldsetEl(fixture, labelKey).query(By.directive(ReferenceSelect));
   if (!match) {
     throw new Error(`No mex-reference-select found inside the "${labelKey}" fieldset`);
   }
-  return match.componentInstance as ReferenceSelect<T>;
+  return match.componentInstance as ReferenceSelect;
 }
 
 function setNativeValue(

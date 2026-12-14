@@ -1,20 +1,18 @@
 {
   "array.item.label": "{index, plural, =1 {1st} =2 {2nd} =3 {3rd} other {{index}th}} entry",
   "Activity.temporal": "Project duration",
-  "Link": {
-    "language": "Language",
-    "language.description": "Language of the link and/or title.",
-    "title": "Title",
-    "title.description": "Optional text to display instead of the raw link.",
-    "url": "Link",
-    "url.description": "The URL of the link."
-  },
-  "Text": {
-    "language": "Language",
-    "language.description": "Language of the text.",
-    "value": "Text",
-    "value.description": "The text with corrosponding language."
-  },
+  "Link": "Link",
+  "Link.language": "Language",
+  "Link.language.description": "Language of the link and/or title.",
+  "Link.title": "Title",
+  "Link.title.description": "Optional text to display instead of the raw link.",
+  "Link.url": "Link",
+  "Link.url.description": "The URL of the link.",
+  "Text": "Text",
+  "Text.language": "Language",
+  "Text.language.description": "Language of the text.",
+  "Text.value": "Text",
+  "Text.value.description": "The text with corrosponding language.",
   "categories": {
     "optional": "optional",
     "recommended": "recommended",

@@ -1,17 +1,8 @@
 import { JsonPipe } from "@angular/common";
-import {
-  Component,
-  computed,
-  ElementRef,
-  forwardRef,
-  inject,
-  input,
-  model,
-  output,
-  viewChild,
-} from "@angular/core";
+import { Component, computed, ElementRef, forwardRef, input, viewChild } from "@angular/core";
+import type { Field } from "@angular/forms/signals";
 import { FormField } from "@angular/forms/signals";
-import { FORM_FIELD, type FormValueControl } from "@angular/forms/signals";
+import { type FormValueControl } from "@angular/forms/signals";
 import { TranslocoPipe } from "@jsverse/transloco";
 import type z from "zod";
 
@@ -23,6 +14,7 @@ import {
 } from "../array-form-value-control/array-form-value-control";
 import { Datepicker } from "../datepicker/datepicker";
 import { LinkEditor } from "../link-editor/link-editor";
+import { NullableFormValueControl } from "../nullable-form-value-control";
 import { NumberEditor } from "../number-editor/number-editor";
 import { ReferenceSelect } from "../reference-select/reference-select";
 import { StringEditor } from "../string-editor/string-editor";
@@ -57,20 +49,19 @@ import { ZodUnionFieldEditor } from "./zod-union-field-editor/zod-union-field-ed
 /**
  * Component to render any zod schmea as input editor.
  */
-export class ZodFieldEditor<T extends z.ZodType> implements FormValueControl<z.infer<T>> {
+export class ZodFieldEditor<
+  T extends z.ZodType,
+  TNullable extends boolean = false,
+> extends NullableFormValueControl<z.infer<T>, TNullable> {
   readonly schema = input.required<T>();
-  readonly value = model.required<z.infer<T>>();
 
-  protected readonly formField = inject(FORM_FIELD) as FormField<z.infer<T>>;
-  protected readonly field = computed(() => this.formField.field());
-
-  readonly disabled = input(false);
-  readonly readonly = input(false);
-  readonly touched = input(false);
-
-  readonly touch = output<void>();
-
-  protected resolvedSchema = computed(() => resolveSchema(this.schema(), this.field()));
+  protected resolvedSchema = computed(() => {
+    const field = this.field();
+    const schema = this.schema();
+    return field !== null
+      ? resolveSchema(schema, field as Field<z.infer<T>>)
+      : { $type: "unknown" as const, schema };
+  });
   protected createEmptyItem(elementSchema: z.ZodType) {
     return () => createEmptyValue(elementSchema);
   }

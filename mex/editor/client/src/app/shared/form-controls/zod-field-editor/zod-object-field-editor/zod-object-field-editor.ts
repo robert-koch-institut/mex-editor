@@ -14,7 +14,7 @@ import type z from "zod";
 
 import { Fieldset } from "../../../fieldset/fieldset";
 import { validateZodSchema } from "../../../models/validate-zod-schema";
-import { createEmptyValue } from "../../../models/zod-util";
+import { createEmptyValue, unwrapDetailed } from "../../../models/zod-util";
 import { FieldCategoryPipe } from "../../../pipes/field-category-pipe";
 import type { MaybeNull } from "../../nullable-form-value-control";
 import { ObjectFormValueControl } from "../../object-form-value-control";
@@ -53,6 +53,7 @@ export class ZodObjectFieldEditor<
       key,
       schema,
       field: fieldTree[key]!,
+      nullable: unwrapDetailed(schema).nullable,
     }));
   });
 

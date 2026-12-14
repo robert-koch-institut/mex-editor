@@ -17,7 +17,7 @@ import { TranslocoService } from "@jsverse/transloco";
 import { DateTime } from "luxon";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DatepickerPrecision } from "../../models/date-precision";
+import type { DatePrecision } from "../../models/date-precision";
 import { ALL_PRECISIONS } from "../../models/date-precision";
 import { Datepicker, DatepickerErrorStateMatcher, PrecisionDateFormats } from "./datepicker";
 import { PrecisionMenu } from "./precision-menu";
@@ -58,8 +58,8 @@ class Host {
   readonly nullable = signal(false);
   readonly disabled = signal(false);
   readonly readonly = signal(false);
-  readonly precision = signal<DatepickerPrecision | null>(null);
-  readonly allowedPrecisions = signal<readonly DatepickerPrecision[]>(ALL_PRECISIONS);
+  readonly precision = signal<DatePrecision | null>(null);
+  readonly allowedPrecisions = signal<readonly DatePrecision[]>(ALL_PRECISIONS);
   readonly minDate = signal<DateTime | null>(null);
   readonly maxDate = signal<DateTime | null>(null);
 
@@ -74,8 +74,8 @@ class Host {
 interface Options {
   value?: string | null;
   nullable?: boolean;
-  precision?: DatepickerPrecision | null;
-  allowedPrecisions?: readonly DatepickerPrecision[];
+  precision?: DatePrecision | null;
+  allowedPrecisions?: readonly DatePrecision[];
   disabled?: boolean;
   readonly?: boolean;
   minDate?: DateTime | null;
@@ -152,7 +152,7 @@ describe("Datepicker", async () => {
     await settle();
   }
 
-  async function selectPrecision(precision: DatepickerPrecision) {
+  async function selectPrecision(precision: DatePrecision) {
     menu().componentInstance.precisionSelected.emit(precision);
     await settle();
   }
@@ -779,7 +779,7 @@ const BASE: MatDateFormats = {
 describe("PrecisionDateFormats", () => {
   let transloco: TranslocoService;
 
-  function create(precision: DatepickerPrecision) {
+  function create(precision: DatePrecision) {
     const formats = TestBed.runInInjectionContext(() => new PrecisionDateFormats(BASE));
     formats.bindPrecision(signal(precision));
     return formats;
@@ -846,7 +846,7 @@ describe("PrecisionDateFormats", () => {
   );
 
   it("follows the bound precision signal", () => {
-    const precision = signal<DatepickerPrecision>("day");
+    const precision = signal<DatePrecision>("day");
     const formats = TestBed.runInInjectionContext(() => new PrecisionDateFormats(BASE));
     formats.bindPrecision(precision);
 

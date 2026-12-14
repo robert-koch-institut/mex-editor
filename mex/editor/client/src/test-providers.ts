@@ -40,22 +40,6 @@ const testProviders = [
   {
     provide: ConceptLookups,
     useValue: {
-      themeOptions: signal([
-        { id: "theme-1", label: "1. Theme" },
-        { id: "theme-2", label: "2. Theme" },
-      ]),
-      resourceTypeGeneralOptions: signal([
-        { id: "resourceTypeGeneral-1", label: "1. ResourceTypeGeneral" },
-        { id: "resourceTypeGeneral-2", label: "2. ResourceTypeGeneral" },
-      ]),
-      resourceCreationMethodOptions: signal([
-        { id: "resourceCreationMethod-1", label: "1. ResourceCreationMethod" },
-        { id: "resourceCreationMethod-2", label: "2. ResourceCreationMethod" },
-      ]),
-      frequencyOptions: signal([
-        { id: "frequency-1", label: "1. Frequency" },
-        { id: "frequency-2", label: "2. Frequency" },
-      ]),
       accessRestrictionOptions: signal([
         { id: "accessRestriction-1", label: "1. AccessRestriction" },
         { id: "accessRestriction-2", label: "2. AccessRestriction" },
@@ -63,6 +47,50 @@ const testProviders = [
       activityTypeOptions: signal([
         { id: "activityType-1", label: "1. ActivityType" },
         { id: "activityType-2", label: "2. ActivityType" },
+      ]),
+      anonymizationPseudonymizationOptions: signal([
+        { id: "anonymizationPseudonymization-1", label: "1. AnonymizationPseudonymization" },
+        { id: "anonymizationPseudonymization-2", label: "2. AnonymizationPseudonymization" },
+      ]),
+      dataProcessingStateOptions: signal([
+        { id: "dataProcessingState-1", label: "1. DataProcessingState" },
+        { id: "dataProcessingState-2", label: "2. DataProcessingState" },
+      ]),
+      frequencyOptions: signal([
+        { id: "frequency-1", label: "1. Frequency" },
+        { id: "frequency-2", label: "2. Frequency" },
+      ]),
+      healthCategoryOptions: signal([
+        { id: "healthCategory-1", label: "1. HealthCategory" },
+        { id: "healthCategory-2", label: "2. HealthCategory" },
+      ]),
+      languageOptions: signal([
+        { id: "language-1", label: "1. Language" },
+        { id: "language-2", label: "2. Language" },
+      ]),
+      licenseOptions: signal([
+        { id: "license-1", label: "1. License" },
+        { id: "license-2", label: "2. License" },
+      ]),
+      personalDataOptions: signal([
+        { id: "personalData-1", label: "1. PersonalData" },
+        { id: "personalData-2", label: "2. PersonalData" },
+      ]),
+      purposeOptions: signal([
+        { id: "purpose-1", label: "1. Purpose" },
+        { id: "purpose-2", label: "2. Purpose" },
+      ]),
+      themeOptions: signal([
+        { id: "theme-1", label: "1. Theme" },
+        { id: "theme-2", label: "2. Theme" },
+      ]),
+      resourceCreationMethodOptions: signal([
+        { id: "resourceCreationMethod-1", label: "1. ResourceCreationMethod" },
+        { id: "resourceCreationMethod-2", label: "2. ResourceCreationMethod" },
+      ]),
+      resourceTypeGeneralOptions: signal([
+        { id: "resourceTypeGeneral-1", label: "1. ResourceTypeGeneral" },
+        { id: "resourceTypeGeneral-2", label: "2. ResourceTypeGeneral" },
       ]),
     },
   },

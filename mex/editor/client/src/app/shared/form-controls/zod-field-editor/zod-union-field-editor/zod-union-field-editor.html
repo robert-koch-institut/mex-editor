@@ -7,5 +7,10 @@
   </mat-select>
 </mat-form-field>
 @if (selectedSchema(); as currentSchema) {
-  <mex-zod-field-editor [formField]="field()" [schema]="currentSchema"></mex-zod-field-editor>
+  <div>selectedSchemaNullable: {{ selectedSchemaNullable() }}</div>
+  <mex-zod-field-editor
+    [formField]="field()"
+    [schema]="currentSchema"
+    [nullable]="selectedSchemaNullable()"
+  ></mex-zod-field-editor>
 }

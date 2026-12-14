@@ -1,20 +1,18 @@
 {
   "array.item.label": "{index, plural, =1 {Erster} =2 {Zweiter} =3 {Dritter} other {{index}.}} Eintrag",
   "Activity.temporal": "Projektlaufzeit",
-  "Link": {
-    "language": "Sprache",
-    "language.description": "Sprache des Links und/oder des Titels.",
-    "title": "Titel",
-    "title.description": "Optionaler Text der anstelle des reinen Links dargestellt werden soll.",
-    "url": "Link",
-    "url.description": "Die Url des Links."
-  },
-  "Text": {
-    "language": "Sprache",
-    "language.description": "Sprache des Texts.",
-    "value": "Text",
-    "value.description": "Ein Text mit dazugehöriger Sprache."
-  },
+  "Link": "Link",
+  "Link.language": "Sprache",
+  "Link.language.description": "Sprache des Links und/oder des Titels.",
+  "Link.title": "Titel",
+  "Link.title.description": "Optionaler Text der anstelle des reinen Links dargestellt werden soll.",
+  "Link.url": "Link",
+  "Link.url.description": "Die Url des Links.",
+  "Text": "Text",
+  "Text.language": "Sprache",
+  "Text.language.description": "Sprache des Texts.",
+  "Text.value": "Text",
+  "Text.value.description": "Ein Text mit dazugehöriger Sprache.",
   "categories": {
     "optional": "Optional",
     "recommended": "Empfohlen",

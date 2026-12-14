@@ -15,8 +15,6 @@ import { FastTrackSubmission } from "../../../core/api/fast-track-submission";
 import { ToastNotifier } from "../../../core/notifications/toasts/toast-notifier";
 import { Fieldset } from "../../../shared/fieldset/fieldset";
 import { ReferenceSelect } from "../../../shared/form-controls/reference-select/reference-select";
-import type { PreviewItem } from "../../../shared/models";
-import type { CreateItem } from "../../../shared/models/create-item";
 import {
   AccessRestrictionSchema,
   FrequencySchema,
@@ -82,15 +80,15 @@ function fieldsetEl(fixture: ComponentFixture<FastTrackResource>, fieldname: str
 }
 
 /** Locates the `mex-reference-select` instance inside a given fieldset. */
-function referenceSelectIn<T extends PreviewItem | CreateItem>(
+function referenceSelectIn(
   fixture: ComponentFixture<FastTrackResource>,
   fieldname: keyof FastTrackResourceModel,
 ) {
-  const match = fieldsetEl(fixture, fieldname).query(By.directive(ReferenceSelect<T>));
+  const match = fieldsetEl(fixture, fieldname).query(By.directive(ReferenceSelect));
   if (!match) {
     throw new Error(`No mex-reference-select found inside the "${fieldname}" fieldset`);
   }
-  return match.componentInstance as ReferenceSelect<T>;
+  return match.componentInstance as ReferenceSelect;
 }
 
 function setNativeValue(

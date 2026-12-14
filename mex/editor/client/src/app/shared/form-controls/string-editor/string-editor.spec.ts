@@ -75,7 +75,7 @@ describe("StringEditor (nullable)", () => {
     const fixture = TestBed.createComponent(NullableHost);
     fixture.componentInstance.model.set({ title: "" });
     await fixture.whenStable();
-    expect(fixture.componentInstance.model().title).toBe("");
+    expect(fixture.componentInstance.model().title).toBe(null);
   });
 
   it("reflects external model changes in the input", async () => {

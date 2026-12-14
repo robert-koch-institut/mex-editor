@@ -3,22 +3,29 @@ import { ApplicationRef } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { TranslocoService } from "@jsverse/transloco";
 
-import type { Lookup } from "../../shared/pipes/to-lookup-pipe";
 import { ToastNotifier } from "../notifications/toasts/toast-notifier";
 import { ConceptLookups } from "./concept-lookups.service";
 
+// eslint-disable-next-line max-lines-per-function
 describe("ConceptLookups", () => {
   let httpMock: HttpTestingController;
   let transloco: TranslocoService;
   let notifier: { error: ReturnType<typeof vi.fn> };
 
   const vocabularyNames = [
-    "theme",
-    "resource-type-general",
-    "resource-creation-method",
-    "frequency",
     "access-restriction",
     "activity-type",
+    "anonymization-pseudonymization",
+    "data-processing-state",
+    "frequency",
+    "health-category",
+    "language",
+    "license",
+    "personal-data",
+    "purpose",
+    "theme",
+    "resource-creation-method",
+    "resource-type-general",
   ];
 
   beforeEach(() => {
@@ -72,22 +79,22 @@ describe("ConceptLookups", () => {
     }
 
     await TestBed.inject(ApplicationRef).whenStable();
-    const trimData = (x: Lookup<unknown>) => {
+    const trimData = (x: { data: unknown }) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { data, ...rest } = x;
       return rest;
     };
 
     expect(service.themeOptions().map(trimData)).toEqual([
-      { id: "1", label: "Bevölkerung" },
-      { id: "2", label: "Gesundheit" },
+      { value: "1", label: "Bevölkerung" },
+      { value: "2", label: "Gesundheit" },
     ]);
 
     transloco.setActiveLang("en");
 
     expect(service.themeOptions().map(trimData)).toEqual([
-      { id: "2", label: "Health" },
-      { id: "1", label: "Population" },
+      { value: "2", label: "Health" },
+      { value: "1", label: "Population" },
     ]);
   });
 

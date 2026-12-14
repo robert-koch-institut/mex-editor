@@ -1,11 +1,12 @@
 import type { ComponentFixture } from "@angular/core/testing";
 import { TestBed } from "@angular/core/testing";
+import type z from "zod";
 
 import { ZodObjectFieldEditor } from "./zod-object-field-editor";
 
 describe("ZodObjectFieldEditor", () => {
-  let component: ZodObjectFieldEditor;
-  let fixture: ComponentFixture<ZodObjectFieldEditor>;
+  let component: ZodObjectFieldEditor<z.ZodObject, boolean>;
+  let fixture: ComponentFixture<ZodObjectFieldEditor<z.ZodObject, boolean>>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

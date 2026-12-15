@@ -12,7 +12,7 @@ import {
 import { FormField } from "@angular/forms/signals";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatOption, MatSelect } from "@angular/material/select";
-import { TranslocoPipe } from "@jsverse/transloco";
+import { translateSignal, TranslocoPipe } from "@jsverse/transloco";
 import type z from "zod";
 
 import { createEmptyValue, unwrapDetailed } from "../../../models/zod-util";
@@ -43,12 +43,15 @@ export class ZodUnionFieldEditor<
 > extends NullableFormValueControl<z.infer<T>, TNullable> {
   readonly schema = input.required<T>();
 
-  protected readonly options = computed(() =>
-    this.schema().options.map((x, i) => {
+  private readonly nullLookupLabel = translateSignal("select.none-option");
+  protected readonly options = computed(() => {
+    const nullable = this.nullable();
+    const options = this.schema().options.map((x, i) => {
       const optionType = x as z.ZodType;
       return { value: optionType, label: optionType.meta()?.title ?? `Option ${i + 1}` };
-    }),
-  );
+    });
+    return nullable ? [{ value: null, label: this.nullLookupLabel() }, ...options] : options;
+  });
 
   protected readonly selectedSchema = linkedSignal(() => {
     return this.options().at(0)?.value ?? null;
@@ -57,7 +60,6 @@ export class ZodUnionFieldEditor<
   protected readonly selectedSchemaNullable = computed(() => {
     {
       if (this.nullable()) {
-        console.log("CHECK NULLABLE", this.nullable());
         return true;
       }
       const selectedSchema = this.selectedSchema();

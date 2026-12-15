@@ -142,5 +142,6 @@
     "tooBig": "{{field}} ist zu groß",
     "tooSmall": "{{field}} ist zu klein",
     "unrecognizedKeys": "{{field}} enthält unbekannte Schlüssel"
-  }
+  },
+  "zod-union-field-editor.type-select.label": "Typ"
 }

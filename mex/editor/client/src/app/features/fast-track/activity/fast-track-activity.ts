@@ -12,7 +12,7 @@ import { MatOption, MatPrefix, MatSelect } from "@angular/material/select";
 import { Router } from "@angular/router";
 import { TranslocoDirective, TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 
-import { ConceptLookups } from "../../../core/api/concept-lookups.service";
+import { OptionLookups } from "../../../core/api/option-lookups.service";
 import { FastTrackSubmission } from "../../../core/api/fast-track-submission";
 import { ToastNotifier } from "../../../core/notifications/toasts/toast-notifier";
 import { Fieldset } from "../../../shared/fieldset/fieldset";
@@ -68,7 +68,7 @@ export class FastTrackActivity {
   private readonly notifier = inject(ToastNotifier);
   private readonly transloco = inject(TranslocoService);
   private readonly submission = inject(FastTrackSubmission);
-  protected readonly conceptOptions = inject(ConceptLookups);
+  protected readonly conceptOptions = inject(OptionLookups);
   protected readonly activitySchema = FastTrackActivityModelSchema;
 
   model = signal<FastTrackActivityModel>({

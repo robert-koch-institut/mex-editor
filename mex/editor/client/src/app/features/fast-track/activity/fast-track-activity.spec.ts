@@ -8,7 +8,7 @@ import { By } from "@angular/platform-browser";
 import { Router } from "@angular/router";
 import { TranslocoService } from "@jsverse/transloco";
 
-import { ConceptLookups } from "../../../core/api/concept-lookups.service";
+import { OptionLookups } from "../../../core/api/option-lookups.service";
 import { FastTrackSubmission } from "../../../core/api/fast-track-submission";
 import { ToastNotifier } from "../../../core/notifications/toasts/toast-notifier";
 import { Fieldset } from "../../../shared/fieldset/fieldset";
@@ -109,7 +109,7 @@ describe("FastTrackActivity", () => {
     await TestBed.configureTestingModule({
       imports: [FastTrackActivity],
       providers: [
-        { provide: ConceptLookups, useValue: conceptOptionsStub },
+        { provide: OptionLookups, useValue: conceptOptionsStub },
         { provide: FastTrackSubmission, useValue: { submitActivity: vi.fn() } },
         {
           provide: ToastNotifier,

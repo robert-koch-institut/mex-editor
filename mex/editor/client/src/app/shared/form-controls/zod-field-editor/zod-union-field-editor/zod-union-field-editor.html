@@ -1,14 +1,14 @@
 <mat-form-field>
-  <mat-label>Typ</mat-label>
-  <mat-select [value]="selectedSchema()" (valueChange)="selectedSchema.set($event)">
+  <mat-label>{{ "zod-field-editor.type-select.label" | transloco }}</mat-label>
+  <mat-select #focusFallback [value]="selectedSchema()" (valueChange)="selectedSchema.set($event)">
     @for (option of options(); track option.value) {
       <mat-option [value]="option.value">{{ option.label | transloco }}</mat-option>
     }
   </mat-select>
 </mat-form-field>
 @if (selectedSchema(); as currentSchema) {
-  <div>selectedSchemaNullable: {{ selectedSchemaNullable() }}</div>
   <mex-zod-field-editor
+    #focusControl
     [formField]="field()"
     [schema]="currentSchema"
     [nullable]="selectedSchemaNullable()"

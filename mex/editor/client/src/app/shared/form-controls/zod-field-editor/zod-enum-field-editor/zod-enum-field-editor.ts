@@ -16,7 +16,7 @@ import { MatOption, MatSelect } from "@angular/material/select";
 import { translateSignal, TranslocoPipe } from "@jsverse/transloco";
 import type z from "zod";
 
-import { ConceptLookups } from "../../../../core/api/concept-lookups.service";
+import { OptionLookups } from "../../../../core/api/option-lookups.service";
 import { ActivityTypeSchema } from "../../../models/generated/activity";
 import {
   AccessRestrictionSchema,
@@ -31,7 +31,6 @@ import {
   ResourceCreationMethodSchema,
   ResourceTypeGeneralSchema,
 } from "../../../models/generated/resource";
-import type { LinkLanguage, TextLanguage } from "../../../models/generated/shared";
 import {
   LinkLanguageSchema,
   TextLanguageSchema,
@@ -59,7 +58,7 @@ export class ZodEnumFieldEditor<
   TNullable extends boolean = false,
   TMultiple extends boolean = false,
 > extends NullableFormValueControl<MaybeArray<z.infer<T>, TMultiple>, TNullable> {
-  private readonly lookups = inject(ConceptLookups);
+  private readonly lookups = inject(OptionLookups);
   private readonly nullLookupLabel = translateSignal("select.none-option");
 
   protected readonly focusControl =
@@ -70,29 +69,6 @@ export class ZodEnumFieldEditor<
 
   protected readonly options = computed(() => {
     return this.getLookup(this.schema())();
-  });
-
-  private buildLanguageTranslations(): Record<TextLanguage | LinkLanguage, Signal<string>> {
-    const allLanguages = new Set<TextLanguage | LinkLanguage>([
-      ...TextLanguageSchema.options.flat(),
-      ...LinkLanguageSchema.options.flat(),
-    ]);
-    return Object.fromEntries(
-      Array.from(allLanguages, (lang) => [lang, translateSignal(`language.${lang}`)] as const),
-    ) as Record<TextLanguage | LinkLanguage, Signal<string>>;
-  }
-  private readonly languageTranslations = this.buildLanguageTranslations();
-  protected readonly textLanguageOptions = computed(() => {
-    return TextLanguageSchema.options.map((x) => ({
-      label: this.languageTranslations[x](),
-      value: x,
-    }));
-  });
-  protected readonly linkLanguageOptions = computed(() => {
-    return LinkLanguageSchema.options.map((x) => ({
-      label: this.languageTranslations[x](),
-      value: x,
-    }));
   });
 
   protected readonly lookupMapping = new Map<
@@ -112,8 +88,8 @@ export class ZodEnumFieldEditor<
     [HealthCategorySchema, this.lookups.healthCategoryOptions],
     [DataProcessingStateSchema, this.lookups.dataProcessingStateOptions],
     [ActivityTypeSchema, this.lookups.activityTypeOptions],
-    [TextLanguageSchema, this.textLanguageOptions],
-    [LinkLanguageSchema, this.linkLanguageOptions],
+    [TextLanguageSchema, this.lookups.textLanguageOptions],
+    [LinkLanguageSchema, this.lookups.linkLanguageOptions],
   ]);
 
   constructor() {

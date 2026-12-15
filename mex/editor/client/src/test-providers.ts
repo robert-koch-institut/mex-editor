@@ -4,7 +4,7 @@ import { signal } from "@angular/core";
 import { provideRouter } from "@angular/router";
 import { TranslocoTestingModule } from "@jsverse/transloco";
 
-import { ConceptLookups } from "./app/core/api/concept-lookups.service";
+import { OptionLookups } from "./app/core/api/option-lookups.service";
 import { iconAppInitializer } from "./app/core/config/icons.provider";
 import { materialDefaultOptionProviders } from "./app/core/config/material-defaults.provider";
 import { translocoConfig, translocoProviders } from "./app/core/i18n/transloco";
@@ -38,7 +38,7 @@ const testProviders = [
   materialDefaultOptionProviders,
   iconAppInitializer,
   {
-    provide: ConceptLookups,
+    provide: OptionLookups,
     useValue: {
       accessRestrictionOptions: signal([
         { id: "accessRestriction-1", label: "1. AccessRestriction" },

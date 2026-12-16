@@ -1,7 +1,9 @@
-import { Component, signal } from "@angular/core";
+import { Component, input, signal } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { disabled, form, FormField } from "@angular/forms/signals";
+import { By } from "@angular/platform-browser";
 
+import type { MaybeNull } from "../nullable-form-value-control";
 import { ArrayFormValueControl, ArrayItemTemplate } from "./array-form-value-control";
 
 @Component({
@@ -13,6 +15,7 @@ import { ArrayFormValueControl, ArrayItemTemplate } from "./array-form-value-con
       [minItems]="minItems()"
       [maxItems]="maxItems()"
       [reorderable]="reorderable()"
+      [nullable]="nullable()"
     >
       <ng-template [mexArrayItem]="f" let-field="field">
         <input [formField]="field" />
@@ -21,7 +24,8 @@ import { ArrayFormValueControl, ArrayItemTemplate } from "./array-form-value-con
   `,
 })
 class HostComponent {
-  readonly model = signal<string[]>(["a", "b", "c"]);
+  readonly model = signal<MaybeNull<string[]>>(["a", "b", "c"]);
+  readonly nullable = input(false);
   readonly isDisabled = signal(false);
   readonly minItems = signal(0);
   readonly maxItems = signal<number | undefined>(undefined);
@@ -30,6 +34,7 @@ class HostComponent {
   createItem = () => "new";
 }
 
+// eslint-disable-next-line max-lines-per-function
 describe("ArrayFormValueControl", () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
@@ -115,5 +120,64 @@ describe("ArrayFormValueControl", () => {
     const secondInput = inputs()[1];
     await click(button("close", 0));
     expect(inputs()[0]).toBe(secondInput);
+  });
+
+  it("sets the model to null when the last item is removed and nullable is true", async () => {
+    fixture.componentRef.setInput("nullable", true);
+    host.model.set(["a"]);
+
+    await fixture.whenStable();
+    await click(button("close", 0));
+
+    expect(host.model()).toBeNull();
+  });
+
+  it("keeps an empty array when the last item is removed and nullable is false", async () => {
+    host.model.set(["a"]);
+
+    await fixture.whenStable();
+    await click(button("close", 0));
+  });
+
+  describe("focus", () => {
+    const control = () =>
+      fixture.debugElement.query(By.directive(ArrayFormValueControl))
+        .componentInstance as ArrayFormValueControl<string>;
+
+    it("focuses the remove button of the first row via focus() when there are items", () => {
+      control().focus();
+      expect(document.activeElement).toBe(button("close", 0));
+    });
+
+    it("focuses the add button via focus() when there are no items", async () => {
+      host.model.set([]);
+      await fixture.whenStable();
+
+      control().focus();
+
+      expect(document.activeElement).toBe(button("add"));
+    });
+
+    it("passes focus options to the native element", () => {
+      const focusSpy = vi.spyOn(button("close", 0), "focus");
+
+      control().focus({ preventScroll: true });
+
+      expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+    });
+
+    it("delegates focusBoundControl() on the array field to focus()", () => {
+      const focusSpy = vi.spyOn(control(), "focus");
+
+      host.f().focusBoundControl();
+
+      expect(focusSpy).toHaveBeenCalled();
+      expect(document.activeElement).toBe(button("close", 0));
+    });
+
+    it("focuses the item input via focusBoundControl() on an item field", () => {
+      host.f[1]().focusBoundControl();
+      expect(document.activeElement).toBe(inputs()[1]);
+    });
   });
 });

@@ -15,7 +15,6 @@ export abstract class NullableFormValueControl<
   T,
   TNullable extends boolean = false,
 > implements FormValueControl<MaybeNull<T, TNullable>> {
-  // Throws NG0201 if used without [formField]. That is intended.
   protected readonly formField = inject(FORM_FIELD) as FormField<MaybeNull<T, TNullable>>;
   protected readonly field = computed(() => this.formField.field());
 

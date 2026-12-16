@@ -131,7 +131,6 @@ describe("resolveSchema", () => {
       const result = resolve(z.array(element));
 
       expect(result).toMatchObject({ $type: "array", nullable: false });
-      expect((result as { elementSchema: unknown }).elementSchema).toBe(element);
     });
 
     it("resolves an object with its schema", () => {

@@ -1,0 +1,18 @@
+<mex-array-form-value-control
+  #focusControl
+  [createItem]="createEmptyItem()"
+  [formField]="field()"
+  [nullable]="nullable()"
+>
+  <ng-template [mexArrayItem]="field()" let-field="field" let-index="index">
+    <mex-zod-field-editor
+      [formField]="field"
+      [schema]="elementSchema()"
+      [nullable]="elementSchemaNullable()"
+    />
+    <mex-field-errors
+      [errors]="field().errors()"
+      [fieldLabel]="'array.item.label' | transloco: { index: index + 1 }"
+    ></mex-field-errors>
+  </ng-template>
+</mex-array-form-value-control>

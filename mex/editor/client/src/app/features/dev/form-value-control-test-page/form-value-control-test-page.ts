@@ -1,5 +1,5 @@
 import { JsonPipe } from "@angular/common";
-import { Component, effect, signal, untracked } from "@angular/core";
+import { Component, signal } from "@angular/core";
 import type { SchemaPath } from "@angular/forms/signals";
 import { form, FormField, validateStandardSchema } from "@angular/forms/signals";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
@@ -12,7 +12,9 @@ import { LinkEditor } from "../../../shared/form-controls/link-editor/link-edito
 import { NumberEditor } from "../../../shared/form-controls/number-editor/number-editor";
 import { StringEditor } from "../../../shared/form-controls/string-editor/string-editor";
 import { TextEditor } from "../../../shared/form-controls/text-editor/text-editor";
+import { ZodArrayFieldEditor } from "../../../shared/form-controls/zod-field-editor/zod-array-field-editor/zod-array-field-editor";
 import { ZodEnumFieldEditor } from "../../../shared/form-controls/zod-field-editor/zod-enum-field-editor/zod-enum-field-editor";
+import { ZodFieldEditor } from "../../../shared/form-controls/zod-field-editor/zod-field-editor";
 import { ZodObjectFieldEditor } from "../../../shared/form-controls/zod-field-editor/zod-object-field-editor/zod-object-field-editor";
 import type { LinkFormModel, TextFormModel } from "../../../shared/models";
 import { LinkFormModelSchema, TextFormModelSchema } from "../../../shared/models";
@@ -66,6 +68,12 @@ const FastTrackActivityTestModelSchema = formModelSchema(
     })
     .meta({ title: "Activity" }),
 );
+// eslint-disable-next-line @typescript-eslint/naming-convention
+const ArrayUnionSchema = z.array(z.union([LinkFormModelSchema, TextFormModelSchema]));
+// eslint-disable-next-line @typescript-eslint/naming-convention
+const ArrayNullableUnionSchema = z.array(
+  z.union([LinkFormModelSchema, TextFormModelSchema]).nullable(),
+);
 
 @Component({
   imports: [
@@ -81,7 +89,9 @@ const FastTrackActivityTestModelSchema = formModelSchema(
     NumberEditor,
     StringEditor,
     TextEditor,
+    ZodArrayFieldEditor,
     ZodEnumFieldEditor,
+    ZodFieldEditor,
     ZodObjectFieldEditor,
   ],
   selector: "mex-form-value-control-test-page",
@@ -124,6 +134,23 @@ export class FormValueControlTestPage {
   allowNullableEnum = signal(false);
   enumForm = form(this.enumModel);
 
+  arrayOptions = [
+    { value: z.array(z.string()), label: "String Array" },
+    { value: z.array(TextFormModelSchema), label: "Text Array" },
+    { value: z.array(TextFormModelSchema.nullable()), label: "Text | null Array" },
+  ];
+  arraySchema = signal(this.arrayOptions[0].value as z.ZodArray);
+  arrayModel = signal(null);
+  allowNullableArray = signal(false);
+  arrayForm = form(this.arrayModel, (path) => {
+    validateZodSchema(
+      path as SchemaPath<unknown>,
+      () => this.objectSchema(),
+      // a nullable control may stay null
+      (value) => value === null && this.allowNullableArray(),
+    );
+  });
+
   objectOptions = [
     { value: LinkFormModelSchema, label: "LinkFormModelSchema" },
     { value: FastTrackActivityTestModelSchema, label: "FastTrackActivityTestModelSchema" },
@@ -141,12 +168,33 @@ export class FormValueControlTestPage {
     );
   });
 
+  anySchemaOptions = [
+    { value: ArrayUnionSchema, label: "ArrayUnionSchema" },
+    { value: ArrayNullableUnionSchema, label: "ArrayNullableUnionSchema" },
+    { value: LinkFormModelSchema, label: "LinkFormModelSchema" },
+    { value: FastTrackActivityTestModelSchema, label: "FastTrackActivityTestModelSchema" },
+    { value: TextFormModelSchema, label: "TextFormModelSchema" },
+  ];
+  anySchemaSchema = signal(this.anySchemaOptions[0].value as z.ZodType);
+  anySchemaModel = signal(null);
+  allowNullableAnySchemaObject = signal(false);
+  anySchemaObjectForm = form(this.anySchemaModel, (path) => {
+    validateZodSchema(
+      path as SchemaPath<unknown>,
+      () => this.anySchemaSchema(),
+      // a nullable control may stay null
+      (value) => value === null && this.allowNullableAnySchemaObject(),
+    );
+  });
+
   constructor() {
-    effect(() => {
-      this.objectSchema();
-      untracked(() => this.objectForm().reset());
-      // const empty = createEmptyValue(this.objectSchema());
-      // untracked(() => (this.objectForm() as { reset: (x: unknown) => void }).reset(empty));
-    });
+    // effect(() => {
+    //   this.objectSchema();
+    //   untracked(() => this.objectForm().reset());
+    // });
+    // effect(() => {
+    //   this.anySchemaSchema();
+    //   untracked(() => this.anySchemaObjectForm().reset());
+    // });
   }
 }

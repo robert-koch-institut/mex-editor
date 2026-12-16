@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { copyMexMeta } from "./zod-meta";
+import { copyMexMeta, mexMeta } from "./zod-meta";
 
 type Core<T> =
   T extends z.ZodOptional<infer U> ? Core<U> : T extends z.ZodNullable<infer U> ? Core<U> : T;
@@ -41,7 +41,11 @@ function unwrapOptional(schema: z.ZodType) {
 
 function formModelField(schema: z.ZodType): z.ZodType {
   const { schema: inner, nullish } = unwrapOptional(schema);
-  return copyMexMeta(nullish ? inner.nullable() : inner, schema);
+  const result = mexMeta(nullish ? inner.nullable() : inner, {
+    ...(schema.meta() ?? {}),
+    ...(inner.meta() ?? {}),
+  });
+  return result;
 }
 
 /**

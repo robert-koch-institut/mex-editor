@@ -2,11 +2,10 @@ import type { ElementRef } from "@angular/core";
 import {
   Component,
   computed,
-  effect,
   forwardRef,
   input,
   linkedSignal,
-  untracked,
+  signal,
   viewChild,
 } from "@angular/core";
 import { FormField } from "@angular/forms/signals";
@@ -16,8 +15,10 @@ import { translateSignal, TranslocoPipe } from "@jsverse/transloco";
 import type z from "zod";
 
 import { createEmptyValue, unwrapDetailed } from "../../../models/zod-util";
+// import type { MaybeNull } from "../../nullable-form-value-control";
 import type { MaybeNull } from "../../nullable-form-value-control";
 import { NullableFormValueControl } from "../../nullable-form-value-control";
+import { checkIfValueMatchesObjectShape } from "../helper";
 import { ZodFieldEditor } from "../zod-field-editor";
 
 @Component({
@@ -43,18 +44,30 @@ export class ZodUnionFieldEditor<
 > extends NullableFormValueControl<z.infer<T>, TNullable> {
   readonly schema = input.required<T>();
 
-  private readonly nullLookupLabel = translateSignal("select.none-option");
+  private readonly nullOptionLabel = translateSignal("zod-union-field-editor.type-select.null");
   protected readonly options = computed(() => {
     const nullable = this.nullable();
     const options = this.schema().options.map((x, i) => {
       const optionType = x as z.ZodType;
       return { value: optionType, label: optionType.meta()?.title ?? `Option ${i + 1}` };
     });
-    return nullable ? [{ value: null, label: this.nullLookupLabel() }, ...options] : options;
+    return nullable ? [{ value: null, label: this.nullOptionLabel() }, ...options] : options;
   });
 
+  protected readonly userSchema = signal<z.ZodType | null>(null);
+
   protected readonly selectedSchema = linkedSignal(() => {
-    return this.options().at(0)?.value ?? null;
+    const options = this.options();
+    const value = this.value();
+    const userSchema = this.userSchema();
+
+    if (userSchema) {
+      console.log("RETURN USER", userSchema);
+      return userSchema;
+    }
+    const result = options.find((x) => x.value && checkIfValueMatchesObjectShape(x.value, value));
+    console.log("UNION :: selectedSchema", result, "for", value);
+    return result?.value ?? null;
   });
 
   protected readonly selectedSchemaNullable = computed(() => {
@@ -67,15 +80,48 @@ export class ZodUnionFieldEditor<
     }
   });
 
+  changeSchema(schemaUpdate: z.ZodType | null) {
+    console.log("UNION :: changeSchema", schemaUpdate);
+
+    this.userSchema.set(schemaUpdate);
+    this.value.set(
+      (schemaUpdate ? createEmptyValue(schemaUpdate) : null) as MaybeNull<z.infer<T>, TNullable>,
+    );
+    // this.selectedSchema.set(schemaUpdate);
+  }
+
   constructor() {
     super();
-    effect(() => {
-      const currentSchema = this.selectedSchema();
-      const currentSchemaNullable = this.selectedSchemaNullable();
-      const update =
-        currentSchema && !currentSchemaNullable ? createEmptyValue(currentSchema) : null;
-      untracked(() => this.value.set(update as MaybeNull<z.infer<T>, TNullable>));
-    });
+    // const updateValue = (schema: null | z.ZodType, nullable: boolean) => {
+    //   untracked(() => {
+    //     const value = this.value();
+    //     if (schema == null) {
+    //       this.value.set(null as MaybeNull<z.infer<T>, TNullable>);
+    //     } else if (!this.checkIfValueMatchesObjectShape(schema, value)) {
+    //       const update = nullable ? null : createEmptyValue(schema);
+    //       // if (value !== null && update !== null) {
+    //       if (value !== null) {
+    //         for (const sym of Object.getOwnPropertySymbols(value)) {
+    //           (update as Record<PropertyKey, unknown>)[sym] = (
+    //             value as Record<PropertyKey, unknown>
+    //           )[sym];
+    //         }
+    //       }
+    //       // }
+
+    //       this.value.set(update as MaybeNull<z.infer<T>, TNullable>);
+    //     }
+    //   });
+    // };
+    // effect(() => {
+    //   const selectedSchema = this.selectedSchema();
+    //   const selectedSchemaNullable = this.selectedSchemaNullable();
+    //   updateValue(selectedSchema, selectedSchemaNullable);
+    // });
+    // effect(() => {
+    //   const userSelection = this.userSchema();
+    //   updateValue(userSelection, this.nullable());
+    // });
   }
 
   protected readonly activeFocusContol = viewChild<ElementRef<HTMLElement>>("focusControl");

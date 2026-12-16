@@ -1,5 +1,4 @@
 {
-  "array.item.label": "{index, plural, =1 {Erster} =2 {Zweiter} =3 {Dritter} other {{index}.}} Eintrag",
   "Activity.temporal": "Projektlaufzeit",
   "Link": "Link",
   "Link.language": "Sprache",
@@ -13,6 +12,7 @@
   "Text.language.description": "Sprache des Texts.",
   "Text.value": "Text",
   "Text.value.description": "Ein Text mit dazugehöriger Sprache.",
+  "array.item.label": "{index, plural, =1 {Erster} =2 {Zweiter} =3 {Dritter} other {{index}.}} Eintrag",
   "categories": {
     "optional": "Optional",
     "recommended": "Empfohlen",
@@ -143,5 +143,8 @@
     "tooSmall": "{{field}} ist zu klein",
     "unrecognizedKeys": "{{field}} enthält unbekannte Schlüssel"
   },
-  "zod-union-field-editor.type-select.label": "Typ"
+  "zod-union-field-editor": {
+    "type-select.label": "Typ",
+    "type-select.null": "Leer"
+  }
 }

@@ -5,10 +5,12 @@ import {
   computed,
   contentChild,
   Directive,
+  effect,
   inject,
   input,
   linkedSignal,
   TemplateRef,
+  untracked,
   viewChild,
 } from "@angular/core";
 import type { Field, FieldTree } from "@angular/forms/signals";
@@ -67,6 +69,21 @@ export class ArrayFormValueControl<
 
   protected readonly itemTemplate = contentChild.required<ArrayItemTemplate<T>>(ArrayItemTemplate);
   protected readonly tree = computed(() => this.field() as FieldTree<T[]>);
+
+  constructor() {
+    super();
+    effect(() => {
+      const nullable = this.nullable();
+      untracked(() => {
+        const value = this.value();
+        if (!nullable && value === null) {
+          this.value.set([]);
+        } else if (nullable && value !== null && value.length === 0) {
+          this.value.set(null as MaybeNull<T[], TNullable>);
+        }
+      });
+    });
+  }
 
   // --- Stable row ids (so views and focus survive remove/move) ---
   private nextId = 0;

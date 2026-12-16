@@ -126,12 +126,11 @@ function resolveObjectSchema(unwrapped: UnwrappedSchema, field: Field<unknown>) 
 }
 function resolveArraySchema(unwrapped: UnwrappedSchema, field: Field<unknown>) {
   if (unwrapped.schema instanceof z.ZodArray) {
-    const elementSchema = unwrapped.schema.element as z.ZodType;
+    // const elementSchema = unwrapped.schema.element as z.ZodType;
     return {
       $type: "array" as const,
       nullable: unwrapped.nullable,
-      elementSchema,
-      elementNullable: unwrapDetailed(elementSchema).nullable,
+      schema: unwrapped.schema,
       field: field as Field<MaybeNull<unknown[]>>,
     };
   }

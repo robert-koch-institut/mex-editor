@@ -70,7 +70,7 @@ export class TextEditor<TNullable extends boolean = false> extends ObjectFormVal
   }
 
   protected selectLanguage(language: TextLanguage | null): void {
-    this.updateValue({ language }, this.nullable());
+    this.updateValue({ value: this.valueField()().value(), language }, this.nullable());
     this.touch.emit();
   }
 }

@@ -24,8 +24,10 @@ declare module "zod" {
 export function mexMeta<T extends z.ZodType>(schema: T, value: MexMeta) {
   const sourceMeta = schema.meta();
   const metaUpdate = { ...sourceMeta, ...value };
-  if (Object.values(metaUpdate).length === 0) return schema;
 
+  if (Object.values(metaUpdate).length === 0) {
+    return schema;
+  }
   return schema.meta(metaUpdate);
 }
 
@@ -45,8 +47,7 @@ export function copyMexMeta<T extends z.ZodType>(toSchema: T, fromSchema: z.ZodT
  */
 export function recommended<T extends ZodType>(fieldSchema: T): T {
   const recom = fieldSchema.meta({ recommended: true });
-  const result = copyMexMeta(recom, fieldSchema);
-  return result;
+  return copyMexMeta(recom, fieldSchema);
 }
 
 /**

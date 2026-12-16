@@ -16,8 +16,8 @@ import { Fieldset } from "../../../fieldset/fieldset";
 import { validateZodSchema } from "../../../models/validate-zod-schema";
 import { createEmptyValue, unwrapDetailed } from "../../../models/zod-util";
 import { FieldCategoryPipe } from "../../../pipes/field-category-pipe";
-import type { MaybeNull } from "../../nullable-form-value-control";
 import { ObjectFormValueControl } from "../../object-form-value-control";
+import { checkIfValueMatchesObjectShape } from "../helper";
 import { ZodFieldEditor } from "../zod-field-editor";
 
 @Component({
@@ -60,11 +60,19 @@ export class ZodObjectFieldEditor<
   constructor() {
     super();
     effect(() => {
-      this.schema();
+      const schema = this.schema();
       untracked(() => {
-        const newValue = this.nullable() ? null : this.createEmpty();
-        this.placeholderForm().reset();
-        this.value.set(newValue as MaybeNull<z.infer<T>, TNullable>);
+        const value = this.value();
+        const matching = checkIfValueMatchesObjectShape(schema, value);
+        console.log("Checking", value, schema, matching);
+        if (!matching) {
+          this.updateValue(this.createEmpty(), this.nullable());
+          // console.log("OBJECT NOT MATCHING SCHEMA ANYMORE!");
+
+          // const newValue = this.nullable() ? null : copyTracking(this.createEmpty(), value ?? {});
+          // this.placeholderForm().reset();
+          // this.value.set(newValue as MaybeNull<z.infer<T>, TNullable>);
+        }
       });
     });
   }

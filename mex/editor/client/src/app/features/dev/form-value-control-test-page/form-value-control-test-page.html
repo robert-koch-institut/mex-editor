@@ -81,6 +81,28 @@
   <code>{{ enumModel() | json }} </code>
 </pre>
 
+<h3>Array</h3>
+<mat-form-field>
+  <mat-label>Array Schema</mat-label>
+  <mat-select [(value)]="arraySchema">
+    @for (option of arrayOptions; track option.value.def) {
+      <mat-option [value]="option.value">{{ option.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+<mat-slide-toggle [checked]="allowNullableArray()" (change)="allowNullableArray.set($event.checked)"
+  >Nullable</mat-slide-toggle
+>
+<mex-zod-array-field-editor
+  [formField]="arrayForm"
+  [nullable]="allowNullableArray()"
+  [schema]="arraySchema()"
+></mex-zod-array-field-editor>
+<h4>Form</h4>
+<pre>
+  <code>{{ arrayModel() | json }} </code>
+</pre>
+
 <h3>Objekt</h3>
 <mat-form-field>
   <mat-label>Object Schema</mat-label>
@@ -103,4 +125,28 @@
 <h4>Form</h4>
 <pre>
   <code>{{ objectModel() | json }} </code>
+</pre>
+
+<h3>AnySchema</h3>
+<mat-form-field>
+  <mat-label>AnySchema</mat-label>
+  <mat-select [(value)]="anySchemaSchema">
+    @for (option of anySchemaOptions; track option.value.def) {
+      <mat-option [value]="option.value">{{ option.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+<mat-slide-toggle
+  [checked]="allowNullableAnySchemaObject()"
+  (change)="allowNullableAnySchemaObject.set($event.checked)"
+  >Nullable</mat-slide-toggle
+>
+<mex-zod-field-editor
+  [formField]="anySchemaObjectForm"
+  [nullable]="allowNullableAnySchemaObject()"
+  [schema]="anySchemaSchema()"
+></mex-zod-field-editor>
+<h4>Form</h4>
+<pre>
+  <code>{{ anySchemaModel() | json }} </code>
 </pre>

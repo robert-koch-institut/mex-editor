@@ -1,4 +1,4 @@
-import type { ElementRef, Signal } from "@angular/core";
+import type { Signal } from "@angular/core";
 import {
   Component,
   computed,
@@ -61,8 +61,7 @@ export class ZodEnumFieldEditor<
   private readonly lookups = inject(OptionLookups);
   private readonly nullLookupLabel = translateSignal("select.none-option");
 
-  protected readonly focusControl =
-    viewChild.required<ElementRef<HTMLInputElement>>("focusControl");
+  protected readonly focusControl = viewChild.required("focusControl", { read: MatSelect });
 
   readonly schema = input.required<T>();
   readonly multiple = input(false as TMultiple);
@@ -109,7 +108,7 @@ export class ZodEnumFieldEditor<
   }
 
   override focus(options?: FocusOptions): void {
-    this.focusControl().nativeElement.focus(options);
+    this.focusControl().focus(options);
   }
 
   protected getLookup(enumType: z.ZodEnum) {

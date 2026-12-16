@@ -8,21 +8,22 @@ import { By } from "@angular/platform-browser";
 import { Router } from "@angular/router";
 import { TranslocoService } from "@jsverse/transloco";
 
-import { OptionLookups } from "../../../core/api/option-lookups.service";
 import { FastTrackSubmission } from "../../../core/api/fast-track-submission";
+import { OptionLookups } from "../../../core/api/option-lookups.service";
 import { ToastNotifier } from "../../../core/notifications/toasts/toast-notifier";
 import { Fieldset } from "../../../shared/fieldset/fieldset";
 import { ReferenceSelect } from "../../../shared/form-controls/reference-select/reference-select";
 import { asLinkLanguage } from "../../../shared/models";
+import type { Concept } from "../../../shared/models/concept";
 import { ActivityTypeSchema } from "../../../shared/models/generated/activity";
 import { SubmissionError } from "../../../shared/models/submission-result";
 import { FastTrackActivity } from "./fast-track-activity";
 
 const ACTIVITY_TYPE_ID = ActivityTypeSchema.enum["https://mex.rki.de/item/activity-type-1"];
 
-const conceptOptionsStub = {
-  activityTypeOptions: () => [{ id: ACTIVITY_TYPE_ID, label: "Type 1" }],
-};
+// const conceptOptionsStub = {
+//   activityTypeOptions: () => [{ id: ACTIVITY_TYPE_ID, label: "Type 1" }],
+// };
 
 function createId(identifier: string): string {
   return identifier.replace("-", "").padStart(21, "a");
@@ -109,7 +110,7 @@ describe("FastTrackActivity", () => {
     await TestBed.configureTestingModule({
       imports: [FastTrackActivity],
       providers: [
-        { provide: OptionLookups, useValue: conceptOptionsStub },
+        // { provide: OptionLookups, useValue: conceptOptionsStub },
         { provide: FastTrackSubmission, useValue: { submitActivity: vi.fn() } },
         {
           provide: ToastNotifier,
@@ -117,6 +118,11 @@ describe("FastTrackActivity", () => {
         },
       ],
     }).compileComponents();
+
+    const lookups = TestBed.inject(OptionLookups);
+    vi.spyOn(lookups, "activityTypeOptions").mockReturnValue([
+      { value: ACTIVITY_TYPE_ID, label: "Type 1", data: null as unknown as Concept },
+    ]);
 
     fixture = TestBed.createComponent(FastTrackActivity);
     component = fixture.componentInstance;

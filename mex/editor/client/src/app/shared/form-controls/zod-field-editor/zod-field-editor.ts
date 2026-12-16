@@ -3,15 +3,8 @@ import { Component, computed, ElementRef, forwardRef, input, viewChild } from "@
 import type { Field } from "@angular/forms/signals";
 import { FormField } from "@angular/forms/signals";
 import { type FormValueControl } from "@angular/forms/signals";
-import { TranslocoPipe } from "@jsverse/transloco";
 import type z from "zod";
 
-import { FieldErrors } from "../../field-errors/field-errors";
-import { createEmptyValue } from "../../models/zod-util";
-import {
-  ArrayFormValueControl,
-  ArrayItemTemplate,
-} from "../array-form-value-control/array-form-value-control";
 import { Datepicker } from "../datepicker/datepicker";
 import { LinkEditor } from "../link-editor/link-editor";
 import { NullableFormValueControl } from "../nullable-form-value-control";
@@ -20,27 +13,25 @@ import { ReferenceSelect } from "../reference-select/reference-select";
 import { StringEditor } from "../string-editor/string-editor";
 import { TextEditor } from "../text-editor/text-editor";
 import { resolveSchema } from "./schema-resolver";
+import { ZodArrayFieldEditor } from "./zod-array-field-editor/zod-array-field-editor";
 import { ZodEnumFieldEditor } from "./zod-enum-field-editor/zod-enum-field-editor";
 import { ZodObjectFieldEditor } from "./zod-object-field-editor/zod-object-field-editor";
 import { ZodUnionFieldEditor } from "./zod-union-field-editor/zod-union-field-editor";
 
 @Component({
   imports: [
-    ArrayFormValueControl,
-    ArrayItemTemplate,
     Datepicker,
-    FieldErrors,
     FormField,
+    forwardRef(() => ZodArrayFieldEditor),
     forwardRef(() => ZodObjectFieldEditor),
+    forwardRef(() => ZodUnionFieldEditor),
     JsonPipe,
     LinkEditor,
     NumberEditor,
     ReferenceSelect,
     StringEditor,
     TextEditor,
-    TranslocoPipe,
     ZodEnumFieldEditor,
-    ZodUnionFieldEditor,
   ],
   selector: "mex-zod-field-editor",
   styleUrl: "./zod-field-editor.scss",
@@ -62,9 +53,6 @@ export class ZodFieldEditor<
       ? resolveSchema(schema, field as Field<z.infer<T>>)
       : { $type: "unknown" as const, schema };
   });
-  protected createEmptyItem(elementSchema: z.ZodType) {
-    return () => createEmptyValue(elementSchema);
-  }
 
   protected readonly activeFocusContol = viewChild<
     FormValueControl<unknown> | ElementRef<HTMLElement>

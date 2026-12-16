@@ -4,6 +4,7 @@ import { disabled, form, readonly } from "@angular/forms/signals";
 
 import type { MaybeNull } from "./nullable-form-value-control";
 import { NullableFormValueControl } from "./nullable-form-value-control";
+import { copyTracking } from "./zod-field-editor/helper";
 
 @Directive()
 /**
@@ -53,9 +54,17 @@ export abstract class ObjectFormValueControl<
     return this.areEqual(value, this.createEmpty());
   }
 
-  protected updateValue(value: Partial<T>, nullable: TNullable) {
-    const current = { ...this.createEmpty(), ...(this.value() ?? {}), ...value } as T;
-    const update = this.isEmpty(current) && nullable ? null : current;
-    this.value.set(update as MaybeNull<T, TNullable>);
+  protected updateValue(value: T, nullable: TNullable) {
+    console.log("OBJECT :: updateValue", value, nullable);
+    const currentValue = this.value();
+    const objectUpdate = { ...value } as T;
+    if (currentValue != null) {
+      copyTracking(objectUpdate, currentValue);
+    }
+    const update = this.isEmpty(objectUpdate) && nullable ? null : objectUpdate;
+    if (update === null || !this.areEqual(update, (currentValue ?? {}) as T)) {
+      console.log("OBJECT :: updateValue", currentValue, value, update);
+      this.value.set(update as MaybeNull<T, TNullable>);
+    }
   }
 }

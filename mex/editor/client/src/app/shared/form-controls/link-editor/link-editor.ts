@@ -76,7 +76,10 @@ export class LinkEditor<TNullable extends boolean = false> extends ObjectFormVal
   }
 
   protected selectLanguage(language: LinkLanguage | null): void {
-    this.updateValue({ language }, this.nullable());
+    this.updateValue(
+      { title: this.titleField()().value(), url: this.urlField()().value(), language },
+      this.nullable(),
+    );
     this.touch.emit();
   }
 }

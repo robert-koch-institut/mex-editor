@@ -145,7 +145,7 @@ export class FormValueControlTestPage {
   arrayForm = form(this.arrayModel, (path) => {
     validateZodSchema(
       path as SchemaPath<unknown>,
-      () => this.objectSchema(),
+      () => this.arraySchema(),
       // a nullable control may stay null
       (value) => value === null && this.allowNullableArray(),
     );

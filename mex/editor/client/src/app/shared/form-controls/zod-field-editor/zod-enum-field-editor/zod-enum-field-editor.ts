@@ -37,7 +37,7 @@ import {
   ThemeSchema,
 } from "../../../models/generated/shared";
 import type { MaybeNull } from "../../nullable-form-value-control";
-import { NullableFormValueControl } from "../../nullable-form-value-control";
+import { ZodFormValueControl } from "../../zod-form-value-control";
 
 /**
  * A type that might be an array.
@@ -57,13 +57,12 @@ export class ZodEnumFieldEditor<
   T extends z.ZodEnum,
   TNullable extends boolean = false,
   TMultiple extends boolean = false,
-> extends NullableFormValueControl<MaybeArray<z.infer<T>, TMultiple>, TNullable> {
+> extends ZodFormValueControl<T, TNullable, MaybeArray<z.infer<T>, TMultiple>> {
   private readonly lookups = inject(OptionLookups);
   private readonly nullLookupLabel = translateSignal("select.none-option");
 
   protected readonly focusControl = viewChild.required("focusControl", { read: MatSelect });
 
-  readonly schema = input.required<T>();
   readonly multiple = input(false as TMultiple);
 
   protected readonly options = computed(() => {
@@ -105,6 +104,17 @@ export class ZodEnumFieldEditor<
         }
       });
     });
+  }
+
+  protected override fitsSchema(schema: T, value: unknown): boolean {
+    const options: readonly unknown[] = schema.options;
+    return Array.isArray(value)
+      ? this.multiple() && value.every((x) => options.includes(x))
+      : !this.multiple() && options.includes(value);
+  }
+
+  protected override createEmptyValueFor(schema: T, nullable: boolean) {
+    return this.coerceValue(this.multiple(), nullable, null as never, schema);
   }
 
   override focus(options?: FocusOptions): void {

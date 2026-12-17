@@ -1,13 +1,5 @@
 import type { ElementRef } from "@angular/core";
-import {
-  Component,
-  computed,
-  forwardRef,
-  input,
-  linkedSignal,
-  signal,
-  viewChild,
-} from "@angular/core";
+import { Component, computed, forwardRef, linkedSignal, signal, viewChild } from "@angular/core";
 import { FormField } from "@angular/forms/signals";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatOption, MatSelect } from "@angular/material/select";
@@ -15,9 +7,8 @@ import { translateSignal, TranslocoPipe } from "@jsverse/transloco";
 import type z from "zod";
 
 import { createEmptyValue, unwrapDetailed } from "../../../models/zod-util";
-// import type { MaybeNull } from "../../nullable-form-value-control";
 import type { MaybeNull } from "../../nullable-form-value-control";
-import { NullableFormValueControl } from "../../nullable-form-value-control";
+import { ZodFormValueControl } from "../../zod-form-value-control";
 import { checkIfValueMatchesObjectShape } from "../helper";
 import { ZodFieldEditor } from "../zod-field-editor";
 
@@ -41,9 +32,7 @@ import { ZodFieldEditor } from "../zod-field-editor";
 export class ZodUnionFieldEditor<
   T extends z.ZodUnion,
   TNullable extends boolean = false,
-> extends NullableFormValueControl<z.infer<T>, TNullable> {
-  readonly schema = input.required<T>();
-
+> extends ZodFormValueControl<T, TNullable> {
   private readonly nullOptionLabel = translateSignal("zod-union-field-editor.type-select.null");
   protected readonly options = computed(() => {
     const nullable = this.nullable();
@@ -61,7 +50,7 @@ export class ZodUnionFieldEditor<
     const value = this.value();
     const userSchema = this.userSchema();
 
-    if (userSchema && checkIfValueMatchesObjectShape(userSchema, value)) {
+    if (userSchema) {
       console.log("RETURN USER", userSchema);
       return userSchema;
     }
@@ -86,6 +75,9 @@ export class ZodUnionFieldEditor<
     this.value.set(
       (schemaUpdate ? createEmptyValue(schemaUpdate) : null) as MaybeNull<z.infer<T>, TNullable>,
     );
+  }
+  protected override onSchemaChange(): void {
+    this.userSchema.set(null);
   }
 
   protected readonly activeFocusContol = viewChild<ElementRef<HTMLElement>>("focusControl");

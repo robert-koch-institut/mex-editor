@@ -4,6 +4,7 @@ import { disabled, form, readonly } from "@angular/forms/signals";
 
 import type { MaybeNull } from "./nullable-form-value-control";
 import { NullableFormValueControl } from "./nullable-form-value-control";
+import { copyTracking } from "./zod-field-editor/helper";
 
 @Directive()
 /**
@@ -69,7 +70,13 @@ export abstract class ObjectFormValueControl<
   }
 
   protected updateValue(value: T, nullable: TNullable) {
-    const current = { ...(this.value() ?? {}), ...value } as T;
+    // Keep the tracking symbols of the previous object, but none of its keys: after a schema
+    // change they belong to the old schema.
+    const current = { ...value } as T;
+    const previous = this.value();
+    if (previous !== null && typeof previous === "object") {
+      copyTracking(previous as Record<PropertyKey, unknown>, current);
+    }
     const update = this.isEmpty(current) && nullable ? null : current;
     this.value.set(update as MaybeNull<T, TNullable>);
   }

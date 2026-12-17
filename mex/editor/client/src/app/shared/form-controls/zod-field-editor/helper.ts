@@ -4,6 +4,14 @@ import { unwrapDetailed } from "../../models/zod-util";
 
 // import { createEmptyValue } from "../../models/zod-util";
 
+function stripPrimitive(schema: z.ZodType): z.ZodType | undefined {
+  if (schema instanceof z.ZodString) return z.string();
+  if (schema instanceof z.ZodNumber) return z.number();
+  if (schema instanceof z.ZodBoolean) return z.boolean();
+  if (schema instanceof z.ZodDate) return z.date();
+  return undefined;
+}
+
 /**
  * docs
  * @param schema docs
@@ -11,10 +19,8 @@ import { unwrapDetailed } from "../../models/zod-util";
  */
 export function stripChecks<T extends z.ZodType>(schema: T): z.ZodType {
   // Zod v3 & v4: Recreate primitives without their `checks` array
-  if (schema instanceof z.ZodString) return z.string();
-  if (schema instanceof z.ZodNumber) return z.number();
-  if (schema instanceof z.ZodBoolean) return z.boolean();
-  if (schema instanceof z.ZodDate) return z.date();
+  const primitive = stripPrimitive(schema);
+  if (primitive) return primitive;
 
   // Unwrap modifiers
   if (schema instanceof z.ZodOptional) return stripChecks(schema.unwrap() as z.ZodType).optional();
@@ -25,6 +31,17 @@ export function stripChecks<T extends z.ZodType>(schema: T): z.ZodType {
   if (schema instanceof z.ZodArray) {
     return z.array(stripChecks(schema.element as z.ZodType));
   }
+
+  // Recurse into Unions
+  // if (schema instanceof z.ZodUnion) {
+  //   return z.union(
+  //     (schema.options as z.ZodType[]).map((option) => stripChecks(option)) as [
+  //       z.ZodType,
+  //       z.ZodType,
+  //       ...z.ZodType[],
+  //     ],
+  //   );
+  // }
 
   // Recurse into Objects (also strips object-level .refine() / .strict())
   if (schema instanceof z.ZodObject) {

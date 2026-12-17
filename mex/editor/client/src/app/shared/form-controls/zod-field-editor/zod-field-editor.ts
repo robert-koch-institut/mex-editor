@@ -1,5 +1,5 @@
 import { JsonPipe } from "@angular/common";
-import { Component, computed, ElementRef, forwardRef, input, viewChild } from "@angular/core";
+import { Component, computed, ElementRef, forwardRef, viewChild } from "@angular/core";
 import type { Field } from "@angular/forms/signals";
 import { FormField } from "@angular/forms/signals";
 import { type FormValueControl } from "@angular/forms/signals";
@@ -7,11 +7,11 @@ import type z from "zod";
 
 import { Datepicker } from "../datepicker/datepicker";
 import { LinkEditor } from "../link-editor/link-editor";
-import { NullableFormValueControl } from "../nullable-form-value-control";
 import { NumberEditor } from "../number-editor/number-editor";
 import { ReferenceSelect } from "../reference-select/reference-select";
 import { StringEditor } from "../string-editor/string-editor";
 import { TextEditor } from "../text-editor/text-editor";
+import { ZodFormValueControl } from "../zod-form-value-control";
 import { resolveSchema } from "./schema-resolver";
 import { ZodArrayFieldEditor } from "./zod-array-field-editor/zod-array-field-editor";
 import { ZodEnumFieldEditor } from "./zod-enum-field-editor/zod-enum-field-editor";
@@ -43,9 +43,7 @@ import { ZodUnionFieldEditor } from "./zod-union-field-editor/zod-union-field-ed
 export class ZodFieldEditor<
   T extends z.ZodType,
   TNullable extends boolean = false,
-> extends NullableFormValueControl<z.infer<T>, TNullable> {
-  readonly schema = input.required<T>();
-
+> extends ZodFormValueControl<T, TNullable> {
   protected resolvedSchema = computed(() => {
     const field = this.field();
     const schema = this.schema();

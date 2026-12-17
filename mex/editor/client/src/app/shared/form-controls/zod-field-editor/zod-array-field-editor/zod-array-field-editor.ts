@@ -1,4 +1,4 @@
-import { Component, computed, forwardRef, input, viewChild } from "@angular/core";
+import { Component, computed, forwardRef, viewChild } from "@angular/core";
 import { FormField } from "@angular/forms/signals";
 import { TranslocoPipe } from "@jsverse/transloco";
 import type z from "zod";
@@ -9,7 +9,7 @@ import {
   ArrayFormValueControl,
   ArrayItemTemplate,
 } from "../../array-form-value-control/array-form-value-control";
-import { NullableFormValueControl } from "../../nullable-form-value-control";
+import { ZodFormValueControl } from "../../zod-form-value-control";
 import { ZodFieldEditor } from "../zod-field-editor";
 
 @Component({
@@ -31,9 +31,7 @@ import { ZodFieldEditor } from "../zod-field-editor";
 export class ZodArrayFieldEditor<
   T extends z.ZodArray,
   TNullable extends boolean = false,
-> extends NullableFormValueControl<z.infer<T>, TNullable> {
-  schema = input.required<T>();
-
+> extends ZodFormValueControl<T, TNullable> {
   elementSchema = computed(() => this.schema().element as z.ZodType);
   elementSchemaNullable = computed(() => unwrapDetailed(this.elementSchema()).nullable);
 

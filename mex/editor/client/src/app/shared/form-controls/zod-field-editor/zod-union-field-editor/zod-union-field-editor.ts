@@ -61,12 +61,11 @@ export class ZodUnionFieldEditor<
     const value = this.value();
     const userSchema = this.userSchema();
 
-    if (userSchema) {
+    if (userSchema && checkIfValueMatchesObjectShape(userSchema, value)) {
       console.log("RETURN USER", userSchema);
       return userSchema;
     }
     const result = options.find((x) => x.value && checkIfValueMatchesObjectShape(x.value, value));
-    console.log("UNION :: selectedSchema", result, "for", value);
     return result?.value ?? null;
   });
 
@@ -87,10 +86,6 @@ export class ZodUnionFieldEditor<
     this.value.set(
       (schemaUpdate ? createEmptyValue(schemaUpdate) : null) as MaybeNull<z.infer<T>, TNullable>,
     );
-  }
-
-  constructor() {
-    super();
   }
 
   protected readonly activeFocusContol = viewChild<ElementRef<HTMLElement>>("focusControl");

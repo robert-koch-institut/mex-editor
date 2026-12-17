@@ -66,12 +66,8 @@ export class ZodObjectFieldEditor<
         const matching = checkIfValueMatchesObjectShape(schema, value);
         console.log("Checking", value, schema, matching);
         if (!matching) {
+          console.log("NOT MATCHING!!! UPDATE VALUE");
           this.updateValue(this.createEmpty(), this.nullable());
-          // console.log("OBJECT NOT MATCHING SCHEMA ANYMORE!");
-
-          // const newValue = this.nullable() ? null : copyTracking(this.createEmpty(), value ?? {});
-          // this.placeholderForm().reset();
-          // this.value.set(newValue as MaybeNull<z.infer<T>, TNullable>);
         }
       });
     });

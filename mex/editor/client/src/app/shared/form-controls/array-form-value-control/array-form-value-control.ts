@@ -39,7 +39,7 @@ export interface ArrayItemContext<T> {
 export class ArrayItemTemplate<T, TNullable extends boolean = false> {
   /** Only a type hint for the template type checker. Pass the same field as on the host. */
   readonly mexArrayItem = input.required<Field<MaybeNull<T[], TNullable>>>();
-  readonly template = inject<TemplateRef<ArrayItemContext<T>>>(TemplateRef);
+  readonly template = inject<TemplateRef<ArrayItemContext<MaybeNull<T, TNullable>>>>(TemplateRef);
 
   static ngTemplateContextGuard<T>(
     _dir: ArrayItemTemplate<T>,
@@ -61,14 +61,15 @@ export class ArrayItemTemplate<T, TNullable extends boolean = false> {
 export class ArrayFormValueControl<
   T,
   TNullable extends boolean = false,
-> extends NullableFormValueControl<T[], TNullable> {
-  readonly createItem = input.required<() => T>();
+> extends NullableFormValueControl<MaybeNull<T, boolean>[], TNullable> {
+  readonly createItem = input.required<() => MaybeNull<T, boolean>>();
   readonly minItems = input(0);
   readonly maxItems = input<number | undefined>(undefined);
   readonly reorderable = input(false);
 
-  protected readonly itemTemplate = contentChild.required<ArrayItemTemplate<T>>(ArrayItemTemplate);
-  protected readonly tree = computed(() => this.field() as FieldTree<T[]>);
+  protected readonly itemTemplate =
+    contentChild.required<ArrayItemTemplate<MaybeNull<T, boolean>>>(ArrayItemTemplate);
+  protected readonly tree = computed(() => this.field() as FieldTree<MaybeNull<T, boolean>[]>);
 
   constructor() {
     super();
@@ -99,23 +100,20 @@ export class ArrayFormValueControl<
 
   protected readonly rows = computed(() => {
     const items = this.value();
-    if (items) {
-      const tree = this.tree();
-      const ids = this.ids();
-      return ids.map((id, index) => {
-        const field = tree[index] as unknown as FieldTree<T>;
-        const context: ArrayItemContext<T> = {
-          $implicit: field,
-          field,
-          value: items[index] as T,
-          index,
-          first: index === 0,
-          last: index === ids.length - 1,
-        };
-        return { id, context };
-      });
-    }
-    return [];
+    const tree = this.tree();
+    const ids = this.ids();
+    return ids.map((id, index) => {
+      const field = tree[index] as unknown as FieldTree<MaybeNull<T, boolean>>;
+      const context: ArrayItemContext<MaybeNull<T, boolean>> = {
+        $implicit: field,
+        field,
+        value: (items ? (items[index] as T) : null) as MaybeNull<T, boolean>,
+        index,
+        first: index === 0,
+        last: index === ids.length - 1,
+      };
+      return { id, context };
+    });
   });
 
   protected readonly editable = computed(() => !this.disabled() && !this.readonly());

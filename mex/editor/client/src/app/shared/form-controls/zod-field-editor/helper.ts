@@ -2,8 +2,6 @@ import z from "zod";
 
 import { unwrapDetailed } from "../../models/zod-util";
 
-// import { createEmptyValue } from "../../models/zod-util";
-
 function stripPrimitive(schema: z.ZodType): z.ZodType | undefined {
   if (schema instanceof z.ZodString) return z.string();
   if (schema instanceof z.ZodNumber) return z.number();
@@ -33,15 +31,15 @@ export function stripChecks<T extends z.ZodType>(schema: T): z.ZodType {
   }
 
   // Recurse into Unions
-  // if (schema instanceof z.ZodUnion) {
-  //   return z.union(
-  //     (schema.options as z.ZodType[]).map((option) => stripChecks(option)) as [
-  //       z.ZodType,
-  //       z.ZodType,
-  //       ...z.ZodType[],
-  //     ],
-  //   );
-  // }
+  if (schema instanceof z.ZodUnion) {
+    return z.union(
+      (schema.options as z.ZodType[]).map((option) => stripChecks(option)) as [
+        z.ZodType,
+        z.ZodType,
+        ...z.ZodType[],
+      ],
+    );
+  }
 
   // Recurse into Objects (also strips object-level .refine() / .strict())
   if (schema instanceof z.ZodObject) {

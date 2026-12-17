@@ -20,8 +20,8 @@ import { MatSlideToggle } from "@angular/material/slide-toggle";
 import { Router } from "@angular/router";
 import { TranslocoDirective, TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 
-import { OptionLookups } from "../../../core/api/option-lookups.service";
 import { FastTrackSubmission } from "../../../core/api/fast-track-submission";
+import { OptionLookups } from "../../../core/api/option-lookups.service";
 import { ToastNotifier } from "../../../core/notifications/toasts/toast-notifier";
 import { Fieldset } from "../../../shared/fieldset/fieldset";
 import { Datepicker } from "../../../shared/form-controls/datepicker/datepicker";

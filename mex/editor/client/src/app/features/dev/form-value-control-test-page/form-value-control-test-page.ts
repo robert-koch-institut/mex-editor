@@ -186,15 +186,4 @@ export class FormValueControlTestPage {
       (value) => value === null && this.allowNullableAnySchemaObject(),
     );
   });
-
-  constructor() {
-    // effect(() => {
-    //   this.arraySchema();
-    //   untracked(() => this.arrayModel.set(null));
-    // });
-    // effect(() => {
-    //   this.anySchemaSchema();
-    //   untracked(() => this.anySchemaModel.set(null));
-    // });
-  }
 }

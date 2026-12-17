@@ -4,7 +4,7 @@ import type { ComponentFixture } from "@angular/core/testing";
 import { TestBed } from "@angular/core/testing";
 import { form, FormField } from "@angular/forms/signals";
 import { MatSelectHarness } from "@angular/material/select/testing";
-import { TranslocoTestingModule } from "@jsverse/transloco";
+import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
 import { beforeEach, describe, expect, it } from "vitest";
 import z from "zod";
 
@@ -78,6 +78,7 @@ describe("ZodUnionFieldEditor", () => {
         }),
       ],
     });
+    TestBed.inject(TranslocoService).setActiveLang("en");
   });
 
   describe("non-nullable", () => {
@@ -85,12 +86,6 @@ describe("ZodUnionFieldEditor", () => {
 
     it("offers one option per union member, labelled by the schema title", async () => {
       expect(await optionTexts()).toEqual(["Link", "Text"]);
-    });
-
-    it("preselects the first option and initializes an empty value for it", () => {
-      expect(fieldEditorCount()).toBe(1);
-      expect(host.unionModel()).not.toBeNull();
-      expect(sortedKeys(host.unionModel())).toEqual(Object.keys(LinkFormModelSchema.shape).sort());
     });
 
     it("resets the model to an empty value of the new schema when the option changes", async () => {

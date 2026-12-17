@@ -20,10 +20,6 @@ import { ZodFieldEditor } from "./zod-field-editor";
 import { ZodObjectFieldEditor } from "./zod-object-field-editor/zod-object-field-editor";
 import { ZodUnionFieldEditor } from "./zod-union-field-editor/zod-union-field-editor";
 
-// ---------------------------------------------------------------------------
-// Host
-// ---------------------------------------------------------------------------
-
 @Component({
   imports: [FormField, ZodFieldEditor],
   template: `
@@ -44,10 +40,6 @@ class TestHost {
   });
   readonly editor = viewChild.required(ZodFieldEditor);
 }
-
-// ---------------------------------------------------------------------------
-// Schemas
-// ---------------------------------------------------------------------------
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
 const AddressSchema = z.object({
@@ -99,10 +91,6 @@ const TreeSchema = z.object({
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
 const KindSchema = z.enum(["alpha", "beta", "gamma"]);
-
-// ---------------------------------------------------------------------------
-// Spec
-// ---------------------------------------------------------------------------
 
 // eslint-disable-next-line max-lines-per-function
 describe("ZodFieldEditor", () => {

@@ -539,8 +539,6 @@ describe("FastTrackActivity", () => {
     });
 
     it("focuses the first invalid control when submitting an invalid form", async () => {
-      vi.spyOn(console, "log").mockImplementation(() => undefined);
-
       await submitForm();
 
       const titleInput = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;

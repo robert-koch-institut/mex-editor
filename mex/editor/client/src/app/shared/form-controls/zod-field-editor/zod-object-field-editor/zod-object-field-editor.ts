@@ -1,4 +1,3 @@
-import type { ElementRef } from "@angular/core";
 import {
   Component,
   computed,
@@ -64,9 +63,7 @@ export class ZodObjectFieldEditor<
       untracked(() => {
         const value = this.value();
         const matching = checkIfValueMatchesObjectShape(schema, value);
-        console.log("Checking", value, schema, matching);
         if (!matching) {
-          console.log("NOT MATCHING!!! UPDATE VALUE");
           this.updateValue(this.createEmpty(), this.nullable());
         }
       });
@@ -89,10 +86,9 @@ export class ZodObjectFieldEditor<
     return createEmptyValue(this.schema());
   }
 
-  protected readonly focusControl =
-    viewChild.required<ElementRef<HTMLInputElement>>("focusControl");
+  protected readonly focusControl = viewChild.required("focusControl", { read: ZodFieldEditor });
 
   override focus(options?: FocusOptions): void {
-    this.focusControl().nativeElement.focus(options);
+    this.focusControl().focus(options);
   }
 }

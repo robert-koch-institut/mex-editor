@@ -51,7 +51,6 @@ export class ZodUnionFieldEditor<
     const userSchema = this.userSchema();
 
     if (userSchema) {
-      console.log("RETURN USER", userSchema);
       return userSchema;
     }
     const result = options.find((x) => x.value && checkIfValueMatchesObjectShape(x.value, value));
@@ -69,8 +68,6 @@ export class ZodUnionFieldEditor<
   });
 
   changeSchema(schemaUpdate: z.ZodType | null) {
-    console.log("UNION :: changeSchema", schemaUpdate);
-
     this.userSchema.set(schemaUpdate);
     this.value.set(
       (schemaUpdate ? createEmptyValue(schemaUpdate) : null) as MaybeNull<z.infer<T>, TNullable>,

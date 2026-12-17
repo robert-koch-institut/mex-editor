@@ -189,12 +189,12 @@ export class FormValueControlTestPage {
 
   constructor() {
     // effect(() => {
-    //   this.objectSchema();
-    //   untracked(() => this.objectForm().reset());
+    //   this.arraySchema();
+    //   untracked(() => this.arrayModel.set(null));
     // });
     // effect(() => {
     //   this.anySchemaSchema();
-    //   untracked(() => this.anySchemaObjectForm().reset());
+    //   untracked(() => this.anySchemaModel.set(null));
     // });
   }
 }

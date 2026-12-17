@@ -87,41 +87,10 @@ export class ZodUnionFieldEditor<
     this.value.set(
       (schemaUpdate ? createEmptyValue(schemaUpdate) : null) as MaybeNull<z.infer<T>, TNullable>,
     );
-    // this.selectedSchema.set(schemaUpdate);
   }
 
   constructor() {
     super();
-    // const updateValue = (schema: null | z.ZodType, nullable: boolean) => {
-    //   untracked(() => {
-    //     const value = this.value();
-    //     if (schema == null) {
-    //       this.value.set(null as MaybeNull<z.infer<T>, TNullable>);
-    //     } else if (!this.checkIfValueMatchesObjectShape(schema, value)) {
-    //       const update = nullable ? null : createEmptyValue(schema);
-    //       // if (value !== null && update !== null) {
-    //       if (value !== null) {
-    //         for (const sym of Object.getOwnPropertySymbols(value)) {
-    //           (update as Record<PropertyKey, unknown>)[sym] = (
-    //             value as Record<PropertyKey, unknown>
-    //           )[sym];
-    //         }
-    //       }
-    //       // }
-
-    //       this.value.set(update as MaybeNull<z.infer<T>, TNullable>);
-    //     }
-    //   });
-    // };
-    // effect(() => {
-    //   const selectedSchema = this.selectedSchema();
-    //   const selectedSchemaNullable = this.selectedSchemaNullable();
-    //   updateValue(selectedSchema, selectedSchemaNullable);
-    // });
-    // effect(() => {
-    //   const userSelection = this.userSchema();
-    //   updateValue(userSelection, this.nullable());
-    // });
   }
 
   protected readonly activeFocusContol = viewChild<ElementRef<HTMLElement>>("focusControl");

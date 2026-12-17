@@ -4,14 +4,14 @@
   [formField]="field()"
   [nullable]="nullable()"
 >
-  <ng-template [mexArrayItem]="field()" let-field="field" let-index="index">
+  <ng-template [mexArrayItem]="field()" let-innerField="field" let-index="index">
     <mex-zod-field-editor
-      [formField]="field"
+      [formField]="innerField"
       [schema]="elementSchema()"
       [nullable]="elementSchemaNullable()"
     />
     <mex-field-errors
-      [errors]="field().errors()"
+      [errors]="innerField().errors()"
       [fieldLabel]="'array.item.label' | transloco: { index: index + 1 }"
     ></mex-field-errors>
   </ng-template>

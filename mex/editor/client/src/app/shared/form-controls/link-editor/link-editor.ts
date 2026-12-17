@@ -36,17 +36,17 @@ export class LinkEditor<TNullable extends boolean = false> extends ObjectFormVal
 > {
   protected readonly urlField = computed((): FieldTree<string> => {
     this.value();
-    const outer: FieldTree<string> | undefined = this.tree().url;
+    const outer = this.childField("url");
     return outer ?? this.placeholderForm.url;
   });
   protected readonly titleField = computed((): FieldTree<string | null> => {
     this.value();
-    const outer: FieldTree<string | null> = this.tree().title;
+    const outer = this.childField("title");
     return outer ?? this.placeholderForm.title;
   });
   protected readonly languageField = computed((): FieldTree<LinkLanguage | null> => {
     this.value();
-    const outer: FieldTree<LinkLanguage | null> = this.tree().language;
+    const outer = this.childField("language");
     return outer ?? this.placeholderForm.language;
   });
 

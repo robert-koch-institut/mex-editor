@@ -4,7 +4,6 @@ import { disabled, form, readonly } from "@angular/forms/signals";
 
 import type { MaybeNull } from "./nullable-form-value-control";
 import { NullableFormValueControl } from "./nullable-form-value-control";
-import { copyTracking } from "./zod-field-editor/helper";
 
 @Directive()
 /**
@@ -22,6 +21,21 @@ export abstract class ObjectFormValueControl<
   protected readonly tree = computed(() => {
     return this.field()().fieldTree as FieldTree<T>;
   });
+
+  /**
+   * Returns the child field for `key`, or `undefined` if there is none (yet).
+   *
+   * Items of an array are tracked by identity if they are objects and by index if they are `null`.
+   * When an item changes from `null` to an object, its field node is replaced, and for one change
+   * detection pass this control is still bound to the old node, which throws NG01902 when read.
+   */
+  protected childField<K extends keyof T & string>(key: K): FieldTree<T[K]> | undefined {
+    try {
+      return (this.tree() as unknown as Record<K, FieldTree<T[K]> | undefined>)[key];
+    } catch {
+      return undefined;
+    }
+  }
 
   protected readonly placeholder = linkedSignal(() => this.value() ?? this.createEmpty(), {
     equal: (left, right) => {
@@ -55,16 +69,8 @@ export abstract class ObjectFormValueControl<
   }
 
   protected updateValue(value: T, nullable: TNullable) {
-    console.log("OBJECT :: updateValue", value, nullable);
-    const currentValue = this.value();
-    const objectUpdate = { ...value } as T;
-    if (currentValue != null) {
-      copyTracking(objectUpdate, currentValue);
-    }
-    const update = this.isEmpty(objectUpdate) && nullable ? null : objectUpdate;
-    if (update === null || !this.areEqual(update, (currentValue ?? {}) as T)) {
-      console.log("OBJECT :: updateValue", currentValue, value, update);
-      this.value.set(update as MaybeNull<T, TNullable>);
-    }
+    const current = { ...(this.value() ?? {}), ...value } as T;
+    const update = this.isEmpty(current) && nullable ? null : current;
+    this.value.set(update as MaybeNull<T, TNullable>);
   }
 }

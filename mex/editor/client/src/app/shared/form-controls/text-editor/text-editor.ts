@@ -34,14 +34,24 @@ export class TextEditor<TNullable extends boolean = false> extends ObjectFormVal
   TextFormModel,
   TNullable
 > {
+  // protected readonly valueField = computed((): FieldTree<string> => {
+  //   this.value();
+  //   const outer: FieldTree<string> = this.tree().value;
+  //   return outer ?? this.placeholderForm.value;
+  // });
+  // protected readonly languageField = computed((): FieldTree<TextLanguage | null> => {
+  //   this.value();
+  //   const outer: FieldTree<TextLanguage | null> = this.tree().language;
+  //   return outer ?? this.placeholderForm.language;
+  // });
   protected readonly valueField = computed((): FieldTree<string> => {
     this.value();
-    const outer: FieldTree<string> = this.tree().value;
+    const outer = this.childField("value") as FieldTree<string> | undefined;
     return outer ?? this.placeholderForm.value;
   });
   protected readonly languageField = computed((): FieldTree<TextLanguage | null> => {
     this.value();
-    const outer: FieldTree<TextLanguage | null> = this.tree().language;
+    const outer = this.childField("language") as FieldTree<TextLanguage | null> | undefined;
     return outer ?? this.placeholderForm.language;
   });
 

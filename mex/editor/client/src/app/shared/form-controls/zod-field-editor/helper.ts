@@ -48,13 +48,10 @@ export function stripChecks<T extends z.ZodType>(schema: T): z.ZodType {
  */
 export function checkIfValueMatchesObjectShape(schema: z.ZodType, value: unknown) {
   if (unwrapDetailed(schema).nullable && value === null) {
-    console.log("RETURN TRUE");
     return true;
   }
   const strippedSchema = stripChecks(schema);
-  const parseResult = strippedSchema.safeParse(value).success;
-  // console.log("PARSE RESULT", schema, createEmptyValue(schema), value, parseResult);
-  return parseResult;
+  return strippedSchema.safeParse(value).success;
 }
 
 /**

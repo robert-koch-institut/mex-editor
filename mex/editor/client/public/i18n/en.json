@@ -91,13 +91,6 @@
     "none": "none",
     "ru": "russian"
   },
-  "link-editor": {
-    "link": {
-      "language": "Language",
-      "title": "Title",
-      "url": "URL"
-    }
-  },
   "navbar.create-link.text": "Create {{{{entity_type}}}}",
   "reference-select": {
     "placeholder.empty": "Type to filter, \"*\" as placeholder",

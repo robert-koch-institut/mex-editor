@@ -1,6 +1,6 @@
 :host {
   display: block;
-  container-type: inline-size; // Pflicht: Sagt dem Browser, dass hier die Breite gemessen wird
+  container-type: inline-size; // acts as anchor for the @container query
 }
 
 .link-editor {

@@ -1,5 +1,4 @@
 @let resolved_schema = resolvedSchema();
-<div>NULLABLE: {{ nullable() }}</div>
 @switch (resolved_schema.$type) {
   @case ("string") {
     <mex-string-editor

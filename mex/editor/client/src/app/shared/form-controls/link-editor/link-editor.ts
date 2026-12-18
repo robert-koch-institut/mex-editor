@@ -80,6 +80,5 @@ export class LinkEditor<TNullable extends boolean = false> extends ObjectFormVal
       { title: this.titleField()().value(), url: this.urlField()().value(), language },
       this.nullable(),
     );
-    this.touch.emit();
   }
 }

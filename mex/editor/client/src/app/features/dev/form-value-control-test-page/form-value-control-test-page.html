@@ -5,10 +5,12 @@
   >Nullable</mat-slide-toggle
 >
 <mex-string-editor [formField]="stringForm" [nullable]="allowNullableString()"></mex-string-editor>
-<h4>Form</h4>
+<b>Form</b>
 <pre>
   <code>{{ stringModel() | json }} </code>
 </pre>
+
+<hr />
 
 <h3>Number</h3>
 <mat-slide-toggle
@@ -17,40 +19,48 @@
   >Nullable</mat-slide-toggle
 >
 <mex-number-editor [formField]="numberForm" [nullable]="allowNullableNumber()"></mex-number-editor>
-<h4>Form</h4>
+<b>Form</b>
 <pre>
   <code>{{ numberModel() | json }} </code>
 </pre>
+
+<hr />
 
 <h3>Date</h3>
 <mat-slide-toggle [checked]="allowNullableDate()" (change)="allowNullableDate.set($event.checked)"
   >Nullable</mat-slide-toggle
 >
 <mex-datepicker [formField]="dateForm" [nullable]="allowNullableDate()"></mex-datepicker>
-<h4>Form</h4>
+<b>Form</b>
 <pre>
   <code>{{ dateModel() | json }} </code>
 </pre>
+
+<hr />
 
 <h3>Link</h3>
 <mat-slide-toggle [checked]="allowNullableLink()" (change)="allowNullableLink.set($event.checked)"
   >Nullable</mat-slide-toggle
 >
 <mex-link-editor [formField]="linkForm" [nullable]="allowNullableLink()"></mex-link-editor>
-<h4>Form</h4>
+<b>Form</b>
 <pre>
   <code>{{ linkModel() | json }} </code>
 </pre>
+
+<hr />
 
 <h3>Text</h3>
 <mat-slide-toggle [checked]="allowNullableText()" (change)="allowNullableText.set($event.checked)"
   >Nullable</mat-slide-toggle
 >
 <mex-text-editor [formField]="textForm" [nullable]="allowNullableText()"></mex-text-editor>
-<h4>Form</h4>
+<b>Form</b>
 <pre>
   <code>{{ textModel() | json }} </code>
 </pre>
+
+<hr />
 
 <h3>Enum</h3>
 <mat-form-field>
@@ -76,10 +86,12 @@
   [nullable]="allowNullableEnum()"
   [multiple]="allowMultipleEnum()"
 ></mex-zod-enum-field-editor>
-<h4>Form</h4>
+<b>Form</b>
 <pre>
   <code>{{ enumModel() | json }} </code>
 </pre>
+
+<hr />
 
 <h3>Array</h3>
 <mat-form-field>
@@ -98,10 +110,12 @@
   [nullable]="allowNullableArray()"
   [schema]="arraySchema()"
 ></mex-zod-array-field-editor>
-<h4>Form</h4>
+<b>Form</b>
 <pre>
   <code>{{ arrayModel() | json }} </code>
 </pre>
+
+<hr />
 
 <h3>Objekt</h3>
 <mat-form-field>
@@ -122,10 +136,12 @@
   [nullable]="allowNullableObject()"
   [schema]="objectSchema()"
 ></mex-zod-object-field-editor>
-<h4>Form</h4>
+<b>Form</b>
 <pre>
   <code>{{ objectModel() | json }} </code>
 </pre>
+
+<hr />
 
 <h3>AnySchema</h3>
 <mat-form-field>
@@ -146,7 +162,7 @@
   [nullable]="allowNullableAnySchemaObject()"
   [schema]="anySchemaSchema()"
 ></mex-zod-field-editor>
-<h4>Form</h4>
+<b>Form</b>
 <pre>
   <code>{{ anySchemaModel() | json }} </code>
 </pre>

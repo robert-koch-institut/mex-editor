@@ -21,8 +21,14 @@ describe("FieldError", () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          langs: { en: { "test.key": "{{field}} needs {{min}}" } },
+          langs: {
+            en: {
+              // eslint-disable-next-line @typescript-eslint/naming-convention
+              "test.key": "{{field}} needs {{min}}",
+              // eslint-disable-next-line @typescript-eslint/naming-convention
+              "fields.name": "Name",
+            },
+          },
           translocoConfig: { availableLangs: ["en"], defaultLang: "en" },
           preloadLangs: true,
         }),

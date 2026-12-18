@@ -2,3 +2,53 @@
   display: flex;
   flex-direction: column;
 }
+
+hr {
+  margin: 50px 0px;
+}
+
+$mex-elements:
+  "mex-string-editor", "mex-number-editor", "mex-datepicker", "mex-link-editor", "mex-text-editor",
+  "mex-zod-enum-field-editor", "mex-zod-array-field-editor", "mex-zod-object-field-editor",
+  "mex-zod-field-editor";
+
+// Option A: Combined selector list
+#{$mex-elements} {
+  display: block;
+  box-sizing: border-box;
+  border: 1px solid gray;
+  margin: 16px;
+  padding: 16px;
+}
+
+// Multi-line code & JSON blocks
+pre {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  background-color: #1e1e2e;
+  color: #cdd6f4;
+  border: 1px solid #313244;
+  overflow-x: auto; // Prevents wide JSON from breaking layout
+  line-height: 1.5;
+  tab-size: 2;
+
+  code {
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 0.875rem;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    white-space: pre; // Preserves JSON indentation
+  }
+
+  // Optional: subtle custom scrollbar
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #45475a;
+    border-radius: 3px;
+  }
+}

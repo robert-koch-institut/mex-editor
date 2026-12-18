@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changes
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [4.4.0] - 2026-12-18
+
+### Added
+
 - Explanation of project structure and dev hint for location decisions of app parts.
 - BaseFormValueControl for optional nullable handling
 - StringEditor as nullable FormValueControl to edit string
@@ -24,14 +38,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - new template https://github.com/robert-koch-institut/mex-template/releases/tag/2.2.0
 - Restructured angular app (`mex\editor\client\src\app`) into shared, core and feature modules.
 - FormValueControls now use NullableFormValueControl as base
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## [4.3.0] - 2026-11-24
 

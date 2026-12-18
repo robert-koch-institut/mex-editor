@@ -24,17 +24,26 @@ export abstract class ObjectFormValueControl<
   });
 
   /**
-   * Returns the child field for `key`, or `undefined` if there is none (yet).
+   * Returns the child field for `key`, or `undefined` if this control is bound to a field that has
+   * been replaced in the meantime.
    *
-   * Items of an array are tracked by identity if they are objects and by index if they are `null`.
-   * When an item changes from `null` to an object, its field node is replaced, and for one change
-   * detection pass this control is still bound to the old node, which throws NG01902 when read.
+   * Note: Items of an array are identified by index if they are `null` or primitives, and by identity
+   * (a tracking symbol on the object) if they are objects. If an item changes from `null` to an
+   * object, or an object is replaced by a new one, Signal Forms creates a new field for it. For one
+   * change detection pass this control is still bound to the old, orphaned field, and reading
+   * a child of it throws (NG01902 or NG01904). Callers fall back to the placeholder form until
+   * the control is bound to the new field. Any other error is rethrown.
+   * @param key The key of the child.
+   * @returns The child field, or `undefined` if the own field is orphaned.
    */
   protected childField<K extends keyof T & string>(key: K): FieldTree<T[K]> | undefined {
     try {
       return (this.tree() as unknown as Record<K, FieldTree<T[K]> | undefined>)[key];
-    } catch {
-      return undefined;
+    } catch (error) {
+      if (isOrphanFieldError(error)) {
+        return undefined;
+      }
+      throw error;
     }
   }
 
@@ -80,4 +89,14 @@ export abstract class ObjectFormValueControl<
     const update = this.isEmpty(current) && nullable ? null : current;
     this.value.set(update as MaybeNull<T, TNullable>);
   }
+}
+
+/**
+ * Whether the error is thrown by Signal Forms when a field is read that is not part of the model
+ * anymore: NG01902 (property or index not found) or NG01904 (element not found in array).
+ * @param error The caught error.
+ * @returns True for an orphan field error.
+ */
+function isOrphanFieldError(error: unknown): boolean {
+  return error instanceof Error && /^NG0190[24]\b/.test(error.message);
 }

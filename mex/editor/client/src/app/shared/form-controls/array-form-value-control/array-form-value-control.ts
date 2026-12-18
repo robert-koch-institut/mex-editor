@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common";
-import type { ElementRef } from "@angular/core";
+import { ElementRef } from "@angular/core";
 import {
   Component,
   computed,
@@ -161,7 +161,7 @@ export class ArrayFormValueControl<
     }
   }
 
-  protected readonly focusElement = viewChild<ElementRef<HTMLElement>>("focusElement");
+  protected readonly focusElement = viewChild("focusElement", { read: ElementRef<HTMLElement> });
   override focus(options?: FocusOptions): void {
     this.focusElement()?.nativeElement.focus(options);
   }

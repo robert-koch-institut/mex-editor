@@ -1,7 +1,9 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 if TYPE_CHECKING:
     import polib
+
+EXPLICIT_FIELD_TYPES: Final[tuple[str, ...]] = ("Activity", "Resource")
 
 
 class DuplicateKeyError(KeyError):
@@ -72,10 +74,9 @@ def transform_pofile_to_message_format_json(
         messages[key] = value
 
         if add_explicit_field_for_entity_types:
-            addition_entitytypes = ["Activity", "Resource"]
             additions = {
                 f"{entity}.{k}": v
-                for entity in addition_entitytypes
+                for entity in EXPLICIT_FIELD_TYPES
                 for k, v in messages.items()
                 # every lower cased entry if not defined by entitytype
                 if k[:1].islower() and f"{entity}.{k}" not in messages

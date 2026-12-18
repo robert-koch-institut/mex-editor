@@ -137,6 +137,8 @@ describe("ArrayFormValueControl", () => {
 
     await fixture.whenStable();
     await click(button("close", 0));
+
+    expect(host.model()).toEqual([]);
   });
 
   describe("focus", () => {

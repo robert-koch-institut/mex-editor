@@ -1,54 +1,24 @@
+import type { Type } from "@angular/core";
 import { Component, signal } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { disabled, form, FormField } from "@angular/forms/signals";
+import { applyEach, required } from "@angular/forms/signals";
 import { By } from "@angular/platform-browser";
 import { TranslocoTestingModule } from "@jsverse/transloco";
 
-import type { Link } from "../../models/generated/shared";
+import type { LinkFormModel } from "../../models";
 import { LinkLanguageSchema } from "../../models/generated/shared";
-import { fromDraft, isEmptyDraft, LinkEditor, sameDraft, toDraft } from "./link-editor";
+import { LinkEditor } from "./link-editor";
 import { LinkLanguageMenu } from "./link-language-menu/link-language-menu";
-
-describe("draft helpers", () => {
-  it("maps null, undefined and missing fields to the same empty draft", () => {
-    const empty = { language: "", title: "", url: "" };
-    expect(toDraft(null)).toEqual(empty);
-    expect(toDraft(undefined)).toEqual(empty);
-    expect(toDraft({ url: "" })).toEqual(empty);
-  });
-
-  it("detects empty drafts", () => {
-    expect(isEmptyDraft({ language: "", title: "", url: "" })).toBe(true);
-    expect(isEmptyDraft({ language: "", title: "x", url: "" })).toBe(false);
-  });
-
-  it("converts empty strings back to null", () => {
-    expect(fromDraft({ language: "", title: "", url: "https://a.de" }, false)).toEqual({
-      language: null,
-      title: null,
-      url: "https://a.de",
-    });
-  });
-
-  it("returns null for an empty draft only when nullable", () => {
-    const empty = { language: "", title: "", url: "" };
-    expect(fromDraft(empty, true)).toBeNull();
-    expect(fromDraft(empty, false)).toEqual({ language: null, title: null, url: "" });
-  });
-
-  it("compares drafts by value", () => {
-    const a = { language: "", title: "t", url: "u" };
-    expect(sameDraft(a, { ...a })).toBe(true);
-    expect(sameDraft(a, { ...a, url: "v" })).toBe(false);
-  });
-});
 
 @Component({
   imports: [FormField, LinkEditor],
   template: `<mex-link-editor [formField]="f.link" [nullable]="nullable()" />`,
 })
 class HostComponent {
-  readonly model = signal<{ link: Link | null }>({ link: { url: "https://example.org" } });
+  readonly model = signal<{ link: LinkFormModel | null }>({
+    link: { url: "https://example.org", title: null, language: null },
+  });
   readonly nullable = signal(false);
   readonly isDisabled = signal(false);
   readonly f = form(this.model, (p) => disabled(p.link, { when: () => this.isDisabled() }));
@@ -118,7 +88,7 @@ describe("LinkEditor", () => {
   });
 
   it("updates the inputs when the model changes from outside", async () => {
-    host.model.set({ link: { url: "https://other.org", title: "Other" } });
+    host.model.set({ link: { url: "https://other.org", title: "Other", language: null } });
     await fixture.whenStable();
     expect(urlInput().value).toBe("https://other.org");
     expect(titleInput().value).toBe("Other");
@@ -129,5 +99,78 @@ describe("LinkEditor", () => {
     await fixture.whenStable();
     expect(urlInput().disabled).toBe(true);
     expect(titleInput().disabled).toBe(true);
+  });
+});
+
+@Component({
+  imports: [FormField, LinkEditor],
+  template: `<mex-link-editor [formField]="f.profile.link" />`,
+})
+class NestedObjectHost {
+  readonly model = signal<{ profile: { name: string; link: LinkFormModel } }>({
+    profile: { name: "A", link: { url: "", title: null, language: null } },
+  });
+  readonly f = form(this.model, (p) => {
+    required(p.profile.link.url);
+  });
+}
+
+@Component({
+  imports: [FormField, LinkEditor],
+  template: `
+    @for (link of f.links; track link) {
+      <mex-link-editor [formField]="link" />
+    }
+  `,
+})
+class NestedArrayHost {
+  readonly model = signal<{ links: LinkFormModel[] }>({
+    links: [
+      { url: "https://example.org", title: null, language: null },
+      { url: "", title: null, language: null },
+    ],
+  });
+  readonly f = form(this.model, (p) => {
+    applyEach(p.links, (item) => required(item.url));
+  });
+}
+
+describe("LinkEditor nested in other forms", () => {
+  const create = async <T extends { f: unknown }>(hostType: Type<T>) => {
+    await TestBed.configureTestingModule({
+      imports: [
+        hostType,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ["en"], defaultLang: "en" },
+        }),
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(hostType);
+    await fixture.whenStable();
+    return fixture;
+  };
+
+  it("focuses the url input of a link nested in an object via errorSummary", async () => {
+    const fixture = await create(NestedObjectHost);
+    const errors = fixture.componentInstance.f().errorSummary();
+    expect(errors).toHaveLength(1);
+
+    errors[0].fieldTree().focusBoundControl();
+
+    const input = fixture.nativeElement.querySelector("input[type=url]");
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("focuses the url input of the invalid link nested in an array via errorSummary", async () => {
+    const fixture = await create(NestedArrayHost);
+    const errors = fixture.componentInstance.f().errorSummary();
+    expect(errors).toHaveLength(1);
+
+    errors[0].fieldTree().focusBoundControl();
+
+    const inputs = fixture.nativeElement.querySelectorAll("input[type=url]");
+    expect(inputs).toHaveLength(2);
+    expect(document.activeElement).toBe(inputs[1]);
   });
 });

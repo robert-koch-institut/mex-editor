@@ -1,6 +1,6 @@
 import z from "zod";
 
-import { recommended } from "../models/zod-types";
+import { recommended } from "../models/zod-meta";
 import { FieldCategoryPipe } from "./field-category-pipe";
 
 describe("FieldCategoryPipe", () => {

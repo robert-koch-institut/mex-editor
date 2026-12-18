@@ -1,4 +1,3 @@
-@let state = formState();
 <div class="label">
   @let label = labelKey() | transloco: labelParam() ?? {};
   {{ label }}
@@ -13,12 +12,11 @@
 
 <ng-content></ng-content>
 
-@if (state) {
-  <mex-field-error-summary
+@if (formState(); as state) {
+  <mex-field-errors
     [fieldLabel]="label"
-    [fieldState]="state"
+    [errors]="state.errors()"
     [showErrorsWithoutTouch]="showErrorWithoutTouch()"
-    [showNestedErrors]="true"
   >
-  </mex-field-error-summary>
+  </mex-field-errors>
 }

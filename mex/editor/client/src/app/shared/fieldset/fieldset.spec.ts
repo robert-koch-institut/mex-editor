@@ -7,13 +7,12 @@ import type { TranslateParams } from "@jsverse/transloco";
 import { TranslocoService } from "@jsverse/transloco";
 import { vi } from "vitest";
 
+import { FieldErrors } from "../field-errors/field-errors";
 import { Fieldset } from "./fieldset";
 
 interface FakeErrorSpec {
   message: string;
-  issue?: {
-    path: (string | number)[];
-  }; // defaults to the fake state's own keyInParent -> a "direct" (non-inner) error
+  issue?: { path: (string | number)[] };
 }
 
 function fakeFormField(state: {
@@ -21,23 +20,24 @@ function fakeFormField(state: {
   touched?: boolean;
   errors?: FakeErrorSpec[];
   name?: string;
-  keyInParent?: unknown;
   value?: unknown;
 }) {
+  const fieldTree = (() => fieldState) as unknown as FieldTree<unknown>;
   const fieldState = {
     invalid: () => state.invalid ?? false,
     touched: () => state.touched ?? false,
-    errors: () => state.errors ?? [],
-    errorSummary: () =>
+    // ValidationError.WithFieldTree: every error points back to its field tree
+    errors: () =>
       (state.errors ?? []).map((e) => ({
+        kind: "custom",
         message: e.message,
         issue: e.issue,
-        // fieldTree: () => ({ keyInParent: () => e.keyInParent ?? keyInParent }),
+        fieldTree,
       })),
     name: () => state.name ?? "resourceForm.field",
     value: () => state.value,
   };
-  return (() => fieldState) as unknown as FieldTree<unknown>;
+  return fieldTree;
 }
 
 // eslint-disable-next-line max-lines-per-function
@@ -149,7 +149,7 @@ describe("Fieldset", () => {
       expect(errorText).toContain("validation.required");
     });
 
-    it("renders one .error block per errorSummary() entry", () => {
+    it("renders one .error block per error", () => {
       setInputs({
         labelKey: "title",
         category: "required",
@@ -176,7 +176,7 @@ describe("Fieldset", () => {
       });
       fixture.detectChanges();
 
-      expect(fixture.debugElement.query(By.css(".error-container"))).toBeNull();
+      expect(fixture.debugElement.query(By.css(".error"))).toBeNull();
     });
 
     it("shows errors when invalid and untouched, if showErrorWithoutTouch is true", () => {
@@ -192,7 +192,7 @@ describe("Fieldset", () => {
       });
       fixture.detectChanges();
 
-      expect(fixture.debugElement.query(By.css(".error-container"))).not.toBeNull();
+      expect(fixture.debugElement.query(By.css(".error"))).not.toBeNull();
     });
 
     it("hides errors when the field is valid, even if touched", () => {
@@ -202,36 +202,37 @@ describe("Fieldset", () => {
         formField: fakeFormField({
           invalid: false,
           touched: true,
-          errors: [{ message: "validation.required", issue: { path: ["title"] } }],
+          errors: [{ message: "validation.required" }],
         }),
       });
       fixture.detectChanges();
 
-      expect(fixture.debugElement.query(By.css(".error-container"))).toBeNull();
+      expect(fixture.debugElement.query(By.css(".error"))).toBeNull();
     });
 
-    it("does not show an error container when no formField is provided at all", () => {
+    it("renders no field-errors component when no formField is provided", () => {
       setInputs({ labelKey: "title", category: "required" });
       fixture.detectChanges();
 
-      expect(fixture.debugElement.query(By.css(".error-container"))).toBeNull();
+      expect(fixture.debugElement.query(By.directive(FieldErrors))).toBeNull();
     });
 
-    it("passes the field label through as-is for a direct (non-inner) error", () => {
+    it("passes the translated label and the field's errors to mex-field-errors", () => {
       setInputs({
         labelKey: "title",
         category: "required",
         formField: fakeFormField({
           invalid: true,
           touched: true,
-          keyInParent: "title",
-          errors: [{ message: "validation.required", issue: { path: ["title"] } }], // same key -> not "inner"
+          errors: [{ message: "validation.required" }],
         }),
       });
       fixture.detectChanges();
 
-      const errorText = fixture.debugElement.query(By.css(".error")).nativeElement.textContent;
-      expect(errorText).toContain("validation.required");
+      const fieldErrors = fixture.debugElement.query(By.directive(FieldErrors))
+        .componentInstance as FieldErrors;
+      expect(fieldErrors.fieldLabel()).toBe("title");
+      expect(fieldErrors.errors().map((e) => e.message)).toEqual(["validation.required"]);
     });
   });
 });

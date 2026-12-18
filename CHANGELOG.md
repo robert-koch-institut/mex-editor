@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `formModelSchema` method to transform schemas into schemas that don't contain optional (undefined) types.
+- Base component (`ObjectFormValueControl`) to enable object based editors, including two concrete components
+  - TextEditor for editing Text
+  - LinkEditor for editing Link
+
 ### Changes
 
 ### Deprecated

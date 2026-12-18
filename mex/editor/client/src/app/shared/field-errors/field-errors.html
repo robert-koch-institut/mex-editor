@@ -1,0 +1,11 @@
+@let _errors = errors();
+@if (_errors && _errors.length > 0) {
+  <div class="error-container">
+    @for (error of _errors; track $index) {
+      @let fieldTree = error.fieldTree();
+      @if (fieldTree.invalid() && (showErrorsWithoutTouch() || fieldTree.touched())) {
+        <mex-field-error [error]="error" [fieldLabel]="fieldLabel()"></mex-field-error>
+      }
+    }
+  </div>
+}

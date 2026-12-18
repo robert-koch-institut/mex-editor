@@ -23,8 +23,8 @@ import {
 import { Datepicker } from "../../../shared/form-controls/datepicker/datepicker";
 import { LinkEditor } from "../../../shared/form-controls/link-editor/link-editor";
 import { ReferenceSelect } from "../../../shared/form-controls/reference-select/reference-select";
+import type { LinkFormModel } from "../../../shared/models";
 import { asLinkLanguage } from "../../../shared/models";
-import type { Link } from "../../../shared/models/generated/shared";
 import { SubmissionError } from "../../../shared/models/submission-result";
 import { FieldCategoryPipe } from "../../../shared/pipes/field-category-pipe";
 import type { FastTrackActivityModel } from "./fast-track-activity.model";
@@ -124,6 +124,9 @@ export class FastTrackActivity {
     },
   );
 
-  createNewLink = () =>
-    ({ url: "", language: asLinkLanguage(this.transloco.getActiveLang()) }) as Link;
+  createNewLink: () => LinkFormModel = () => ({
+    url: "",
+    title: null,
+    language: asLinkLanguage(this.transloco.getActiveLang()),
+  });
 }

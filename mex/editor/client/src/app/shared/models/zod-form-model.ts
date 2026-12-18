@@ -41,11 +41,10 @@ function unwrapOptional(schema: z.ZodType) {
 
 function formModelField(schema: z.ZodType): z.ZodType {
   const { schema: inner, nullish } = unwrapOptional(schema);
-  const result = mexMeta(nullish ? inner.nullable() : inner, {
-    ...(schema.meta() ?? {}),
+  return mexMeta(nullish ? inner.nullable() : inner, {
     ...(inner.meta() ?? {}),
+    ...(schema.meta() ?? {}),
   });
-  return result;
 }
 
 /**

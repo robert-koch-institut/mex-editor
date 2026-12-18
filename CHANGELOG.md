@@ -31,14 +31,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Restructured angular app (`mex\editor\client\src\app`) into shared, core and feature modules.
 - FormValueControls now use NullableFormValueControl as base
 
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
-
 ## [4.3.0] - 2026-11-24
 
 ### Added

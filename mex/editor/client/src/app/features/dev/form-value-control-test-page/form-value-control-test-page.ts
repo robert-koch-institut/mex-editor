@@ -174,6 +174,23 @@ export class FormValueControlTestPage {
     { value: LinkFormModelSchema, label: "LinkFormModelSchema" },
     { value: FastTrackActivityTestModelSchema, label: "FastTrackActivityTestModelSchema" },
     { value: TextFormModelSchema, label: "TextFormModelSchema" },
+    {
+      value: z.array(
+        z.array(
+          z.union([
+            z.string().meta({ title: "Simple String" }),
+            LinkFormModelSchema,
+            z
+              .object({
+                string: z.string(),
+                union: z.union([TextFormModelSchema, LinkFormModelSchema, z.number()]),
+              })
+              .meta({ title: "inner object" }),
+          ]),
+        ),
+      ),
+      label: "WildSchema",
+    },
   ];
   anySchemaSchema = signal(this.anySchemaOptions[0].value as z.ZodType);
   anySchemaModel = signal(null);

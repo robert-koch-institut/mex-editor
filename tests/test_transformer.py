@@ -2,6 +2,7 @@ import polib
 import pytest
 
 from mex.editor.transformer import (
+    EXPLICIT_FIELD_TYPES,
     DuplicateKeyError,
     transform_pofile_to_message_format_json,
 )
@@ -35,7 +36,12 @@ def test_transform_pofile_to_message_format_json(
     pofile_content: str, expected_json: dict[str, str]
 ) -> None:
     po = polib.pofile(pofile_content)
-    assert transform_pofile_to_message_format_json(po) == expected_json
+    assert (
+        transform_pofile_to_message_format_json(
+            po, add_explicit_field_for_entity_types=False
+        )
+        == expected_json
+    )
 
 
 @pytest.mark.parametrize(
@@ -58,7 +64,9 @@ def test_transform_pofile_to_message_format_json_duplicate_key(
 ) -> None:
     po = polib.pofile(pofile_content)
     with pytest.raises(DuplicateKeyError):
-        transform_pofile_to_message_format_json(po)
+        transform_pofile_to_message_format_json(
+            po, add_explicit_field_for_entity_types=False
+        )
 
 
 def test_transform_pofile_to_message_format_json_skips_empty_msgid() -> None:
@@ -68,6 +76,27 @@ def test_transform_pofile_to_message_format_json_skips_empty_msgid() -> None:
             msgid="accessRestriction.singular", msgstr="Zugriffsbeschränkung"
         ),
     ]
+    assert transform_pofile_to_message_format_json(
+        entries, add_explicit_field_for_entity_types=False
+    ) == {"accessRestriction": "Zugriffsbeschränkung"}
+
+
+def test_transform_pofile_to_message_format_json_adds_explicit_fields() -> None:
+    entries = [
+        polib.POEntry(msgid="accessRestriction", msgstr="AddMore"),
+        polib.POEntry(msgid="accessRestriction.plural", msgstr="AddMore.plural"),
+        polib.POEntry(msgid="Entity.dontAddMore", msgstr="DontAddMore"),
+        polib.POEntry(msgid="Entity.dontAddMore.plural", msgstr="DontAddMore.plural"),
+    ]
+    type_additions = {f"{x}.accessRestriction": "AddMore" for x in EXPLICIT_FIELD_TYPES}
+    plural_type_additions = {
+        f"{x}.accessRestriction.plural": "AddMore.plural" for x in EXPLICIT_FIELD_TYPES
+    }
     assert transform_pofile_to_message_format_json(entries) == {
-        "accessRestriction": "Zugriffsbeschränkung"
+        "accessRestriction": "AddMore",
+        **type_additions,
+        "accessRestriction.plural": "AddMore.plural",
+        **plural_type_additions,
+        "Entity.dontAddMore": "DontAddMore",
+        "Entity.dontAddMore.plural": "DontAddMore.plural",
     }

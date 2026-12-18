@@ -36,12 +36,12 @@ export class TextEditor<TNullable extends boolean = false> extends ObjectFormVal
 > {
   protected readonly valueField = computed((): FieldTree<string> => {
     this.value();
-    const outer: FieldTree<string> = this.tree().value;
+    const outer = this.childField("value") as FieldTree<string> | undefined;
     return outer ?? this.placeholderForm.value;
   });
   protected readonly languageField = computed((): FieldTree<TextLanguage | null> => {
     this.value();
-    const outer: FieldTree<TextLanguage | null> = this.tree().language;
+    const outer = this.childField("language") as FieldTree<TextLanguage | null> | undefined;
     return outer ?? this.placeholderForm.language;
   });
 
@@ -70,7 +70,6 @@ export class TextEditor<TNullable extends boolean = false> extends ObjectFormVal
   }
 
   protected selectLanguage(language: TextLanguage | null): void {
-    this.updateValue({ language }, this.nullable());
-    this.touch.emit();
+    this.updateValue({ value: this.valueField()().value(), language }, this.nullable());
   }
 }

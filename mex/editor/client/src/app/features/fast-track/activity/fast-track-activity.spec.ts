@@ -8,23 +8,22 @@ import { By } from "@angular/platform-browser";
 import { Router } from "@angular/router";
 import { TranslocoService } from "@jsverse/transloco";
 
-import { ConceptLookups } from "../../../core/api/concept-lookups.service";
 import { FastTrackSubmission } from "../../../core/api/fast-track-submission";
+import { OptionLookups } from "../../../core/api/option-lookups.service";
 import { ToastNotifier } from "../../../core/notifications/toasts/toast-notifier";
 import { Fieldset } from "../../../shared/fieldset/fieldset";
 import { ReferenceSelect } from "../../../shared/form-controls/reference-select/reference-select";
-import type { PreviewItem } from "../../../shared/models";
 import { asLinkLanguage } from "../../../shared/models";
-import type { CreateItem } from "../../../shared/models/create-item";
+import type { Concept } from "../../../shared/models/concept";
 import { ActivityTypeSchema } from "../../../shared/models/generated/activity";
 import { SubmissionError } from "../../../shared/models/submission-result";
 import { FastTrackActivity } from "./fast-track-activity";
 
 const ACTIVITY_TYPE_ID = ActivityTypeSchema.enum["https://mex.rki.de/item/activity-type-1"];
 
-const conceptOptionsStub = {
-  activityTypeOptions: () => [{ id: ACTIVITY_TYPE_ID, label: "Type 1" }],
-};
+// const conceptOptionsStub = {
+//   activityTypeOptions: () => [{ id: ACTIVITY_TYPE_ID, label: "Type 1" }],
+// };
 
 function createId(identifier: string): string {
   return identifier.replace("-", "").padStart(21, "a");
@@ -67,15 +66,12 @@ function fieldsetEl(fixture: ComponentFixture<FastTrackActivity>, labelKey: stri
 }
 
 /** Locates the `mex-reference-select` instance inside a given fieldset. */
-function referenceSelectIn<T extends PreviewItem | CreateItem>(
-  fixture: ComponentFixture<FastTrackActivity>,
-  labelKey: string,
-) {
-  const match = fieldsetEl(fixture, labelKey).query(By.directive(ReferenceSelect<T>));
+function referenceSelectIn(fixture: ComponentFixture<FastTrackActivity>, labelKey: string) {
+  const match = fieldsetEl(fixture, labelKey).query(By.directive(ReferenceSelect));
   if (!match) {
     throw new Error(`No mex-reference-select found inside the "${labelKey}" fieldset`);
   }
-  return match.componentInstance as ReferenceSelect<T>;
+  return match.componentInstance as ReferenceSelect;
 }
 
 function setNativeValue(
@@ -114,7 +110,7 @@ describe("FastTrackActivity", () => {
     await TestBed.configureTestingModule({
       imports: [FastTrackActivity],
       providers: [
-        { provide: ConceptLookups, useValue: conceptOptionsStub },
+        // { provide: OptionLookups, useValue: conceptOptionsStub },
         { provide: FastTrackSubmission, useValue: { submitActivity: vi.fn() } },
         {
           provide: ToastNotifier,
@@ -122,6 +118,11 @@ describe("FastTrackActivity", () => {
         },
       ],
     }).compileComponents();
+
+    const lookups = TestBed.inject(OptionLookups);
+    vi.spyOn(lookups, "activityTypeOptions").mockReturnValue([
+      { value: ACTIVITY_TYPE_ID, label: "Type 1", data: null as unknown as Concept },
+    ]);
 
     fixture = TestBed.createComponent(FastTrackActivity);
     component = fixture.componentInstance;
@@ -538,8 +539,6 @@ describe("FastTrackActivity", () => {
     });
 
     it("focuses the first invalid control when submitting an invalid form", async () => {
-      vi.spyOn(console, "log").mockImplementation(() => undefined);
-
       await submitForm();
 
       const titleInput = fieldsetEl(fixture, "title").query(By.css("input")).nativeElement;

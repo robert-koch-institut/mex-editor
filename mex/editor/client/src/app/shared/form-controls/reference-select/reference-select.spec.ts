@@ -8,10 +8,8 @@ import { MatInput } from "@angular/material/input";
 import { TranslocoService } from "@jsverse/transloco";
 import { of } from "rxjs";
 
-import type { PreviewItem } from "../../models";
-import type { CreateItem } from "../../models/create-item";
+import type { ReferenceType } from "../../models";
 import { CreateItemDialog } from "./create-item-dialog/create-item-dialog";
-import type { ReferenceSelectTypes } from "./reference-select";
 import { ReferenceSelect } from "./reference-select";
 
 @Component({
@@ -30,14 +28,14 @@ class ReferenceSelectHost {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   readonly model = signal<{ value: any[] | null }>({ value: null });
   readonly f = form(this.model, (path) => required(path.value));
-  readonly editor = viewChild.required(ReferenceSelect<PreviewItem | CreateItem, boolean>);
+  readonly editor = viewChild.required(ReferenceSelect<boolean>);
 
   readonly validEntityTypes = signal([
     "Person",
     "ContactPoint",
     "OrganizationalUnit",
     "Organization",
-  ] as ReferenceSelectTypes[]);
+  ] as ReferenceType[]);
 
   readonly isCreationEnabled = signal(false);
 }
@@ -45,7 +43,7 @@ class ReferenceSelectHost {
 // eslint-disable-next-line max-lines-per-function
 describe("ReferenceSelect", () => {
   let fixture: ComponentFixture<ReferenceSelectHost>;
-  let component: ReferenceSelect<PreviewItem | CreateItem, boolean>;
+  let component: ReferenceSelect<boolean>;
   let httpMock: HttpTestingController;
   let dialogOpenSpy: ReturnType<typeof vi.fn>;
 

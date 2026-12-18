@@ -1,0 +1,20 @@
+<mat-form-field>
+  <mat-label>{{ "zod-union-field-editor.type-select.label" | transloco }}</mat-label>
+  <mat-select
+    #focusFallback
+    [value]="selectedSchema()"
+    (selectionChange)="changeSchema($event.value)"
+  >
+    @for (option of options(); track $index) {
+      <mat-option [value]="option.value">{{ option.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+@if (selectedSchema(); as activeSchema) {
+  <mex-zod-field-editor
+    #focusControl
+    [formField]="field()"
+    [schema]="activeSchema"
+    [nullable]="selectedSchemaNullable()"
+  ></mex-zod-field-editor>
+}

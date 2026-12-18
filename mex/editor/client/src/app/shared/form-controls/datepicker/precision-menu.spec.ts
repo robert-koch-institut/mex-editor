@@ -8,7 +8,7 @@ import type { TranslateParams } from "@jsverse/transloco";
 import { TranslocoService } from "@jsverse/transloco";
 import { vi } from "vitest";
 
-import type { DatepickerPrecision } from "./precision";
+import type { DatePrecision } from "../../models/date-precision";
 import { PrecisionMenu } from "./precision-menu";
 
 describe("PrecisionMenu", () => {
@@ -16,8 +16,8 @@ describe("PrecisionMenu", () => {
   let loader: HarnessLoader;
 
   function setup(inputs: {
-    precision?: DatepickerPrecision;
-    options?: DatepickerPrecision[];
+    precision?: DatePrecision;
+    options?: DatePrecision[];
     disabled?: boolean;
   }) {
     const values = { precision: "day", options: ["year", "month", "day"], ...inputs };

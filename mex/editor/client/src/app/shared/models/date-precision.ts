@@ -5,32 +5,41 @@ import {
   yearMonthDayTimePattern,
   yearMonthPattern,
   yearPattern,
-} from "../../models/generated/shared";
+} from "./generated/shared";
 
 /**
  * Precision for datepicker selection behaviour.
  */
-export type DatepickerPrecision = "year" | "month" | "day" | "datetime";
+export type DatePrecision = "year" | "month" | "day" | "datetime";
 
 /**
  * All precisions, ordered from coarse to fine.
  */
-export const ALL_PRECISIONS: readonly DatepickerPrecision[] = ["year", "month", "day", "datetime"];
+export const ALL_PRECISIONS: readonly DatePrecision[] = ["year", "month", "day", "datetime"];
 
 /**
  * Precision used while no value is set and no other precision is preferred.
  */
-export const DEFAULT_PRECISION: DatepickerPrecision = "day";
+export const DEFAULT_PRECISION: DatePrecision = "day";
 
 /**
  * Most specific first, so a longer value never matches a shorter pattern.
  */
-const PRECISION_REGEXES: readonly (readonly [DatepickerPrecision, RegExp])[] = [
+const PRECISION_REGEXES: readonly (readonly [DatePrecision, RegExp])[] = [
   ["datetime", new RegExp(yearMonthDayTimePattern)],
   ["day", new RegExp(yearMonthDayPattern)],
   ["month", new RegExp(yearMonthPattern)],
   ["year", new RegExp(yearPattern)],
 ];
+
+/**
+ * Get the date precision for the given regex.
+ * @param regEx The regEx to search for.
+ * @returns The found date precision matching the given regex.
+ */
+export function getPrecision(regEx: string) {
+  return PRECISION_REGEXES.find((x) => x[1].source === regEx)?.[0];
+}
 
 const TIME_PATTERN = /^(\d{2}):(\d{2})/;
 
@@ -39,7 +48,7 @@ const TIME_PATTERN = /^(\d{2}):(\d{2})/;
  * @param value Value string in one of the supported formats.
  * @returns The precision of the value or null if it matches no format.
  */
-export function detectPrecision(value: string | null): DatepickerPrecision | null {
+export function detectPrecision(value: string | null): DatePrecision | null {
   if (!value) return null;
   return PRECISION_REGEXES.find(([, regex]) => regex.test(value))?.[0] ?? null;
 }
@@ -55,14 +64,13 @@ export function detectPrecision(value: string | null): DatepickerPrecision | nul
  */
 export function resolvePrecision(
   value: string | null,
-  preferred: readonly (DatepickerPrecision | null | undefined)[],
-  allowed: readonly DatepickerPrecision[],
-): DatepickerPrecision {
+  preferred: readonly (DatePrecision | null | undefined)[],
+  allowed: readonly DatePrecision[],
+): DatePrecision {
   const detected = detectPrecision(value);
   if (detected) return detected;
   const preference = preferred.find(
-    (precision): precision is DatepickerPrecision =>
-      precision != null && allowed.includes(precision),
+    (precision): precision is DatePrecision => precision != null && allowed.includes(precision),
   );
   if (preference) return preference;
   return allowed.includes(DEFAULT_PRECISION)
@@ -81,10 +89,10 @@ export function resolvePrecision(
  */
 export function resolvePrecisionFromText(
   text: string,
-  current: DatepickerPrecision,
-  allowed: readonly DatepickerPrecision[],
-  matches: (precision: DatepickerPrecision) => boolean,
-): DatepickerPrecision | null {
+  current: DatePrecision,
+  allowed: readonly DatePrecision[],
+  matches: (precision: DatePrecision) => boolean,
+): DatePrecision | null {
   if (!text) return null;
   const candidates = [current, ...ALL_PRECISIONS.filter((precision) => precision !== current)];
   return (
@@ -111,7 +119,7 @@ export function parseValue(value: string | null): DateTime | null {
  * @param precision Precision of the resulting string.
  * @returns Value string.
  */
-export function serializeValue(date: DateTime, precision: DatepickerPrecision): string {
+export function serializeValue(date: DateTime, precision: DatePrecision): string {
   const utc = date.toUTC();
   switch (precision) {
     case "year":
@@ -132,11 +140,7 @@ export function serializeValue(date: DateTime, precision: DatepickerPrecision): 
  * @param time Time of day (HH:mm), only used for the datetime precision.
  * @returns The normalized UTC date.
  */
-export function applyPrecision(
-  date: DateTime,
-  precision: DatepickerPrecision,
-  time = "",
-): DateTime {
+export function applyPrecision(date: DateTime, precision: DatePrecision, time = ""): DateTime {
   const { year, month, day } = date;
   switch (precision) {
     case "year":

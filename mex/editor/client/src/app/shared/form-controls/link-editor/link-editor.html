@@ -2,7 +2,7 @@
   <div class="url">
     <mat-form-field class="w-100">
       <mat-label>{{ t("Link.url") }}</mat-label>
-      <input matInput #focusInput type="url" [formField]="urlField()" (blur)="touch.emit()" />
+      <input matInput #focusInput type="url" [formField]="urlField()" />
     </mat-form-field>
     <mex-field-errors
       [errors]="urlField()().errors()"
@@ -12,7 +12,7 @@
   <div class="title">
     <mat-form-field class="w-100">
       <mat-label>{{ t("Link.title") }}</mat-label>
-      <input mexNullableInput [formField]="titleField()" (blur)="touch.emit()" />
+      <input mexNullableInput [formField]="titleField()" />
       <mex-link-language-menu
         matSuffix
         [language]="language()"

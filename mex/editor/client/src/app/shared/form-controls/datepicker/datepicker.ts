@@ -28,9 +28,7 @@ import { MatInput } from "@angular/material/input";
 import { TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 import { DateTime } from "luxon";
 
-import type { MaybeNull } from "../nullable-form-value-control";
-import { NullableFormValueControl } from "../nullable-form-value-control";
-import type { DatepickerPrecision } from "./precision";
+import type { DatePrecision } from "../../models/date-precision";
 import {
   ALL_PRECISIONS,
   applyPrecision,
@@ -38,10 +36,12 @@ import {
   resolvePrecision,
   resolvePrecisionFromText,
   serializeValue,
-} from "./precision";
+} from "../../models/date-precision";
+import type { MaybeNull } from "../nullable-form-value-control";
+import { NullableFormValueControl } from "../nullable-form-value-control";
 import { PrecisionMenu } from "./precision-menu";
 
-export type { DatepickerPrecision } from "./precision";
+export type { DatePrecision as DatepickerPrecision } from "../../models/date-precision";
 
 @Component({
   selector: "mex-datepicker",
@@ -82,9 +82,9 @@ export class Datepicker<TNullable extends boolean = false> extends NullableFormV
   readonly maxDate = input<DateTime | null>(null);
 
   /** Precisions the user may choose from. An empty list allows all precisions. */
-  readonly allowedPrecisions = input<readonly DatepickerPrecision[]>(ALL_PRECISIONS);
+  readonly allowedPrecisions = input<readonly DatePrecision[]>(ALL_PRECISIONS);
   /** Preferred precision while no value is set. */
-  readonly precision = input<DatepickerPrecision | null>(null);
+  readonly precision = input<DatePrecision | null>(null);
 
   protected readonly allowed = computed(() => {
     const list = this.allowedPrecisions();
@@ -96,10 +96,10 @@ export class Datepicker<TNullable extends boolean = false> extends NullableFormV
   protected readonly mode = linkedSignal<
     {
       value: MaybeNull<string, TNullable>;
-      precision: DatepickerPrecision | null;
-      allowed: readonly DatepickerPrecision[];
+      precision: DatePrecision | null;
+      allowed: readonly DatePrecision[];
     },
-    DatepickerPrecision
+    DatePrecision
   >({
     source: () => ({
       value: this.value(),
@@ -141,7 +141,7 @@ export class Datepicker<TNullable extends boolean = false> extends NullableFormV
    * Value the shown date stands for. An invalid date (partial input) stands for null,
    * which is also what is emitted for it, so the typed text is not overwritten.
    */
-  private serializeDisplay(date: DateTime | null, mode: DatepickerPrecision): string | null {
+  private serializeDisplay(date: DateTime | null, mode: DatePrecision): string | null {
     return date?.isValid ? serializeValue(date, mode) : null;
   }
 
@@ -216,7 +216,7 @@ export class Datepicker<TNullable extends boolean = false> extends NullableFormV
    * `dateAdapter.parse` is not suitable: it accepts ISO 8601 first, so "2026" is a valid date
    * in every precision and the text would never tell the precisions apart.
    */
-  private parseStrict(text: string, precision: DatepickerPrecision): DateTime | null {
+  private parseStrict(text: string, precision: DatePrecision): DateTime | null {
     const parsed = DateTime.fromFormat(text, this.formats.formatFor(precision), {
       zone: "utc",
       locale: this.translocoService.getActiveLang(),
@@ -247,7 +247,7 @@ export class Datepicker<TNullable extends boolean = false> extends NullableFormV
     if (date) this.commit(this.normalize(date));
   }
 
-  protected onPrecisionChange(precision: DatepickerPrecision): void {
+  protected onPrecisionChange(precision: DatePrecision): void {
     if (precision === this.mode() || !this.allowed().includes(precision)) return;
     const date = this.parsed();
     this.mode.set(precision); // before commit, so serialization uses the new mode
@@ -306,7 +306,7 @@ export class DatepickerErrorStateMatcher implements ErrorStateMatcher {
  */
 export class PrecisionDateFormats implements MatDateFormats {
   private readonly translocoService = inject(TranslocoService);
-  private precision: Signal<DatepickerPrecision> = signal<DatepickerPrecision>("day");
+  private precision: Signal<DatePrecision> = signal<DatePrecision>("day");
 
   constructor(private readonly base: MatDateFormats) {}
 
@@ -314,7 +314,7 @@ export class PrecisionDateFormats implements MatDateFormats {
    * Binds the precision the formats should follow.
    * @param precision Signal with the current precision.
    */
-  bindPrecision(precision: Signal<DatepickerPrecision>): void {
+  bindPrecision(precision: Signal<DatePrecision>): void {
     this.precision = precision;
   }
 
@@ -333,7 +333,7 @@ export class PrecisionDateFormats implements MatDateFormats {
    * @param precision Precision to get the input format for.
    * @returns The input format.
    */
-  formatFor(precision: DatepickerPrecision): string {
+  formatFor(precision: DatePrecision): string {
     return this.override(precision) ?? this.base.parse.dateInput;
   }
 
@@ -342,7 +342,7 @@ export class PrecisionDateFormats implements MatDateFormats {
    * @param precision Precision to get the override for.
    * @returns The input format or null.
    */
-  private override(precision: DatepickerPrecision): string | null {
+  private override(precision: DatePrecision): string | null {
     switch (precision) {
       case "year":
         return "yyyy";

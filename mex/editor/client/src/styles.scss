@@ -9,6 +9,7 @@
 // components according to the Material 3 design spec.
 @use "@angular/material" as mat;
 @use "./rki-theme.scss" as rki;
+@use "./util.scss" as util;
 
 @import "@angular/cdk/overlay-prebuilt.css";
 
@@ -64,3 +65,5 @@ a {
   font-feature-settings: "liga";
   -webkit-font-smoothing: antialiased;
 }
+
+@include util.util();

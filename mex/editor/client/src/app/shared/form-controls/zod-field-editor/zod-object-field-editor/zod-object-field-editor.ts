@@ -12,11 +12,10 @@ import { type FieldTree, FormField } from "@angular/forms/signals";
 import type z from "zod";
 
 import { Fieldset } from "../../../fieldset/fieldset";
-import { validateZodSchema } from "../../../models/validate-zod-schema";
-import { createEmptyValue, unwrapDetailed } from "../../../models/zod-util";
+import { createEmptyValue, isSchemaValue, unwrapDetailed } from "../../../models/zod-util";
 import { FieldCategoryPipe } from "../../../pipes/field-category-pipe";
 import { ObjectFormValueControl } from "../../object-form-value-control";
-import { checkIfValueMatchesObjectShape } from "../helper";
+import { validateZodSchema } from "../../zod-validate-schema";
 import { ZodFieldEditor } from "../zod-field-editor";
 
 @Component({
@@ -71,7 +70,7 @@ export class ZodObjectFieldEditor<
       const schema = this.schema();
       untracked(() => {
         const value = this.value();
-        const matching = checkIfValueMatchesObjectShape(schema, value);
+        const matching = isSchemaValue(schema, value);
         if (!matching) {
           this.updateValue(this.createEmpty(), this.nullable());
         }

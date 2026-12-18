@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type z from "zod";
 
 import { LinkFormModelSchema, TextFormModelSchema } from "../../../models";
-import { validateZodSchema } from "../../../models/validate-zod-schema";
+import { validateZodSchema } from "../../zod-validate-schema";
 import { ZodObjectFieldEditor } from "./zod-object-field-editor";
 
 type TestModel = Record<string, unknown> | null;

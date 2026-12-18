@@ -21,7 +21,7 @@ import type { MaybeNull } from "../nullable-form-value-control";
 import { NullableFormValueControl } from "../nullable-form-value-control";
 
 /**
- * ArrayItemContext API documentation.
+ * Typed context for each item inside the array-form-value-control.
  */
 export interface ArrayItemContext<T> {
   $implicit: FieldTree<T>;
@@ -34,7 +34,7 @@ export interface ArrayItemContext<T> {
 
 @Directive({ selector: "ng-template[mexArrayItem]" })
 /**
- * ArrayItemTemplate API documentation.
+ * Directive to ensure correct typing in array template.
  */
 export class ArrayItemTemplate<T, TNullable extends boolean = false> {
   /** Only a type hint for the template type checker. Pass the same field as on the host. */

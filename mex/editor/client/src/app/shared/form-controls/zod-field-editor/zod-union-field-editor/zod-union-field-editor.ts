@@ -1,4 +1,3 @@
-import type { ElementRef } from "@angular/core";
 import { Component, computed, forwardRef, linkedSignal, signal, viewChild } from "@angular/core";
 import { FormField } from "@angular/forms/signals";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
@@ -6,10 +5,9 @@ import { MatOption, MatSelect } from "@angular/material/select";
 import { translateSignal, TranslocoPipe } from "@jsverse/transloco";
 import type z from "zod";
 
-import { createEmptyValue, unwrapDetailed } from "../../../models/zod-util";
+import { createEmptyValue, isSchemaValue, unwrapDetailed } from "../../../models/zod-util";
 import type { MaybeNull } from "../../nullable-form-value-control";
 import { ZodFormValueControl } from "../../zod-form-value-control";
-import { checkIfValueMatchesObjectShape } from "../helper";
 import { ZodFieldEditor } from "../zod-field-editor";
 
 @Component({
@@ -53,7 +51,7 @@ export class ZodUnionFieldEditor<
     if (userSchema) {
       return userSchema;
     }
-    const result = options.find((x) => x.value && checkIfValueMatchesObjectShape(x.value, value));
+    const result = options.find((x) => x.value && isSchemaValue(x.value, value));
     return result?.value ?? null;
   });
 
@@ -77,9 +75,10 @@ export class ZodUnionFieldEditor<
     this.userSchema.set(null);
   }
 
-  protected readonly activeFocusContol = viewChild<ElementRef<HTMLElement>>("focusControl");
+  protected readonly focusFallback = viewChild.required("focusFallback", { read: MatSelect });
+  protected readonly focusContol = viewChild("focusControl", { read: ZodFieldEditor });
 
   override focus(options?: FocusOptions): void {
-    this.activeFocusContol()?.nativeElement.focus(options);
+    (this.focusContol() ?? this.focusFallback()).focus(options);
   }
 }

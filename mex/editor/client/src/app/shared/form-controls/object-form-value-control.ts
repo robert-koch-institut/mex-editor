@@ -4,7 +4,6 @@ import { disabled, form, readonly } from "@angular/forms/signals";
 
 import type { MaybeNull } from "./nullable-form-value-control";
 import { NullableFormValueControl } from "./nullable-form-value-control";
-import { copyTracking } from "./zod-field-editor/helper";
 
 @Directive()
 /**
@@ -99,4 +98,15 @@ export abstract class ObjectFormValueControl<
  */
 function isOrphanFieldError(error: unknown): boolean {
   return error instanceof Error && /^NG0190[24]\b/.test(error.message);
+}
+
+/**
+ * Copies the tracking properties of the given source to the target object.
+ * @param source The source to read the tracking properties.
+ * @param target The target to write the read tracking properties.
+ */
+function copyTracking(source: Record<PropertyKey, unknown>, target: Record<PropertyKey, unknown>) {
+  for (const sym of Object.getOwnPropertySymbols(source)) {
+    target[sym] = source[sym];
+  }
 }

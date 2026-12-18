@@ -16,6 +16,7 @@ import { ZodArrayFieldEditor } from "../../../shared/form-controls/zod-field-edi
 import { ZodEnumFieldEditor } from "../../../shared/form-controls/zod-field-editor/zod-enum-field-editor/zod-enum-field-editor";
 import { ZodFieldEditor } from "../../../shared/form-controls/zod-field-editor/zod-field-editor";
 import { ZodObjectFieldEditor } from "../../../shared/form-controls/zod-field-editor/zod-object-field-editor/zod-object-field-editor";
+import { validateZodSchema } from "../../../shared/form-controls/zod-validate-schema";
 import type { LinkFormModel, TextFormModel } from "../../../shared/models";
 import { LinkFormModelSchema, TextFormModelSchema } from "../../../shared/models";
 import {
@@ -29,7 +30,6 @@ import {
   ResourceTypeGeneralSchema,
 } from "../../../shared/models/generated/resource";
 import { TextSchema } from "../../../shared/models/generated/shared";
-import { validateZodSchema } from "../../../shared/models/validate-zod-schema";
 import { formModelSchema } from "../../../shared/models/zod-form-model";
 import { recommended } from "../../../shared/models/zod-meta";
 import { reference } from "../../../shared/models/zod-reference";

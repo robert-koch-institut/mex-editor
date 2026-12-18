@@ -12,9 +12,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import z from "zod";
 
 import { LinkFormModelSchema, TextFormModelSchema } from "../../models";
-import { validateZodSchema } from "../../models/validate-zod-schema";
 import { NumberEditor } from "../number-editor/number-editor";
 import { StringEditor } from "../string-editor/string-editor";
+import { validateZodSchema } from "../zod-validate-schema";
 import { ZodEnumFieldEditor } from "./zod-enum-field-editor/zod-enum-field-editor";
 import { ZodFieldEditor } from "./zod-field-editor";
 import { ZodObjectFieldEditor } from "./zod-object-field-editor/zod-object-field-editor";

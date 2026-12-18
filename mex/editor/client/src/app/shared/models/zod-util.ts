@@ -89,3 +89,72 @@ function emptyValueOf(schema: z.ZodType, recurse: typeof createEmptyValue): unkn
 
   return undefined;
 }
+
+function stripPrimitive(schema: z.ZodType): z.ZodType | undefined {
+  if (schema instanceof z.ZodString) return z.string();
+  if (schema instanceof z.ZodNumber) return z.number();
+  if (schema instanceof z.ZodBoolean) return z.boolean();
+  if (schema instanceof z.ZodDate) return z.date();
+  return undefined;
+}
+
+/**
+ * Removes all checks from the given schema but keeps its shape.
+ * @param schema The schema to remove the checks from.
+ * @returns The new schema containing no checks, but have same shape as the input schema.
+ */
+export function stripChecks<T extends z.ZodType>(schema: T): z.ZodType {
+  const primitive = stripPrimitive(schema);
+  if (primitive) return primitive;
+
+  // Unwrap modifiers
+  if (schema instanceof z.ZodOptional) return stripChecks(schema.unwrap() as z.ZodType).optional();
+  if (schema instanceof z.ZodNullable) return stripChecks(schema.unwrap() as z.ZodType).nullable();
+  if (schema instanceof z.ZodDefault) return stripChecks(schema.def.innerType as z.ZodType);
+
+  // Recurse into Arrays
+  if (schema instanceof z.ZodArray) {
+    return z.array(stripChecks(schema.element as z.ZodType));
+  }
+
+  // Recurse into Unions
+  if (schema instanceof z.ZodUnion) {
+    return z.union(
+      (schema.options as z.ZodType[]).map((option) => stripChecks(option)) as [
+        z.ZodType,
+        z.ZodType,
+        ...z.ZodType[],
+      ],
+    );
+  }
+
+  // Recurse into Objects (also strips object-level .refine() / .strict())
+  if (schema instanceof z.ZodObject) {
+    const newShape: Record<string, z.ZodType> = {};
+    for (const [key, val] of Object.entries(schema.shape)) {
+      newShape[key] = stripChecks(val as z.ZodType);
+    }
+    return z.object(newShape);
+  }
+
+  // Unwrap ZodEffects (.refine / .transform / .superRefine)
+  if ("innerType" in schema.def) {
+    return stripChecks(schema.def.innerType as z.ZodType);
+  }
+
+  return schema;
+}
+
+/**
+ * Checks if given value is matching the shape of given schema.
+ * Note: All checks of given schema are skipped. This method only compares the shape/structur.
+ * @param schema The schema the value is checked against.
+ * @param value The value that is compared with against the schema.
+ * @returns True if the given value shape/structure matching given schema (without checks); otherwise false.
+ */
+export function isSchemaValue(schema: z.ZodType, value: unknown) {
+  if (unwrapDetailed(schema).nullable && value === null) {
+    return true;
+  }
+  return stripChecks(schema).safeParse(value).success;
+}

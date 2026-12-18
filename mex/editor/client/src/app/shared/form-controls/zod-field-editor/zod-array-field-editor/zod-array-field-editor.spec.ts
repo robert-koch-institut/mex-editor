@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import z from "zod";
 
 import { TextFormModelSchema } from "../../../models";
-import { validateZodSchema } from "../../../models/validate-zod-schema";
+import { validateZodSchema } from "../../zod-validate-schema";
 import { ZodFieldEditor } from "../zod-field-editor";
 
 @Component({

@@ -1,10 +1,9 @@
 import { Directive, effect, input, untracked } from "@angular/core";
 import type z from "zod";
 
-import { createEmptyValue, unwrapDetailed } from "../models/zod-util";
+import { createEmptyValue, isSchemaValue, unwrapDetailed } from "../models/zod-util";
 import type { MaybeNull } from "./nullable-form-value-control";
 import { NullableFormValueControl } from "./nullable-form-value-control";
-import { checkIfValueMatchesObjectShape } from "./zod-field-editor/helper";
 
 @Directive()
 /**
@@ -57,7 +56,7 @@ export abstract class ZodFormValueControl<
    * @returns True if the value can stay.
    */
   protected fitsSchema(schema: TSchema, value: unknown): boolean {
-    return checkIfValueMatchesObjectShape(schema, value);
+    return isSchemaValue(schema, value);
   }
 
   /**

@@ -74,6 +74,7 @@ export type ExtractedOrganizationalUnit = z.infer<typeof ExtractedOrganizational
  * Zod schema for MergedOrganizationalUnit (extends BaseOrganizationalUnit).
  */
 export const MergedOrganizationalUnitSchema = BaseOrganizationalUnitSchema.extend({
+  name: z.array(TextSchema).optional(),
   $type: z.literal("MergedOrganizationalUnit").default("MergedOrganizationalUnit"),
   identifier: z.string().regex(new RegExp(identifierPattern)),
   supersededBy: z.string().regex(new RegExp(identifierPattern)).nullish(),

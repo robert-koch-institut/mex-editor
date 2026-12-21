@@ -286,6 +286,9 @@ export type ExtractedActivity = z.infer<typeof ExtractedActivitySchema>;
  * Zod schema for MergedActivity (extends BaseActivity).
  */
 export const MergedActivitySchema = BaseActivitySchema.extend({
+  contact: z.array(z.string().regex(new RegExp(identifierPattern))).optional(),
+  responsibleUnit: z.array(z.string().regex(new RegExp(identifierPattern))).optional(),
+  title: z.array(TextSchema).optional(),
   $type: z.literal("MergedActivity").default("MergedActivity"),
   identifier: z.string().regex(new RegExp(identifierPattern)),
   supersededBy: z.string().regex(new RegExp(identifierPattern)).nullish(),

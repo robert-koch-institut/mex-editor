@@ -1,3 +1,4 @@
+import collections.abc
 import typing
 from enum import Enum
 from types import UnionType
@@ -167,8 +168,8 @@ def resolve_annotation(
     """Resolve one field's annotation into a `Node`.
 
     Takes any `Annotated`/`Field(...)` metadata into account. Recursive: unwraps
-    `Annotated`, `Optional`/`Union`, and `list[...]` before classifying the
-    innermost type.
+    `Annotated`, `Optional`/`Union`, and `list[...]`/`Sequence[...]` before
+    classifying the innermost type.
 
     Reads the annotation directly rather than going through
     `model_json_schema()`, which flattens away things the generator needs: a
@@ -187,14 +188,14 @@ def resolve_annotation(
     if _is_union(origin):
         return _resolve_union(annotation, metadata)
 
-    if origin is list:
+    if origin in (list, collections.abc.Sequence):
         args = typing.get_args(annotation)
         # NB: `metadata` deliberately does not reach the item -- min_length /
         # max_length on a list field bound the list, not each element.
         item = (
             resolve_annotation(args[0]).node
             if args
-            else UnknownNode("bare `list` with no item type")
+            else UnknownNode(f"bare `{origin.__name__}` with no item type")
         )
         c = _meta_constraints(metadata)
         return ResolvedField(

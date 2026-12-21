@@ -10,13 +10,13 @@ requires-python = ">=3.15,<3.16"
 dependencies = [
     "backoff>=2,<3",
     "click>=8,<9",
-    "fastapi>=0.162,<1",
-    "mex-common>=3.6,<4",
+    "fastapi>=0.168",
+    "mex-common>=4",
     "mex-model>=5.2,<5.3",
     "nodeenv>=1.12,<2",
     "polib>=1.2,<2",
     "requests>=2,<3",
-    "uvicorn>=0.54,<1",
+    "uvicorn>=0.58",
 ]
 
 [dependency-groups]

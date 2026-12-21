@@ -93,18 +93,18 @@ def _shared_base(model: type[BaseModel]) -> type[BaseModel] | None:
     """Return the domain base `model` might share with a sibling, if any.
 
     mex-common composes Extracted/Merged as `class ExtractedX(BaseX,
-    ExtractedData)`, declaring the domain base first. Private (leading "_") and
-    framework bases are skipped: two unrelated private bases can legitimately
-    share a name, as mex-common's per-module `_BaseRuleSet` does.
+    ExtractedData)` or `class MergedX(_SparseLists, BaseX, MergedItem)`: the
+    domain base is the first base that is neither private nor a framework base.
+    Private (leading "_") bases are skipped: two unrelated private bases can
+    legitimately share a name, as mex-common's per-module `_BaseRuleSet` does.
     """
-    if not model.__bases__:
-        return None
-    base = model.__bases__[0]
-    if not (isinstance(base, type) and issubclass(base, BaseModel)):
-        return None
-    if base in _NON_DOMAIN_BASES or base.__name__.startswith("_"):
-        return None
-    return base if base.model_fields else None
+    for base in model.__bases__:
+        if not (isinstance(base, type) and issubclass(base, BaseModel)):
+            continue
+        if base in _NON_DOMAIN_BASES or base.__name__.startswith("_"):
+            continue
+        return base if base.model_fields else None
+    return None
 
 
 def _factor_bases(index: SchemaIndex, bundle: Bundle, reg: _Registrar) -> None:

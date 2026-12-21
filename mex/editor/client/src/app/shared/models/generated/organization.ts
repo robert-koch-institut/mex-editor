@@ -84,6 +84,7 @@ export type ExtractedOrganization = z.infer<typeof ExtractedOrganizationSchema>;
  * Zod schema for MergedOrganization (extends BaseOrganization).
  */
 export const MergedOrganizationSchema = BaseOrganizationSchema.extend({
+  officialName: z.array(TextSchema).optional(),
   $type: z.literal("MergedOrganization").default("MergedOrganization"),
   identifier: z.string().regex(new RegExp(identifierPattern)),
   supersededBy: z.string().regex(new RegExp(identifierPattern)).nullish(),

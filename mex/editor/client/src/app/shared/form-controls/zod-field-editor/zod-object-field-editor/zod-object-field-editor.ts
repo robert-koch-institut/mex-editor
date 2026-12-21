@@ -1,12 +1,4 @@
-import {
-  Component,
-  computed,
-  effect,
-  forwardRef,
-  input,
-  untracked,
-  viewChild,
-} from "@angular/core";
+import { Component, computed, forwardRef, input, viewChild } from "@angular/core";
 import type { SchemaPath, SchemaPathTree } from "@angular/forms/signals";
 import { type FieldTree, FormField } from "@angular/forms/signals";
 import type z from "zod";
@@ -14,6 +6,7 @@ import type z from "zod";
 import { Fieldset } from "../../../fieldset/fieldset";
 import { createEmptyValue, isSchemaValue, unwrapDetailed } from "../../../models/zod-util";
 import { FieldCategoryPipe } from "../../../pipes/field-category-pipe";
+import type { MaybeNull } from "../../nullable-form-value-control";
 import { ObjectFormValueControl } from "../../object-form-value-control";
 import { validateZodSchema } from "../../zod-validate-schema";
 import { ZodFieldEditor } from "../zod-field-editor";
@@ -55,18 +48,11 @@ export class ZodObjectFieldEditor<
     }));
   });
 
-  constructor() {
-    super();
-    effect(() => {
-      const schema = this.schema();
-      untracked(() => {
-        const value = this.value();
-        const matching = isSchemaValue(schema, value);
-        if (!matching) {
-          this.updateValue(this.createEmpty(), this.nullable());
-        }
-      });
-    });
+  protected override coerce(
+    value: MaybeNull<z.infer<T>, TNullable>,
+  ): MaybeNull<z.infer<T>, TNullable> {
+    const normalized = super.coerce(value);
+    return isSchemaValue(this.schema(), normalized) ? normalized : this.toValue(this.createEmpty());
   }
 
   protected override initializeForm(path: SchemaPathTree<z.infer<T>>): void {

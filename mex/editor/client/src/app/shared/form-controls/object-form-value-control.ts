@@ -1,6 +1,6 @@
-import { afterRenderEffect, computed, Directive, linkedSignal, untracked } from "@angular/core";
+import { computed, Directive, untracked } from "@angular/core";
 import type { FieldTree, SchemaPath, SchemaPathTree } from "@angular/forms/signals";
-import { disabled, form, readonly } from "@angular/forms/signals";
+import { disabled, form, readonly, transformedValue } from "@angular/forms/signals";
 
 import type { MaybeNull } from "./nullable-form-value-control";
 import { NullableFormValueControl } from "./nullable-form-value-control";
@@ -22,28 +22,24 @@ export abstract class ObjectFormValueControl<
     return this.field()().fieldTree as FieldTree<T>;
   });
 
-  protected readonly placeholder = linkedSignal(() => this.value() ?? this.createEmpty(), {
-    equal: (left, right) => {
-      return this.areEqual(left, right);
-    },
+  /**
+   * The draft of the object the inputs are bound to. Writing to it parses it and sets the value
+   * right away, in the event handler of the input and not in an effect.
+   */
+  protected readonly placeholder = transformedValue<MaybeNull<T, TNullable>, T>(this.value, {
+    format: (value) => value ?? this.createEmpty(),
+    parse: (draft) => ({ value: this.toValue(draft) }),
   });
   protected readonly placeholderForm = form<T>(this.placeholder, (path) =>
     this.initializeForm(path),
   );
 
-  constructor() {
-    super();
-
-    // Not a plain `effect`: a component effect runs in the middle of a change detection pass, after
-    // the ancestors of this control have been refreshed. If this control is an item of an array that
-    // changes from `null` to an object, the form creates a new field for the item, and this control
-    // would still read the children of the replaced field in the same pass, which throws
-    // "NG01902: Orphan field". After the render, the next pass hands over the new field first.
-    afterRenderEffect(() => {
-      const nullable = this.nullable();
-      const current = this.placeholder();
-      untracked(() => this.updateValue(current, nullable));
-    });
+  protected override coerce(value: MaybeNull<T, TNullable>): MaybeNull<T, TNullable> {
+    // an empty object of a nullable control is null, null in a non-nullable control is an object
+    const update = this.toValue(value ?? this.createEmpty());
+    const unchanged =
+      update === null ? value === null : value !== null && this.areEqual(update, value);
+    return unchanged ? value : update;
   }
 
   protected abstract areEqual(left: T, right: T): boolean;
@@ -58,16 +54,28 @@ export abstract class ObjectFormValueControl<
     return this.areEqual(value, this.createEmpty());
   }
 
-  protected updateValue(value: T, nullable: TNullable) {
-    // Keep the tracking symbols of the previous object, but none of its keys: after a schema
-    // change they belong to the old schema.
-    const current = { ...value } as T;
-    const previous = this.value();
+  /**
+   * The value for a draft: null if it is empty and the control is nullable. It keeps the tracking
+   * symbols of the previous object, but none of its keys: after a schema change they belong to the
+   * old schema.
+   * @param draft The edited object.
+   * @returns The value to set.
+   */
+  protected toValue(draft: T): MaybeNull<T, TNullable> {
+    const current = { ...draft } as T;
+    const previous = untracked(() => this.value());
     if (previous !== null && typeof previous === "object") {
       copyTracking(previous as Record<PropertyKey, unknown>, current);
     }
-    const update = this.isEmpty(current) && nullable ? null : current;
-    this.value.set(update as MaybeNull<T, TNullable>);
+    return (this.isEmpty(current) && this.nullable() ? null : current) as MaybeNull<T, TNullable>;
+  }
+
+  /**
+   * Replaces the whole object, for example after a choice in a menu.
+   * @param value The new object.
+   */
+  protected updateValue(value: T): void {
+    this.placeholder.set(value);
   }
 }
 

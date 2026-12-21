@@ -1,4 +1,4 @@
-import { Directive, effect, input, untracked } from "@angular/core";
+import { Directive, input } from "@angular/core";
 import type z from "zod";
 
 import { createEmptyValue, isSchemaValue, unwrapDetailed } from "../models/zod-util";
@@ -24,20 +24,21 @@ export abstract class ZodFormValueControl<
 > extends NullableFormValueControl<TValue, TNullable> {
   readonly schema = input.required<TSchema>();
 
-  constructor() {
-    super();
+  private previousSchema: TSchema | undefined;
 
-    let previous: TSchema | undefined;
-    effect(() => {
-      const schema = this.schema();
-      untracked(() => {
-        const changed = previous !== undefined && previous !== schema;
-        previous = schema;
-        if (changed) {
-          this.handleSchemaChange(schema);
-        }
-      });
-    });
+  protected override coerce(value: MaybeNull<TValue, TNullable>): MaybeNull<TValue, TNullable> {
+    const schema = this.schema();
+    const changed = this.previousSchema !== undefined && this.previousSchema !== schema;
+    this.previousSchema = schema;
+    if (!changed) {
+      return value;
+    }
+
+    this.onSchemaChange();
+    const nullable = this.nullable();
+    const fits =
+      value === null ? nullable || unwrapDetailed(schema).nullable : this.fitsSchema(schema, value);
+    return fits ? value : this.createEmptyValueFor(schema, nullable);
   }
 
   /**
@@ -67,16 +68,5 @@ export abstract class ZodFormValueControl<
    */
   protected createEmptyValueFor(schema: TSchema, nullable: boolean): MaybeNull<TValue, TNullable> {
     return (nullable ? null : createEmptyValue(schema)) as MaybeNull<TValue, TNullable>;
-  }
-
-  private handleSchemaChange(schema: TSchema): void {
-    this.onSchemaChange();
-    const nullable = this.nullable();
-    const value = this.value();
-    const fits =
-      value === null ? nullable || unwrapDetailed(schema).nullable : this.fitsSchema(schema, value);
-    if (!fits) {
-      this.value.set(this.createEmptyValueFor(schema, nullable));
-    }
   }
 }

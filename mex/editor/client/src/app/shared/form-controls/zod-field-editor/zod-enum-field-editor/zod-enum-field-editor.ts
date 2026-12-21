@@ -1,14 +1,5 @@
 import type { Signal } from "@angular/core";
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  signal,
-  untracked,
-  viewChild,
-} from "@angular/core";
+import { Component, computed, inject, input, signal, viewChild } from "@angular/core";
 import { FormField } from "@angular/forms/signals";
 import { MatFormField } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
@@ -90,20 +81,11 @@ export class ZodEnumFieldEditor<
     [LinkLanguageSchema, this.lookups.linkLanguageOptions],
   ]);
 
-  constructor() {
-    super();
-    effect(() => {
-      const multiple = this.multiple();
-      const nullable = this.nullable();
-      const value = this.value();
-      const schema = this.schema();
-      untracked(() => {
-        const update = this.coerceValue(multiple, nullable, value, schema);
-        if (update !== value) {
-          this.value.set(update);
-        }
-      });
-    });
+  protected override coerce(
+    value: MaybeNull<MaybeArray<z.infer<T>, TMultiple>, TNullable>,
+  ): MaybeNull<MaybeArray<z.infer<T>, TMultiple>, TNullable> {
+    const checked = super.coerce(value);
+    return this.coerceValue(this.multiple(), this.nullable(), checked, this.schema());
   }
 
   protected override fitsSchema(schema: T, value: unknown): boolean {

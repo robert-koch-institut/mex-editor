@@ -5,12 +5,10 @@ import {
   computed,
   contentChild,
   Directive,
-  effect,
   inject,
   input,
   linkedSignal,
   TemplateRef,
-  untracked,
   viewChild,
 } from "@angular/core";
 import type { Field, FieldTree } from "@angular/forms/signals";
@@ -71,19 +69,14 @@ export class ArrayFormValueControl<
     contentChild.required<ArrayItemTemplate<MaybeNull<T, boolean>>>(ArrayItemTemplate);
   protected readonly tree = computed(() => this.field() as FieldTree<MaybeNull<T, boolean>[]>);
 
-  constructor() {
-    super();
-    effect(() => {
-      const nullable = this.nullable();
-      untracked(() => {
-        const value = this.value();
-        if (!nullable && value === null) {
-          this.value.set([]);
-        } else if (nullable && value !== null && value.length === 0) {
-          this.value.set(null as MaybeNull<T[], TNullable>);
-        }
-      });
-    });
+  protected override coerce(value: MaybeNull<T[], TNullable>): MaybeNull<T[], TNullable> {
+    if (value === null && !this.nullable()) {
+      return [] as MaybeNull<T[], TNullable>;
+    }
+    if (value !== null && value.length === 0 && this.nullable()) {
+      return null as MaybeNull<T[], TNullable>;
+    }
+    return value;
   }
 
   // --- Stable row ids (so views and focus survive remove/move) ---

@@ -1,5 +1,5 @@
 import type { ElementRef } from "@angular/core";
-import { Component, effect, input, untracked, viewChild } from "@angular/core";
+import { Component, input, viewChild } from "@angular/core";
 import { transformedValue } from "@angular/forms/signals";
 import { MatFormField } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
@@ -31,12 +31,9 @@ export class StringEditor<TNullable extends boolean = false> extends NullableFor
     },
   });
 
-  constructor() {
-    super();
-    effect(() => {
-      this.nullable();
-      this.rawValue.set(untracked(() => this.rawValue()));
-    });
+  protected override coerce(value: MaybeNull<string, TNullable>): MaybeNull<string, TNullable> {
+    const update = this.nullable() ? (value === "" ? null : value) : (value ?? "");
+    return update as MaybeNull<string, TNullable>;
   }
 
   private readonly focusInput = viewChild.required<ElementRef<HTMLInputElement>>("focusInput");

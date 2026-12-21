@@ -250,7 +250,7 @@ export class FastTrackSubmission {
       ],
       provenance: [stringToText(model.provenance, language)],
       resourceCreationMethod: model.resourceCreationMethod,
-      spatial: isValidTextString(model.spatial) ? [stringToText(model.spatial, language)] : [],
+      spatial: model.spatial.map((x) => x.identifier),
     };
     return AdditiveResourceSchema.parse(mapped);
   }

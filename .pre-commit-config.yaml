@@ -44,6 +44,14 @@ repos:
       language: system
       pass_filenames: false
       types: [python]
+    - id: ts-models
+      name: ts-models
+      # the zod schemas are generated from the installed mex-common/mex-model,
+      # so regenerate whenever the lock file, the generator or its output changes
+      entry: uv run generate-ts-models
+      files: ^(uv\.lock|mex/editor/code_gen/.+\.py|mex/editor/client/src/app/shared/models/generated/.+\.ts)$
+      language: system
+      pass_filenames: false
     - id: ng-lint
       name: ng-lint
       entry: uv run exec-npm run lint

@@ -138,14 +138,11 @@
       class="one-column-item"
       [category]="resourceSchema.shape.spatial | fieldCategory"
     >
-      <mat-form-field>
-        <input
-          matInput
-          [formField]="resourceForm.spatial"
-          [placeholder]="'input.placeholder' | transloco"
-          (keydown.enter)="$event.preventDefault()"
-        />
-      </mat-form-field>
+      <mex-reference-select
+        [formField]="resourceForm.spatial"
+        [validEntityTypes]="['Location']"
+        (keydown.enter)="$event.preventDefault()"
+      ></mex-reference-select>
     </mex-fieldset>
 
     <mex-fieldset

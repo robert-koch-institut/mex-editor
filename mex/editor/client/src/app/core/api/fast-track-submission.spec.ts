@@ -27,7 +27,7 @@ const makeResourceModel = (overrides: ResourceModelOverrides = {}): FastTrackRes
     description: "Beschreibung",
     theme: [],
     resourceTypeGeneral: [],
-    spatial: "Berlin",
+    spatial: [previewLocation(id("berlin"))],
     resourceCreationMethod: [RESOURCE_CREATION_METHOD],
     accrualPeriodicity: FREQUENCY,
     start: null,
@@ -74,6 +74,11 @@ const previewPerson = (identifier: string) => ({
   $type: "PreviewPerson",
   identifier,
   fullName: [{ value: identifier }],
+});
+const previewLocation = (identifier: string) => ({
+  $type: "PreviewLocation",
+  identifier,
+  name: [{ value: "Berlin" }],
 });
 const previewUnit = (identifier: string) => ({
   $type: "PreviewOrganizationalUnit",
@@ -197,7 +202,6 @@ describe("FasttrackSubmission", () => {
       expect(additive["description"]).toEqual([{ value: "Beschreibung", language: "de" }]);
       expect(additive["provenance"]).toEqual([{ value: "Herkunft", language: "de" }]);
       expect(additive["rights"]).toEqual([{ value: "Rechte", language: "de" }]);
-      expect(additive["spatial"]).toEqual([{ value: "Berlin", language: "de" }]);
       expect(additive["hasLegalBasis"]).toEqual([{ value: "Rechtsgrundlage", language: "de" }]);
     });
 
@@ -282,8 +286,14 @@ describe("FasttrackSubmission", () => {
       expect(additive["end"]).toEqual([]);
     });
 
+    it("sends the selected spatial locations as identifiers", async () => {
+      const additive = await sentAdditive(makeResourceModel());
+
+      expect(additive["spatial"]).toEqual([id("berlin")]);
+    });
+
     it("checks submitting empty spatial and hasLegalBasis are empty array when not set", async () => {
-      const additive = await sentAdditive(makeResourceModel({ spatial: "", hasLegalBasis: "" }));
+      const additive = await sentAdditive(makeResourceModel({ spatial: [], hasLegalBasis: "" }));
 
       expect(additive["spatial"]).toEqual([]);
       expect(additive["hasLegalBasis"]).toEqual([]);
@@ -308,7 +318,6 @@ describe("FasttrackSubmission", () => {
       expect(additive["description"]).toEqual([{ value: "Beschreibung", language: "en" }]);
       expect(additive["provenance"]).toEqual([{ value: "Herkunft", language: "en" }]);
       expect(additive["rights"]).toEqual([{ value: "Rechte", language: "en" }]);
-      expect(additive["spatial"]).toEqual([{ value: "Berlin", language: "en" }]);
       expect(additive["hasLegalBasis"]).toEqual([{ value: "Rechtsgrundlage", language: "en" }]);
     });
 

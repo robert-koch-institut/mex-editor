@@ -7,6 +7,7 @@ import {
   CreatePersonSchema,
 } from "./create-item";
 import { type PreviewContactPoint, PreviewContactPointSchema } from "./generated/contact-point";
+import type { PreviewLocation } from "./generated/location";
 import { type PreviewOrganization, PreviewOrganizationSchema } from "./generated/organization";
 import type { PreviewOrganizationalUnit } from "./generated/organizational-unit";
 import { type PreviewPerson, PreviewPersonSchema } from "./generated/person";
@@ -18,7 +19,11 @@ import { formModelSchema } from "./zod-form-model";
  * UnionType for all preview items.
  */
 export type PreviewItem =
-  PreviewOrganizationalUnit | PreviewContactPoint | PreviewPerson | PreviewOrganization;
+  | PreviewOrganizationalUnit
+  | PreviewContactPoint
+  | PreviewPerson
+  | PreviewOrganization
+  | PreviewLocation;
 
 /**
  * Catgegory for Field.

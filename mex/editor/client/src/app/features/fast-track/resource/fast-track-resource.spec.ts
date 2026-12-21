@@ -61,6 +61,11 @@ const VALID_CONTACT_POINT = (identifier: string, email: string) => ({
   identifier: createId(identifier),
   email: [email],
 });
+const VALID_LOCATION = (identifier: string, name: string) => ({
+  $type: "PreviewLocation" as const,
+  identifier: createId(identifier),
+  name: [{ value: name }],
+});
 const VALID_ORG_UNIT = (identifier: string, shortName: string) => ({
   $type: "PreviewOrganizationalUnit" as const,
   identifier: createId(identifier),
@@ -158,10 +163,16 @@ describe("FastTrackResource", () => {
       expect(component.model().description).toBe("A resource description");
     });
 
-    it("captures the spatial coverage", () => {
-      const input = fieldsetEl(fixture, "spatial").query(By.css("input")).nativeElement;
-      setNativeValue(fixture, input, "Berlin");
-      expect(component.model().spatial).toBe("Berlin");
+    it("captures the selected spatial locations", () => {
+      const location = VALID_LOCATION("location-1", "Berlin");
+      referenceSelectIn(fixture, "spatial").value.set([location]);
+      fixture.detectChanges();
+      expect(component.model().spatial).toEqual([location]);
+    });
+
+    it("restricts spatial to Location without item creation", () => {
+      expect(referenceSelectIn(fixture, "spatial").validEntityTypes()).toEqual(["Location"]);
+      expect(referenceSelectIn(fixture, "spatial").isCreationEnabled()).toBe(false);
     });
 
     it("captures the legal basis", () => {
@@ -463,10 +474,10 @@ describe("FastTrackResource", () => {
       expect(component.resourceForm().valid()).toBe(false);
     });
 
-    it("stays valid with spatial and hasLegalBasis left empty (plain z.string(), not .nonempty() anymore)", () => {
+    it("stays valid with spatial and hasLegalBasis left empty (not required)", () => {
       fillEveryRequiredField();
-      // deliberately leaving spatial/hasLegalBasis at their initial "" default
-      expect(component.model().spatial).toBe("");
+      // deliberately leaving spatial/hasLegalBasis at their initial empty defaults
+      expect(component.model().spatial).toEqual([]);
       expect(component.model().hasLegalBasis).toBe("");
       expect(component.resourceForm().valid()).toBe(true);
     });
@@ -513,8 +524,8 @@ describe("FastTrackResource", () => {
       await themeSelect.open();
       await themeSelect.clickOptions({ text: "Theme 1" });
 
-      const spatial = fieldsetEl(fixture, "spatial").query(By.css("input")).nativeElement;
-      setNativeValue(fixture, spatial, "Berlin");
+      const spatial = VALID_LOCATION("location-1", "Berlin");
+      referenceSelectIn(fixture, "spatial").value.set([spatial]);
 
       const methodSelect = await vocabSelect(loader, "resourceCreationMethod");
       await methodSelect.open();
@@ -550,7 +561,7 @@ describe("FastTrackResource", () => {
       expect(model.unitInCharge).toEqual([unitInCharge]);
       expect(model.contributingUnit).toEqual([contributingUnit]);
       expect(model.theme).toEqual([THEME_ID]);
-      expect(model.spatial).toBe("Berlin");
+      expect(model.spatial).toEqual([spatial]);
       expect(model.resourceCreationMethod).toEqual([RESOURCE_CREATION_METHOD_ID]);
       expect(model.accrualPeriodicity).toBe(FREQUENCY_ID);
       expect(model.start).toBe("2026-01-01");

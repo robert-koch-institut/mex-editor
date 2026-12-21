@@ -5,6 +5,7 @@ import {
   CreateOrPreviewContactPointSchema,
   CreateOrPreviewPersonSchema,
 } from "../../../shared/models";
+import { PreviewLocationSchema } from "../../../shared/models/generated/location";
 import { PreviewOrganizationalUnitSchema } from "../../../shared/models/generated/organizational-unit";
 import {
   ExtractedResourceSchema,
@@ -43,7 +44,7 @@ export const FastTrackResourceModelSchema = z.object({
   creator: recommended(CreateOrPreviewPersonSchema.array()),
   contributor: recommended(CreateOrPreviewPersonSchema.array()),
   contributingUnit: recommended(PreviewOrganizationalUnitSchema.array()),
-  spatial: recommended(z.string()),
+  spatial: recommended(PreviewLocationSchema.array()),
   hasLegalBasis: recommended(z.string()),
   start: recommended(ExtractedResourceSchema.shape.start.unwrap().element.nullable()),
   end: recommended(ExtractedResourceSchema.shape.end.unwrap().element.nullable()),

@@ -33,6 +33,7 @@ ENTITY_NAMES = [
     "ContactPoint",
     "OrganizationalUnit",
     "Organization",
+    "Location",
 ]
 DEFAULT_OUTPUT_PATH = CLIENT / "src/app/shared/models/generated"
 

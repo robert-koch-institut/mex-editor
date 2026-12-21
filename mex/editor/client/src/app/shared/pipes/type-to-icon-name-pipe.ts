@@ -27,6 +27,7 @@ export class TypeToIconNamePipe implements PipeTransform {
     ["ContactPoint", "mail"],
     ["Organization", "domain"],
     ["OrganizationalUnit", "ad_group"],
+    ["Location", "location_on"],
   ]);
 
   private _prefixTrim = /^Merged|Extracted|Preview|Create/;

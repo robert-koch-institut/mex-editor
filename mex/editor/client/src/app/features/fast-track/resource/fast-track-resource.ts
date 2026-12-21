@@ -74,7 +74,7 @@ export class FastTrackResource {
     title: "",
     description: "",
     theme: [],
-    spatial: "",
+    spatial: [],
     resourceCreationMethod: [],
     accrualPeriodicity: null as unknown as Frequency,
     start: null,

@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
-- upgrade mex-common to 4.0.0
+- upgrade mex-model to 5.3 and regenerate zod models (incl. new `Location` entity)
+- fast-track resource: `spatial` is now a reference select for `Location` entities instead of free text
+- add `ts-models` pre-commit hook that regenerates zod models when `uv.lock` or the generator changes
 
 ### Deprecated
 

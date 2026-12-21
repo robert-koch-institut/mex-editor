@@ -97,6 +97,11 @@ export const viafIdPattern = "^https://viaf\\.org/viaf/[0-9]{2,22}$";
 export const wikidataIdPattern = "^http://www\\.wikidata\\.org/entity/[PQ0-9]{2,64}$";
 
 /**
+ * Regex pattern (deduplicated across every bundle).
+ */
+export const geoNamesIdPattern = "^https://www\\.geonames\\.org/[0-9]+$";
+
+/**
  * Zod schema for the LinkLanguage enum.
  */
 export const LinkLanguageSchema = z.enum(["de", "en", "fr", "es", "ru"]);

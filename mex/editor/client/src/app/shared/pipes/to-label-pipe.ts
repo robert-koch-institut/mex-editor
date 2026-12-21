@@ -5,6 +5,7 @@ import type { PreviewItem } from "../models";
 import type { BilingualText, Concept } from "../models/concept";
 import type { CreateItem } from "../models/create-item";
 import type { PreviewContactPoint } from "../models/generated/contact-point";
+import type { PreviewLocation } from "../models/generated/location";
 import type { PreviewOrganization } from "../models/generated/organization";
 import type { PreviewOrganizationalUnit } from "../models/generated/organizational-unit";
 import type { PreviewPerson } from "../models/generated/person";
@@ -74,6 +75,10 @@ export class ToLabelPipe implements PipeTransform {
     return this.firstLabelOf([value.email], lang);
   }
 
+  private locationToLabel(value: PreviewLocation, lang: string) {
+    return this.firstLabelOf([value.name], lang);
+  }
+
   private getConceptLabel(concept: Concept, lang: string) {
     const getTextLabel = (text: BilingualText) => {
       const key = lang as keyof BilingualText;
@@ -115,6 +120,8 @@ export class ToLabelPipe implements PipeTransform {
         return this.contactPointToLabel(value, lang) ?? this.defaultPreviewItemLabel(value);
       case "PreviewOrganization":
         return this.organizationToLabel(value, lang) ?? this.defaultPreviewItemLabel(value);
+      case "PreviewLocation":
+        return this.locationToLabel(value, lang) ?? this.defaultPreviewItemLabel(value);
       case "CreateContactPoint":
         return `⋆ ${this.firstLabelOf([value.email], lang) ?? this.defaultCreateItemLabel(value)}`;
       case "CreatePerson":

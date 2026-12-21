@@ -124,6 +124,25 @@ describe("ToLabelPipe", () => {
     });
   });
 
+  describe("PreviewLocation", () => {
+    it("uses the name in the requested language", () => {
+      const location = {
+        $type: "PreviewLocation" as const,
+        identifier: "location-1",
+        name: [
+          { value: "Berlin (de)", language: "de" as const },
+          { value: "Berlin (en)", language: "en" as const },
+        ],
+      };
+      expect(pipe.transform(location, "en")).toBe("Berlin (en)");
+    });
+
+    it("falls back to type and identifier without a name", () => {
+      const location = { $type: "PreviewLocation" as const, identifier: "location-1", name: [] };
+      expect(pipe.transform(location, "de")).toBe("Location | location-1");
+    });
+  });
+
   describe("CreatePerson / CreateContactPoint (unsaved draft items)", () => {
     it("prefixes a CreatePerson's label with a star", () => {
       const item = { $type: "CreatePerson" as const, givenName: "Jane", familyName: "Doe" };

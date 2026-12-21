@@ -50,7 +50,7 @@ import { CreateItemDialog } from "./create-item-dialog/create-item-dialog";
  * Type for valid reference select types.
  */
 export type ReferenceSelectTypes =
-  "Person" | "ContactPoint" | "OrganizationalUnit" | "Organization";
+  "Person" | "ContactPoint" | "OrganizationalUnit" | "Organization" | "Location";
 
 @Component({
   selector: "mex-reference-select",

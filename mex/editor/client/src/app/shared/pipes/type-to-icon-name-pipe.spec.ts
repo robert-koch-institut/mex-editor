@@ -11,6 +11,7 @@ describe("TypeToIconNamePipe", () => {
     expect(pipe.transform("Person")).toBe("person");
     expect(pipe.transform("ContactPoint")).toBe("mail");
     expect(pipe.transform("OrganizationalUnit")).toBe("ad_group");
+    expect(pipe.transform("Location")).toBe("location_on");
   });
 
   it("strips Merged/Extracted/Preview/Create prefixes before mapping", () => {

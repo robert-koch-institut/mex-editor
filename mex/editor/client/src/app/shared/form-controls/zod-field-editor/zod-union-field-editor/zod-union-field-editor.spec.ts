@@ -22,17 +22,18 @@ const unionSchema = z.union([LinkFormModelSchema, TextFormModelSchema]);
     <mex-zod-union-field-editor
       [formField]="unionForm"
       [nullable]="allowNullable()"
-      [schema]="schema"
+      [schema]="schema()"
     />
   `,
 })
 class TestHost {
-  readonly schema = unionSchema;
+  readonly schema = signal<z.ZodUnion>(unionSchema);
   readonly allowNullable = signal(false);
   readonly unionModel = signal<TestModel>(null);
   readonly unionForm = form(this.unionModel);
 }
 
+// eslint-disable-next-line max-lines-per-function
 describe("ZodUnionFieldEditor", () => {
   let fixture: ComponentFixture<TestHost>;
   let host: TestHost;
@@ -124,6 +125,57 @@ describe("ZodUnionFieldEditor", () => {
 
       expect(host.unionModel()).toBeNull();
       expect(fieldEditorCount()).toBe(0);
+    });
+  });
+
+  describe("schema change", () => {
+    const changeSchema = async (schema: z.ZodUnion): Promise<void> => {
+      host.schema.set(schema);
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+    // no title, so it never shows up as a label of its own
+    const otherSchema = z.object({ other: z.string() });
+
+    describe("non-nullable", () => {
+      beforeEach(async () => {
+        await createHost(false);
+        await select.clickOptions({ text: "Text" });
+        await fixture.whenStable();
+      });
+
+      it("keeps a value that fits the new union and shows the right option", async () => {
+        await changeSchema(z.union([TextFormModelSchema, LinkFormModelSchema]));
+
+        expect(sortedKeys(host.unionModel())).toEqual(
+          Object.keys(TextFormModelSchema.shape).sort(),
+        );
+        expect(await select.getValueText()).toBe("Text");
+      });
+
+      it("emits the empty value of the first member if the value does not fit", async () => {
+        await changeSchema(z.union([LinkFormModelSchema, otherSchema]));
+
+        expect(sortedKeys(host.unionModel())).toEqual(
+          Object.keys(LinkFormModelSchema.shape).sort(),
+        );
+        // the type picked before belonged to the previous union
+        expect(await select.getValueText()).toBe("Link");
+      });
+    });
+
+    describe("nullable", () => {
+      it("emits null and renders no inner editor if the value does not fit", async () => {
+        await createHost(true);
+        await select.clickOptions({ text: "Link" });
+        await fixture.whenStable();
+
+        await changeSchema(z.union([TextFormModelSchema, otherSchema]));
+
+        expect(host.unionModel()).toBeNull();
+        // the type picked before belonged to the previous union
+        expect(fieldEditorCount()).toBe(0);
+      });
     });
   });
 });

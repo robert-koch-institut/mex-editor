@@ -31,14 +31,14 @@ const TestSchema = z.enum(["a", "b", "c"]);
   template: `
     <mex-zod-enum-field-editor
       [formField]="f.value"
-      [schema]="schema"
+      [schema]="schema()"
       [nullable]="nullable()"
       [multiple]="multiple()"
     />
   `,
 })
 class TestHost {
-  readonly schema = TestSchema;
+  readonly schema = signal<z.ZodEnum>(TestSchema);
   readonly nullable = signal(false);
   readonly multiple = signal(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -148,6 +148,47 @@ describe("ZodEnumFieldEditor", () => {
       host.model.set({ value: null });
       await settle();
       expect(host.model().value).toBeNull();
+    });
+  });
+
+  describe("Schema change", () => {
+    const changeSchema = async (...options: [string, ...string[]]) => {
+      host.schema.set(z.enum(options));
+      await settle();
+    };
+
+    it("replaces a value that is not an option of the new schema by its first option", async () => {
+      await changeSchema("x", "y");
+      expect(host.model().value).toBe("x");
+    });
+
+    it("keeps a value that is an option of the new schema", async () => {
+      await changeSchema("z", "b", "a");
+      expect(host.model().value).toBe("b");
+    });
+
+    it("replaces a value that is not an option of the new schema by null if nullable", async () => {
+      host.nullable.set(true);
+      await changeSchema("x", "y");
+      expect(host.model().value).toBeNull();
+    });
+
+    it("empties a multiple value if one of its options is not offered anymore", async () => {
+      host.multiple.set(true);
+      host.model.set({ value: ["b", "c"] });
+      await settle();
+
+      await changeSchema("c", "x");
+      expect(host.model().value).toEqual([]);
+    });
+
+    it("keeps a multiple value if all of its options are still offered", async () => {
+      host.multiple.set(true);
+      host.model.set({ value: ["b", "c"] });
+      await settle();
+
+      await changeSchema("c", "b", "x");
+      expect(host.model().value).toEqual(["b", "c"]);
     });
   });
 

@@ -87,6 +87,17 @@ describe("LinkEditor", () => {
     expect(host.model().link).toEqual({ url: "", title: null, language: null });
   });
 
+  it("keeps every typed character, including the first, of an empty nullable link", async () => {
+    host.nullable.set(true);
+    host.model.set({ link: null });
+    await fixture.whenStable();
+
+    await type(urlInput(), "h");
+    expect(host.model().link).toEqual({ url: "h", title: null, language: null });
+    await type(titleInput(), "t");
+    expect(host.model().link).toEqual({ url: "h", title: "t", language: null });
+  });
+
   it("updates the inputs when the model changes from outside", async () => {
     host.model.set({ link: { url: "https://other.org", title: "Other", language: null } });
     await fixture.whenStable();

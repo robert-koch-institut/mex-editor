@@ -76,6 +76,23 @@ describe("ZodObjectFieldEditor", () => {
     expect(host.objectModel()).toBeNull();
   });
 
+  it("keeps every typed character, including the first, of an empty nullable object", async () => {
+    host.allowNullable.set(true);
+    host.objectSchema.set(TextFormModelSchema);
+    await settle();
+    expect(host.objectModel()).toBeNull();
+
+    for (const typed of ["a", "ab"]) {
+      const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+        "mex-string-editor input",
+      )!;
+      input.value = typed;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await settle();
+      expect(host.objectModel()).toEqual({ value: typed, language: null });
+    }
+  });
+
   it("resets model and rendered fields when the schema changes", async () => {
     host.objectSchema.set(TextFormModelSchema);
     await settle();

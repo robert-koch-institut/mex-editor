@@ -8,7 +8,7 @@ import { form, FormField } from "@angular/forms/signals";
 import { MatSelectHarness } from "@angular/material/select/testing";
 import { By } from "@angular/platform-browser";
 import { TranslocoTestingModule } from "@jsverse/transloco";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import z from "zod";
 
 import { LinkFormModelSchema, TextFormModelSchema } from "../../models";
@@ -91,6 +91,120 @@ const TreeSchema = z.object({
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
 const KindSchema = z.enum(["alpha", "beta", "gamma"]);
+
+// eslint-disable-next-line @typescript-eslint/naming-convention
+const OtherKindSchema = z.enum(["one", "two"]);
+
+/** Signal Forms attaches tracking symbols to objects, JSON drops them. */
+const plain = (value: unknown): unknown => JSON.parse(JSON.stringify(value ?? null));
+
+const hasKeys = (value: unknown, keys: string[]): boolean =>
+  typeof value === "object" &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.keys(value).sort().join() === keys.join();
+const isText = (value: unknown): boolean => hasKeys(value, ["language", "value"]);
+const isLink = (value: unknown): boolean => hasKeys(value, ["language", "title", "url"]);
+const isArrayOf = (value: unknown, check: (item: unknown) => boolean): boolean =>
+  Array.isArray(value) && value.every((item) => check(item));
+
+/**
+ * A kind of schema the ZodFieldEditor can render, with a value that fits it and a check whether a
+ * value fits it. The check is written by hand and does not use the code under test.
+ */
+interface Kind {
+  name: string;
+  schema: z.ZodType;
+  sample: () => unknown;
+  accepts: (value: unknown) => boolean;
+}
+
+/**
+ * What is wrong with the model after switching from one kind to another, if anything.
+ * A value that fits the new schema stays, any other is replaced by null (nullable) or by a value
+ * of the new schema.
+ */
+function problemOf(from: Kind, to: Kind, model: unknown, nullable: boolean): string | undefined {
+  if (to.accepts(from.sample())) {
+    return JSON.stringify(plain(model)) === JSON.stringify(plain(from.sample()))
+      ? undefined
+      : "the value still fits and should have been kept";
+  }
+  if (nullable) {
+    return model === null ? undefined : "should have been replaced by null";
+  }
+  return to.accepts(model) ? undefined : "should have been replaced by a value of the new schema";
+}
+
+const kinds: Kind[] = [
+  {
+    name: "string",
+    schema: z.string(),
+    sample: () => "abc",
+    accepts: (v) => typeof v === "string",
+  },
+  { name: "number", schema: z.number(), sample: () => 5, accepts: (v) => typeof v === "number" },
+  {
+    name: "enum",
+    schema: KindSchema,
+    sample: () => "beta",
+    accepts: (v) => KindSchema.options.includes(v as never),
+  },
+  {
+    name: "other enum",
+    schema: OtherKindSchema,
+    sample: () => "two",
+    accepts: (v) => OtherKindSchema.options.includes(v as never),
+  },
+  {
+    name: "multiple enum",
+    schema: z.array(KindSchema),
+    sample: () => ["beta"],
+    accepts: (v) => isArrayOf(v, (item) => KindSchema.options.includes(item as never)),
+  },
+  {
+    name: "text",
+    schema: TextFormModelSchema,
+    sample: () => ({ value: "text", language: null }),
+    accepts: isText,
+  },
+  {
+    name: "link",
+    schema: LinkFormModelSchema,
+    sample: () => ({ url: "https://example.org", title: null, language: null }),
+    accepts: isLink,
+  },
+  {
+    name: "object",
+    schema: ContactSchema,
+    sample: () => ({ name: "x", role: null }),
+    accepts: (v) => hasKeys(v, ["name", "role"]),
+  },
+  {
+    name: "union",
+    schema: z.union([LinkFormModelSchema, TextFormModelSchema]),
+    sample: () => ({ value: "text", language: null }),
+    accepts: (v) => isText(v) || isLink(v),
+  },
+  {
+    name: "text array",
+    schema: z.array(TextFormModelSchema),
+    sample: () => [{ value: "text", language: null }],
+    accepts: (v) => isArrayOf(v, isText),
+  },
+  {
+    name: "nullable text array",
+    schema: z.array(TextFormModelSchema.nullable()),
+    sample: () => [{ value: "text", language: null }, null],
+    accepts: (v) => isArrayOf(v, (item) => item === null || isText(item)),
+  },
+  {
+    name: "union array",
+    schema: z.array(z.union([LinkFormModelSchema, TextFormModelSchema])),
+    sample: () => [{ url: "https://example.org", title: null, language: null }],
+    accepts: (v) => isArrayOf(v, (item) => isText(item) || isLink(item)),
+  },
+];
 
 // eslint-disable-next-line max-lines-per-function
 describe("ZodFieldEditor", () => {
@@ -708,6 +822,8 @@ describe("ZodFieldEditor", () => {
   });
 
   // -------------------------------------------------------------------------
+
+  // eslint-disable-next-line max-lines-per-function
   describe("stability and schema changes", () => {
     it("keeps the same input elements across unrelated model changes", async () => {
       await mount(PersonSchema, {
@@ -755,6 +871,82 @@ describe("ZodFieldEditor", () => {
       host.allowNullable.set(false);
       await settle();
       expect(count("mex-zod-object-field-editor")).toBe(2);
+    });
+
+    describe("emits a value that fits the new schema", () => {
+      let errors: string[];
+
+      beforeEach(() => {
+        errors = [];
+        const original = console.error;
+        vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
+          errors.push(args.map(String).join(" "));
+          original(...args);
+        });
+      });
+
+      afterEach(() => vi.restoreAllMocks());
+
+      // Every kind of schema is switched to every other kind. A value that fits the new schema
+      // stays, any other is replaced by null (nullable) or by a value of the new schema.
+      it.each([false, true])("when switching between all kinds, nullable: %s", async (nullable) => {
+        const failures: string[] = [];
+
+        for (const from of kinds) {
+          for (const to of kinds) {
+            await mount(from.schema, { nullable, value: from.sample() });
+            host.schema.set(to.schema);
+            await settle();
+
+            const model = host.model();
+            const problem = problemOf(from, to, model, nullable);
+            if (problem) {
+              failures.push(
+                `${from.name} -> ${to.name}: ${problem} (${JSON.stringify(plain(model))})`,
+              );
+            }
+          }
+        }
+
+        expect(failures).toEqual([]);
+        expect(errors.filter((e) => e.includes("NG0"))).toEqual([]);
+      });
+
+      it("ignores refinements: an empty required field does not count as a mismatch", async () => {
+        const emptyLinks = [{ url: "", title: null, language: null }];
+        await mount(z.array(z.union([LinkFormModelSchema, TextFormModelSchema])), {
+          value: emptyLinks,
+        });
+
+        // same shape, other schema instance
+        host.schema.set(z.array(z.union([TextFormModelSchema, LinkFormModelSchema])));
+        await settle();
+
+        expect(plain(host.model())).toEqual(plain(emptyLinks));
+      });
+
+      it("takes input after switching from an array to a text", async () => {
+        await mount(z.array(TextFormModelSchema), { value: [{ value: "x", language: null }] });
+        host.schema.set(TextFormModelSchema);
+        await settle();
+
+        await typeInto(root().querySelector<HTMLInputElement>("mex-text-editor input")!, "ab");
+
+        expect(plain(host.model())).toEqual({ value: "ab", language: null });
+      });
+
+      it("takes input after switching from a text to an array of nullable texts", async () => {
+        await mount(TextFormModelSchema, { value: { value: "x", language: null } });
+        host.schema.set(z.array(TextFormModelSchema.nullable()));
+        await settle();
+        root().querySelector<HTMLButtonElement>(".array-field > button")!.click();
+        await settle();
+
+        await typeInto(root().querySelector<HTMLInputElement>("mex-text-editor input")!, "ab");
+
+        expect(plain(host.model())).toEqual([{ value: "ab", language: null }]);
+        expect(errors.filter((e) => e.includes("NG0"))).toEqual([]);
+      });
     });
   });
 

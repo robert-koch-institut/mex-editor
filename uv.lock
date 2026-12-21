@@ -670,7 +670,7 @@ requires-dist = [
     { name = "backoff", specifier = ">=2,<3" },
     { name = "click", specifier = ">=8,<9" },
     { name = "fastapi", specifier = ">=0.168" },
-    { name = "mex-common", specifier = ">=3.9" },
+    { name = "mex-common", specifier = ">=4" },
     { name = "mex-model", specifier = ">=5.2,<5.3" },
     { name = "nodeenv", specifier = ">=1.12,<2" },
     { name = "polib", specifier = ">=1.2,<2" },

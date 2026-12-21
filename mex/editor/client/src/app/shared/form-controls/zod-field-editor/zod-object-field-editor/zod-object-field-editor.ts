@@ -45,23 +45,14 @@ export class ZodObjectFieldEditor<
 
   protected readonly entries = computed(() => {
     const shape = this.schema().shape;
-    const placeholderTree = this.placeholderForm().fieldTree as FieldTree<
-      z.infer<T>,
-      string,
-      "writable"
-    >;
+    const fieldTree = this.tree();
 
-    return Object.entries(shape).map(([key, schema]) => {
-      // The own field can be missing for one change detection pass, see childField.
-      const own = this.childField(key as keyof z.infer<T> & string) as
-        (typeof placeholderTree)[string] | undefined;
-      return {
-        key,
-        schema,
-        field: (own ?? placeholderTree[key])!,
-        nullable: unwrapDetailed(schema).nullable,
-      };
-    });
+    return Object.entries(shape).map(([key, schema]) => ({
+      key,
+      schema,
+      field: fieldTree[key]!,
+      nullable: unwrapDetailed(schema).nullable,
+    }));
   });
 
   constructor() {

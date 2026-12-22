@@ -546,6 +546,12 @@ export type ExtractedResource = z.infer<typeof ExtractedResourceSchema>;
  * Zod schema for MergedResource (extends BaseResource).
  */
 export const MergedResourceSchema = BaseResourceSchema.extend({
+  accessRestriction: AccessRestrictionSchema.nullish(),
+  contact: z.array(z.string().regex(new RegExp(identifierPattern))).optional(),
+  resourceCreationMethod: z.array(ResourceCreationMethodSchema).optional(),
+  theme: z.array(ThemeSchema).optional(),
+  title: z.array(TextSchema).optional(),
+  unitInCharge: z.array(z.string().regex(new RegExp(identifierPattern))).optional(),
   $type: z.literal("MergedResource").default("MergedResource"),
   identifier: z.string().regex(new RegExp(identifierPattern)),
   supersededBy: z.string().regex(new RegExp(identifierPattern)).nullish(),

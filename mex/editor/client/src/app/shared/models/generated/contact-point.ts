@@ -132,6 +132,7 @@ export type ExtractedContactPoint = z.infer<typeof ExtractedContactPointSchema>;
  * Zod schema for MergedContactPoint (extends BaseContactPoint).
  */
 export const MergedContactPointSchema = BaseContactPointSchema.extend({
+  email: z.array(z.string().regex(new RegExp(emailPattern))).optional(),
   $type: z.literal("MergedContactPoint").default("MergedContactPoint"),
   identifier: z.string().regex(new RegExp(identifierPattern)),
   supersededBy: z.string().regex(new RegExp(identifierPattern)).nullish(),

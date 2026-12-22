@@ -76,6 +76,7 @@ export type ExtractedPerson = z.infer<typeof ExtractedPersonSchema>;
  * Zod schema for MergedPerson (extends BasePerson).
  */
 export const MergedPersonSchema = BasePersonSchema.extend({
+  fullName: z.array(z.string()).optional(),
   $type: z.literal("MergedPerson").default("MergedPerson"),
   identifier: z.string().regex(new RegExp(identifierPattern)),
   supersededBy: z.string().regex(new RegExp(identifierPattern)).nullish(),

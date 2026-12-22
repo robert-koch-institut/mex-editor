@@ -10,11 +10,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - FormValueComponent `zod-field-editor` to edit fields only by their zod-schema
-- `reference` function to transform string-reference fields into reference fields (marked with corrosponding referenceType)
-- `formModelSchema` method to transform schemas into schemas that don't contain optional (undefined) types.
-- Base component (`ObjectFormValueControl`) to enable object based editors, including two concrete components
+- `reference` function to transform string-reference fields into reference fields
+  (marked with corresponding referenceType)
+- `formModelSchema` method to transform schemas into schemas that don't contain optional
+  (undefined) types.
+- Base component (`ObjectFormValueControl`) to enable object based editors, including
+  two concrete components
   - TextEditor for editing Text
   - LinkEditor for editing Link
+
+### Changes
+
+- new template https://github.com/robert-koch-institut/mex-template/releases/tag/2.4.0
+- upgrade mex-common to 4.0.0
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [4.4.0] - 2026-12-18
+
+### Added
+
 - Explanation of project structure and dev hint for location decisions of app parts.
 - BaseFormValueControl for optional nullable handling
 - StringEditor as nullable FormValueControl to edit string

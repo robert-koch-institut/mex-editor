@@ -106,16 +106,15 @@ If u're using VSCode u can use the predefined launch configuration.
 
 ### Updating dependencies
 
-- update boilerplate files with `cruft update`
-- update global requirements in `requirements.txt` manually
-- update git hooks with `pre-commit autoupdate`
+- update boilerplate files with `uv run cruft update`
+- update git hooks with `uv run pre-commit autoupdate`
 - update package dependencies using `uv sync --upgrade`
 - update github actions in `.github/workflows/*.yml` manually
 - update node modules/packages using `uv run exec-npm install`
 
 ### Creating release
 
-- run `mex release RULE` to release a new version where RULE determines which part of
+- run `uv run mex release RULE` to release a new version where RULE determines which part of
   the version to update and is one of `major`, `minor`, `patch`.
 
 ### Container workflow

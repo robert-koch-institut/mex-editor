@@ -1,14 +1,28 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "customManagers": [
+        {
+            "customType": "regex",
+            "datasourceTemplate": "github-releases",
+            "depNameTemplate": "astral-sh/uv",
+            "managerFilePatterns": [
+                "/^Makefile$/",
+                "/^mex\\.bat$/"
+            ],
+            "matchStrings": [
+                "UV_VERSION\\s*:?=\\s*(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"
+            ]
+        }
+    ],
     "dependencyDashboard": true,
     "enabledManagers": [
+        "custom.regex",
         "docker-compose",
         "dockerfile",
         "github-actions",
         "html",
         "pep621",
         "npm",
-        "pip_requirements",
         "pre-commit"
     ],
     "gitAuthor": "RKIMetadataExchange <mex@rki.de>",

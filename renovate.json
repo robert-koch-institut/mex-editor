@@ -56,12 +56,19 @@
             ]
         },
         {
+            "description": "Group all uv version bumps across Makefile, mex.bat, Dockerfile, and GitHub Actions into a single PR",
+            "groupName": "uv",
+            "matchPackageNames": [
+                "astral-sh/uv",
+                "ghcr.io/astral-sh/uv"
+            ]
+        },
+        {
             "description": "Group all non-major Python updates into a single PR",
             "groupName": "python non-major",
             "matchCurrentVersion": "!/^0/",
             "matchManagers": [
-                "pep621",
-                "pip_requirements"
+                "pep621"
             ],
             "matchUpdateTypes": [
                 "minor",
@@ -127,10 +134,13 @@
             ]
         },
         {
-            "description": "Group meta-requirements and pre-commit hooks into a single PR every other week, keeping tools in sync with their hooks",
+            "description": "Group dev dependencies and pre-commit hooks into a single PR every other week, keeping tools in sync with their hooks",
             "groupName": "tooling",
+            "matchDepTypes": [
+                "dev"
+            ],
             "matchManagers": [
-                "pip_requirements",
+                "pep621",
                 "pre-commit"
             ],
             "schedule": [

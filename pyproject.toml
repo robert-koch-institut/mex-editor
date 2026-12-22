@@ -11,24 +11,29 @@ dependencies = [
     "backoff>=2,<3",
     "click>=8,<9",
     "fastapi>=0.168",
-    "mex-common>=4",
+    "mex-common>=4,<5",
     "mex-model>=5.2,<5.3",
-    "nodeenv>=1.12,<2",
-    "polib>=1.2,<2",
+    "nodeenv>=1,<2",
+    "polib>=1,<2",
     "requests>=2,<3",
     "uvicorn>=0.58",
 ]
 
 [dependency-groups]
 dev = [
+    "cruft>=2",
     "debugpy>=1.8",
     "ipdb>=0.13",
+    "mex-release>=1",
     "mypy>=1",
+    "pre-commit-uv>=4",
+    "pre-commit>=4",
     "pytest-cov>=7",
     "pytest-random-order>=1",
     "pytest-xdist>=3",
     "pytest>=9",
-    "ruff>=0.16",
+    "ruff>=0.17",
+    "sigstore>=4",
     "sphinx>=9",
     "starlette[full]>=1",
     "types-polib",
@@ -140,6 +145,16 @@ known-first-party = ["mex", "tests"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.uv]
+environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'win32' and platform_machine == 'ARM64'",
+]
 
 [build-system]
 requires = ["hatchling>=1.28.0"]

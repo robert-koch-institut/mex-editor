@@ -2,6 +2,7 @@ import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatMenuHarness } from "@angular/material/menu/testing";
 
+import { OptionLookups } from "../../../../core/api/option-lookups.service";
 import { TextLanguageSchema } from "../../../models/generated/shared";
 import { TextLanguageMenu } from "./text-language-menu";
 
@@ -13,6 +14,15 @@ describe("TextLanguageMenu", () => {
     await TestBed.configureTestingModule({
       imports: [TextLanguageMenu],
     }).compileComponents();
+    const lookups = TestBed.inject(OptionLookups);
+    vi.spyOn(lookups, "textLanguageOptions").mockReturnValue([
+      { value: TextLanguageSchema.def.entries.de, label: "de" },
+      { value: TextLanguageSchema.def.entries.en, label: "en" },
+      { value: TextLanguageSchema.def.entries.fr, label: "fr" },
+      { value: TextLanguageSchema.def.entries.es, label: "es" },
+      { value: TextLanguageSchema.def.entries.ru, label: "ru" },
+    ]);
+
     fixture = TestBed.createComponent(TextLanguageMenu<false>);
     fixture.componentRef.setInput("language", options[0]);
     await fixture.whenStable();
@@ -45,7 +55,7 @@ describe("TextLanguageMenu", () => {
 
 describe("TextLanguageMenu as nullable", () => {
   let fixture: ComponentFixture<TextLanguageMenu<true>>;
-  const options = [...Object.values(TextLanguageSchema.def.entries), null];
+  const options = [null, ...Object.values(TextLanguageSchema.def.entries)];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

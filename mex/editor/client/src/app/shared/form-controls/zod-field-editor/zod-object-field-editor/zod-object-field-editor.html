@@ -1,0 +1,17 @@
+@for (entry of entries(); track entry.key) {
+  @let labelKey =
+    this.schema().meta()?.title ? `${this.schema().meta()?.title!}.${entry.key}` : entry.key;
+  <mex-fieldset
+    [formField]="entry.field"
+    [labelKey]="labelKey"
+    [descriptionKey]="`${labelKey}.description`"
+    [category]="entry.schema | fieldCategory"
+  >
+    <mex-zod-field-editor
+      #focusControl
+      [formField]="entry.field"
+      [schema]="entry.schema"
+      [nullable]="entry.nullable"
+    />
+  </mex-fieldset>
+}

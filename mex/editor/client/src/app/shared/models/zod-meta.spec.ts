@@ -13,10 +13,16 @@ describe("mexMeta", () => {
     expect(source.meta()).toBeUndefined();
   });
 
-  it("returns the same schema if the given meta is empty", () => {
-    const source = z.string().meta({ title: "Name" });
+  it("returns the same schema if there is neither existing nor new meta", () => {
+    const source = z.string();
 
     expect(mexMeta(source, {})).toBe(source);
+  });
+
+  it("keeps the existing meta if the given meta is empty", () => {
+    const source = z.string().meta({ title: "Name" });
+
+    expect(mexMeta(source, {}).meta()).toEqual({ title: "Name" });
   });
 
   it("keeps existing meta values and overrides the given ones", () => {
@@ -30,6 +36,12 @@ describe("mexMeta", () => {
     });
   });
 
+  it("supports referenceTypes", () => {
+    expect(mexMeta(z.string(), { referenceTypes: ["ContactPoint", "Person"] }).meta()).toEqual({
+      referenceTypes: ["ContactPoint", "Person"],
+    });
+  });
+
   it("does not change the validation behavior", () => {
     const result = mexMeta(z.string().min(2), { title: "Name" });
 
@@ -40,19 +52,31 @@ describe("mexMeta", () => {
 
 describe("copyMexMeta", () => {
   it("copies the meta from one schema to another", () => {
-    const from = z.string().meta({ title: "Titel", recommended: true, referenceTypes: ["A"] });
+    const from = z
+      .string()
+      .meta({ title: "Titel", recommended: true, referenceTypes: ["ContactPoint"] });
     const result = copyMexMeta(z.number(), from);
 
-    expect(result.meta()).toEqual({ title: "Titel", recommended: true, referenceTypes: ["A"] });
+    expect(result.meta()).toEqual({
+      title: "Titel",
+      recommended: true,
+      referenceTypes: ["ContactPoint"],
+    });
   });
 
-  it("returns the target schema unchanged if the source has no meta", () => {
+  it("returns the target schema unchanged if neither schema has meta", () => {
     const to = z.number();
 
     expect(copyMexMeta(to, z.string())).toBe(to);
   });
 
-  it("keeps meta of the target that is not part of the source", () => {
+  it("keeps the meta of the target if the source has none", () => {
+    const to = z.number().meta({ title: "Ziel" });
+
+    expect(copyMexMeta(to, z.string()).meta()).toEqual({ title: "Ziel" });
+  });
+
+  it("keeps meta of the target that is not part of the source and prefers the source values", () => {
     const to = z.number().meta({ description: "Ziel", title: "Ziel-Titel" });
     const from = z.string().meta({ title: "Quell-Titel" });
 
@@ -60,6 +84,12 @@ describe("copyMexMeta", () => {
       description: "Ziel",
       title: "Quell-Titel",
     });
+  });
+
+  it("returns the type of the target schema", () => {
+    const result = copyMexMeta(z.number(), z.string().meta({ title: "Titel" }));
+
+    expect(result).toBeInstanceOf(z.ZodNumber);
   });
 });
 
@@ -78,7 +108,7 @@ describe("recommended / isRecommended", () => {
     expect(result.meta()).toEqual({ title: "Name", recommended: true });
   });
 
-  it("returns false for schemas without meta or with recommended false", () => {
+  it("returns false for schemas without meta or without recommended", () => {
     expect(isRecommended(z.string())).toBe(false);
     expect(isRecommended(z.string().meta({ title: "Name" }))).toBe(false);
     expect(isRecommended(z.string().meta({ recommended: false }))).toBe(false);

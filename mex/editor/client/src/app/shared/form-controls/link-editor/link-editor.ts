@@ -41,12 +41,12 @@ export class LinkEditor<TNullable extends boolean = false> extends ObjectFormVal
   });
   protected readonly titleField = computed((): FieldTree<string | null> => {
     this.value();
-    const outer: FieldTree<string | null> = this.tree().title;
+    const outer: FieldTree<string | null> | undefined = this.tree().title;
     return outer ?? this.placeholderForm.title;
   });
   protected readonly languageField = computed((): FieldTree<LinkLanguage | null> => {
     this.value();
-    const outer: FieldTree<LinkLanguage | null> = this.tree().language;
+    const outer: FieldTree<LinkLanguage | null> | undefined = this.tree().language;
     return outer ?? this.placeholderForm.language;
   });
 
@@ -76,7 +76,10 @@ export class LinkEditor<TNullable extends boolean = false> extends ObjectFormVal
   }
 
   protected selectLanguage(language: LinkLanguage | null): void {
-    this.updateValue({ language }, this.nullable());
-    this.touch.emit();
+    this.updateValue({
+      title: this.titleField()().value(),
+      url: this.urlField()().value(),
+      language,
+    });
   }
 }

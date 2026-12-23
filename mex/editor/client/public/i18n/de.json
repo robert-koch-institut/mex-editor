@@ -1,14 +1,18 @@
 {
   "Activity.temporal": "Projektlaufzeit",
-  "Link": {
-    "language": "Sprache",
-    "title": "Titel",
-    "url": "Link"
-  },
-  "Text": {
-    "language": "Sprache",
-    "value": "Text"
-  },
+  "Link": "Link",
+  "Link.language": "Sprache",
+  "Link.language.description": "Sprache des Links und/oder des Titels.",
+  "Link.title": "Titel",
+  "Link.title.description": "Optionaler Text der anstelle des reinen Links dargestellt werden soll.",
+  "Link.url": "Link",
+  "Link.url.description": "Die Url des Links.",
+  "Text": "Text",
+  "Text.language": "Sprache",
+  "Text.language.description": "Sprache des Texts.",
+  "Text.value": "Text",
+  "Text.value.description": "Ein Text mit dazugehöriger Sprache.",
+  "array.item.label": "{index, plural, =1 {Erster} =2 {Zweiter} =3 {Dritter} other {{index}.}} Eintrag",
   "categories": {
     "optional": "Optional",
     "recommended": "Empfohlen",
@@ -107,7 +111,6 @@
   "toast.submissionError.sendMail": "Email an MEx senden",
   "user-logout.logout-button.text": "Abmelden",
   "validation": {
-    "arrayError": "{{field}} {{index}}. Eintrag enthält einen Fehler",
     "custom": "{{field}} ist ungültig",
     "generic": "{{field}} ist ungültig",
     "invalidElement": "{{field}} enthält einen ungültigen Eintrag",
@@ -139,5 +142,9 @@
     "tooBig": "{{field}} ist zu groß",
     "tooSmall": "{{field}} ist zu klein",
     "unrecognizedKeys": "{{field}} enthält unbekannte Schlüssel"
+  },
+  "zod-union-field-editor": {
+    "type-select.label": "Typ",
+    "type-select.null": "Leer"
   }
 }

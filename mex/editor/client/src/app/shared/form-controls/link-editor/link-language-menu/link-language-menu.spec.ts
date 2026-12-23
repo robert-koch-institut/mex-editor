@@ -2,6 +2,7 @@ import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatMenuHarness } from "@angular/material/menu/testing";
 
+import { OptionLookups } from "../../../../core/api/option-lookups.service";
 import { LinkLanguageSchema } from "../../../models/generated/shared";
 import { LinkLanguageMenu } from "./link-language-menu";
 
@@ -13,6 +14,15 @@ describe("LinkLanguageMenu", () => {
     await TestBed.configureTestingModule({
       imports: [LinkLanguageMenu],
     }).compileComponents();
+    const lookups = TestBed.inject(OptionLookups);
+    vi.spyOn(lookups, "linkLanguageOptions").mockReturnValue([
+      { value: LinkLanguageSchema.def.entries.de, label: "de" },
+      { value: LinkLanguageSchema.def.entries.en, label: "en" },
+      { value: LinkLanguageSchema.def.entries.fr, label: "fr" },
+      { value: LinkLanguageSchema.def.entries.es, label: "es" },
+      { value: LinkLanguageSchema.def.entries.ru, label: "ru" },
+    ]);
+
     fixture = TestBed.createComponent(LinkLanguageMenu<false>);
     fixture.componentRef.setInput("language", options[0]);
     await fixture.whenStable();
@@ -45,7 +55,7 @@ describe("LinkLanguageMenu", () => {
 
 describe("LinkLanguageMenu as nullable", () => {
   let fixture: ComponentFixture<LinkLanguageMenu<true>>;
-  const options = [...Object.values(LinkLanguageSchema.def.entries), null];
+  const options = [null, ...Object.values(LinkLanguageSchema.def.entries)];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

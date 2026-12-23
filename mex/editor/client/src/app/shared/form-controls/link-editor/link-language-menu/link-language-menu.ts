@@ -1,14 +1,15 @@
-import { Component, computed, effect, input, output, untracked } from "@angular/core";
+import { Component, computed, effect, inject, input, output, untracked } from "@angular/core";
 import { MatIconButton } from "@angular/material/button";
 import { MatMenu, MatMenuItem, MatMenuTrigger } from "@angular/material/menu";
-import { TranslocoPipe } from "@jsverse/transloco";
+import { translateSignal } from "@jsverse/transloco";
 
-import { type LinkLanguage, LinkLanguageSchema } from "../../../models/generated/shared";
+import { OptionLookups } from "../../../../core/api/option-lookups.service";
+import { type LinkLanguage } from "../../../models/generated/shared";
 import type { MaybeNull } from "../../nullable-form-value-control";
 
 @Component({
   selector: "mex-link-language-menu",
-  imports: [MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, TranslocoPipe],
+  imports: [MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger],
   templateUrl: "./link-language-menu.html",
   styleUrl: "./link-language-menu.scss",
 })
@@ -16,23 +17,22 @@ import type { MaybeNull } from "../../nullable-form-value-control";
  * Component to select a link language with a drop down menu.
  */
 export class LinkLanguageMenu<TNullable extends boolean = false> {
-  readonly language = input.required<MaybeNull<LinkLanguage, TNullable>>();
+  private readonly optionLookups = inject(OptionLookups);
+  private readonly nullLanguageLabel = translateSignal("language.none");
+
   readonly nullable = input(false as TNullable);
+  readonly disabled = input<boolean>(false);
+  readonly language = input.required<MaybeNull<LinkLanguage, TNullable>>();
   readonly languageSelected = output<MaybeNull<LinkLanguage, TNullable>>();
 
   readonly options = computed(() => {
-    const options: { value: MaybeNull<LinkLanguage, TNullable>; labelKey: string }[] = [
-      ...Object.values(LinkLanguageSchema.def.entries).map((x) => ({
-        value: x as MaybeNull<LinkLanguage, TNullable>,
-        labelKey: `language.${x}`,
-      })),
+    return [
       ...(this.nullable()
-        ? [{ value: null as MaybeNull<LinkLanguage, TNullable>, labelKey: "language.none" }]
+        ? [{ value: null as MaybeNull<LinkLanguage, TNullable>, label: this.nullLanguageLabel() }]
         : []),
+      ...this.optionLookups.linkLanguageOptions(),
     ];
-    return options;
   });
-  readonly disabled = input<boolean>(false);
 
   constructor() {
     // ensure value is always part of options.

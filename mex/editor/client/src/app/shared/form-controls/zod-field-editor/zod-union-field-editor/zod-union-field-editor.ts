@@ -1,0 +1,84 @@
+import { Component, computed, forwardRef, linkedSignal, signal, viewChild } from "@angular/core";
+import { FormField } from "@angular/forms/signals";
+import { MatFormField, MatLabel } from "@angular/material/form-field";
+import { MatOption, MatSelect } from "@angular/material/select";
+import { translateSignal, TranslocoPipe } from "@jsverse/transloco";
+import type z from "zod";
+
+import { createEmptyValue, isSchemaValue, unwrapDetailed } from "../../../models/zod-util";
+import type { MaybeNull } from "../../nullable-form-value-control";
+import { ZodFormValueControl } from "../../zod-form-value-control";
+import { ZodFieldEditor } from "../zod-field-editor";
+
+@Component({
+  imports: [
+    FormField,
+    forwardRef(() => ZodFieldEditor),
+    MatFormField,
+    MatLabel,
+    MatOption,
+    MatSelect,
+    TranslocoPipe,
+  ],
+  selector: "mex-zod-union-field-editor",
+  styleUrl: "./zod-union-field-editor.scss",
+  templateUrl: "./zod-union-field-editor.html",
+})
+/**
+ * Component to render zod union schema as input editor.
+ */
+export class ZodUnionFieldEditor<
+  T extends z.ZodUnion,
+  TNullable extends boolean = false,
+> extends ZodFormValueControl<T, TNullable> {
+  private readonly nullOptionLabel = translateSignal("zod-union-field-editor.type-select.null");
+  protected readonly options = computed(() => {
+    const nullable = this.nullable();
+    const options = this.schema().options.map((x, i) => {
+      const optionType = x as z.ZodType;
+      return { value: optionType, label: optionType.meta()?.title ?? `Option ${i + 1}` };
+    });
+    return nullable ? [{ value: null, label: this.nullOptionLabel() }, ...options] : options;
+  });
+
+  protected readonly userSchema = signal<z.ZodType | null>(null);
+
+  protected readonly selectedSchema = linkedSignal(() => {
+    const options = this.options();
+    const value = this.value();
+    const userSchema = this.userSchema();
+
+    if (userSchema) {
+      return userSchema;
+    }
+    const result = options.find((x) => x.value && isSchemaValue(x.value, value));
+    return result?.value ?? null;
+  });
+
+  protected readonly selectedSchemaNullable = computed(() => {
+    {
+      if (this.nullable()) {
+        return true;
+      }
+      const selectedSchema = this.selectedSchema();
+      return selectedSchema === null ? true : unwrapDetailed(selectedSchema).nullable;
+    }
+  });
+
+  changeSchema(schemaUpdate: z.ZodType | null) {
+    this.userSchema.set(schemaUpdate);
+    this.value.set(
+      (schemaUpdate ? createEmptyValue(schemaUpdate) : null) as MaybeNull<z.infer<T>, TNullable>,
+    );
+  }
+  protected override onSchemaChange(): void {
+    this.userSchema.set(null);
+  }
+
+  protected readonly focusFallback = viewChild.required("focusFallback", { read: MatSelect });
+  protected readonly focusContol = viewChild("focusControl", { read: ZodFieldEditor });
+
+  override focus(options?: FocusOptions): void {
+    (this.focusContol() ?? this.focusFallback()).focus(options);
+  }
+}

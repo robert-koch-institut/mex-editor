@@ -81,6 +81,17 @@ describe("TextEditor", () => {
     expect(host.model().text).toEqual({ value: "", language: null });
   });
 
+  it("keeps every typed character, including the first, of an empty nullable text", async () => {
+    host.nullable.set(true);
+    host.model.set({ text: null });
+    await fixture.whenStable();
+
+    await type(valueInput(), "a");
+    expect(host.model().text).toEqual({ value: "a", language: null });
+    await type(valueInput(), "ab");
+    expect(host.model().text).toEqual({ value: "ab", language: null });
+  });
+
   it("updates the input when the model changes from outside", async () => {
     host.model.set({ text: { value: "Other", language: null } });
     await fixture.whenStable();
@@ -164,5 +175,53 @@ describe("TextEditor nested in other forms", () => {
     const inputs = fixture.nativeElement.querySelectorAll("input");
     expect(inputs).toHaveLength(2);
     expect(document.activeElement).toBe(inputs[1]);
+  });
+});
+
+@Component({
+  imports: [FormField, TextEditor],
+  template: `
+    @for (text of f.texts; track $index) {
+      <mex-text-editor [formField]="text" />
+    }
+  `,
+})
+class ItemHost {
+  readonly model = signal<{ texts: TextFormModel[] }>({
+    texts: [{ value: "Hello", language: null }],
+  });
+  readonly f = form(this.model);
+}
+
+describe("TextEditor as an item of an array", () => {
+  // Items that are objects are identified by a tracking symbol. The editor writes a new object
+  // when a language is selected, and has to carry the symbol over. Otherwise the item becomes a
+  // new field and loses its state, e.g. that it was touched.
+  it("keeps its field, and therefore its state, when a language is selected", async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        ItemHost,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ["en"], defaultLang: "en" },
+        }),
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ItemHost);
+    await fixture.whenStable();
+    const host = fixture.componentInstance;
+
+    fixture.nativeElement.querySelector("input").dispatchEvent(new Event("blur"));
+    await fixture.whenStable();
+    expect(host.f.texts[0]().touched()).toBe(true);
+
+    const lang = Object.values(TextLanguageSchema.def.entries)[0];
+    fixture.debugElement
+      .query(By.directive(TextLanguageMenu))
+      .componentInstance.languageSelected.emit(lang);
+    await fixture.whenStable();
+
+    expect(host.model().texts).toMatchObject([{ value: "Hello", language: lang }]);
+    expect(host.f.texts[0]().touched()).toBe(true);
   });
 });

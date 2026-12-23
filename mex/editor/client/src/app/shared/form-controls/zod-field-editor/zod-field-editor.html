@@ -1,0 +1,90 @@
+@let resolved_schema = resolvedSchema();
+@switch (resolved_schema.$type) {
+  @case ("string") {
+    <mex-string-editor
+      #focusControl
+      [formField]="resolved_schema.field"
+      [nullable]="nullable() || resolved_schema.nullable"
+    ></mex-string-editor>
+  }
+  @case ("number") {
+    <mex-number-editor
+      #focusControl
+      [formField]="resolved_schema.field"
+      [nullable]="nullable() || resolved_schema.nullable"
+    ></mex-number-editor>
+  }
+  @case ("date") {
+    <mex-datepicker
+      #focusControl
+      [allowedPrecisions]="resolved_schema.allowedPrecisions"
+      [formField]="resolved_schema.field"
+      [nullable]="nullable() || resolved_schema.nullable"
+    ></mex-datepicker>
+  }
+  @case ("enum") {
+    <mex-zod-enum-field-editor
+      #focusControl
+      [schema]="resolved_schema.schema"
+      [formField]="resolved_schema.field"
+      [nullable]="nullable() || resolved_schema.nullable"
+      [multiple]="resolved_schema.multiple"
+    ></mex-zod-enum-field-editor>
+  }
+  @case ("link") {
+    <mex-link-editor
+      #focusControl
+      [formField]="resolved_schema.field"
+      [nullable]="nullable() || resolved_schema.nullable"
+    >
+    </mex-link-editor>
+  }
+  @case ("text") {
+    <mex-text-editor
+      #focusControl
+      [formField]="resolved_schema.field"
+      [nullable]="nullable() || resolved_schema.nullable"
+    >
+    </mex-text-editor>
+  }
+  @case ("array") {
+    <mex-zod-array-field-editor
+      #focusControl
+      [schema]="resolved_schema.schema"
+      [formField]="resolved_schema.field"
+      [nullable]="nullable() || resolved_schema.nullable"
+    ></mex-zod-array-field-editor>
+  }
+  @case ("object") {
+    <mex-zod-object-field-editor
+      #focusControl
+      [schema]="resolved_schema.schema"
+      [formField]="resolved_schema.field"
+      [nullable]="nullable() || resolved_schema.nullable"
+    ></mex-zod-object-field-editor>
+  }
+  @case ("reference") {
+    @if (resolved_schema.multiple) {
+      <mex-reference-select
+        #focusControl
+        [validEntityTypes]="resolved_schema.allowedReferences"
+        [formField]="resolved_schema.field"
+        [nullable]="nullable() || resolved_schema.nullable"
+      ></mex-reference-select>
+    } @else {
+      <div class="todo">SINGLE SELECT REFERENCE</div>
+    }
+  }
+  @case ("union") {
+    <mex-zod-union-field-editor
+      #focusControl
+      [schema]="resolved_schema.schema"
+      [formField]="resolved_schema.field"
+      [nullable]="nullable() || resolved_schema.nullable"
+    ></mex-zod-union-field-editor>
+  }
+  @case ("unknown") {
+    <div style="color: red">UNKNOWN</div>
+    <pre><code>{{ resolved_schema.schema | json }}</code></pre>
+  }
+}

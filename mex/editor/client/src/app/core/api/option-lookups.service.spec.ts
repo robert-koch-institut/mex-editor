@@ -3,28 +3,35 @@ import { ApplicationRef } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { TranslocoService } from "@jsverse/transloco";
 
-import type { Lookup } from "../../shared/pipes/to-lookup-pipe";
 import { ToastNotifier } from "../notifications/toasts/toast-notifier";
-import { ConceptLookups } from "./concept-lookups.service";
+import { OptionLookups } from "./option-lookups.service";
 
+// eslint-disable-next-line max-lines-per-function
 describe("ConceptLookups", () => {
   let httpMock: HttpTestingController;
   let transloco: TranslocoService;
   let notifier: { error: ReturnType<typeof vi.fn> };
 
   const vocabularyNames = [
-    "theme",
-    "resource-type-general",
-    "resource-creation-method",
-    "frequency",
     "access-restriction",
     "activity-type",
+    "anonymization-pseudonymization",
+    "data-processing-state",
+    "frequency",
+    "health-category",
+    "language",
+    "license",
+    "personal-data",
+    "purpose",
+    "theme",
+    "resource-creation-method",
+    "resource-type-general",
   ];
 
   beforeEach(() => {
     notifier = { error: vi.fn() };
     TestBed.configureTestingModule({
-      providers: [ConceptLookups, { provide: ToastNotifier, useValue: notifier }],
+      providers: [OptionLookups, { provide: ToastNotifier, useValue: notifier }],
     });
 
     httpMock = TestBed.inject(HttpTestingController);
@@ -37,8 +44,8 @@ describe("ConceptLookups", () => {
   afterEach(() => httpMock.verify());
 
   it("requests every vocabulary endpoint exactly once, across multiple injections", () => {
-    const a = TestBed.inject(ConceptLookups);
-    const b = TestBed.inject(ConceptLookups); // providedIn: 'root' -> same instance
+    const a = TestBed.inject(OptionLookups);
+    const b = TestBed.inject(OptionLookups); // providedIn: 'root' -> same instance
     expect(a).toBe(b);
 
     TestBed.tick(); // fires the effects behind each httpResource
@@ -49,7 +56,7 @@ describe("ConceptLookups", () => {
   });
 
   it("relabels options when the active language changes, without re-fetching", async () => {
-    const service = TestBed.inject(ConceptLookups);
+    const service = TestBed.inject(OptionLookups);
     TestBed.tick();
 
     httpMock.expectOne("api/v0/vocabulary/theme").flush({
@@ -72,27 +79,27 @@ describe("ConceptLookups", () => {
     }
 
     await TestBed.inject(ApplicationRef).whenStable();
-    const trimData = (x: Lookup<unknown>) => {
+    const trimData = (x: { data: unknown }) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { data, ...rest } = x;
       return rest;
     };
 
     expect(service.themeOptions().map(trimData)).toEqual([
-      { id: "1", label: "Bevölkerung" },
-      { id: "2", label: "Gesundheit" },
+      { value: "1", label: "Bevölkerung" },
+      { value: "2", label: "Gesundheit" },
     ]);
 
     transloco.setActiveLang("en");
 
     expect(service.themeOptions().map(trimData)).toEqual([
-      { id: "2", label: "Health" },
-      { id: "1", label: "Population" },
+      { value: "2", label: "Health" },
+      { value: "1", label: "Population" },
     ]);
   });
 
   it("shows an error notification when loading a vocabulary fails", async () => {
-    const service = TestBed.inject(ConceptLookups);
+    const service = TestBed.inject(OptionLookups);
     TestBed.tick();
 
     const errorResponse = {

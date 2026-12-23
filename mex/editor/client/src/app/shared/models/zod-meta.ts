@@ -1,9 +1,12 @@
-import type { z, ZodType } from "zod";
+import type { ZodType } from "zod";
+import type { z } from "zod";
+
+import type { ReferenceType } from ".";
 
 interface MexMeta {
   description?: string;
   recommended?: boolean;
-  referenceTypes?: string[];
+  referenceTypes?: ReferenceType[];
   title?: string;
 }
 
@@ -19,10 +22,13 @@ declare module "zod" {
  * @returns The new schema with given meta.
  */
 export function mexMeta<T extends z.ZodType>(schema: T, value: MexMeta) {
-  if (Object.values(value).length === 0) return schema;
-
   const sourceMeta = schema.meta();
-  return schema.meta({ ...sourceMeta, ...value });
+  const metaUpdate = { ...sourceMeta, ...value };
+
+  if (Object.values(metaUpdate).length === 0) {
+    return schema;
+  }
+  return schema.meta(metaUpdate);
 }
 
 /**
@@ -31,7 +37,7 @@ export function mexMeta<T extends z.ZodType>(schema: T, value: MexMeta) {
  * @param fromSchema The schema where mexMeta is copied from.
  * @returns The @argument toSchema including mexMeta from the @argument fromSchema.
  */
-export function copyMexMeta(toSchema: z.ZodType, fromSchema: z.ZodType): z.ZodType {
+export function copyMexMeta<T extends z.ZodType>(toSchema: T, fromSchema: z.ZodType): T {
   return mexMeta(toSchema, fromSchema.meta() ?? {});
 }
 
@@ -40,7 +46,8 @@ export function copyMexMeta(toSchema: z.ZodType, fromSchema: z.ZodType): z.ZodTy
  * @param fieldSchema The field to mark as recommended.
  */
 export function recommended<T extends ZodType>(fieldSchema: T): T {
-  return fieldSchema.meta({ recommended: true });
+  const recom = fieldSchema.meta({ recommended: true });
+  return copyMexMeta(recom, fieldSchema);
 }
 
 /**

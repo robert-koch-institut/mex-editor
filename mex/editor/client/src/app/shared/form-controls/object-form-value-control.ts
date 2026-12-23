@@ -1,6 +1,6 @@
-import { computed, Directive, effect, linkedSignal, untracked } from "@angular/core";
+import { computed, Directive, untracked } from "@angular/core";
 import type { FieldTree, SchemaPath, SchemaPathTree } from "@angular/forms/signals";
-import { disabled, form, readonly } from "@angular/forms/signals";
+import { disabled, form, readonly, transformedValue } from "@angular/forms/signals";
 
 import type { MaybeNull } from "./nullable-form-value-control";
 import { NullableFormValueControl } from "./nullable-form-value-control";
@@ -22,23 +22,24 @@ export abstract class ObjectFormValueControl<
     return this.field()().fieldTree as FieldTree<T>;
   });
 
-  protected readonly placeholder = linkedSignal(() => this.value() ?? this.createEmpty(), {
-    equal: (left, right) => {
-      return this.areEqual(left, right);
-    },
+  /**
+   * The draft of the object the inputs are bound to. Writing to it parses it and sets the value
+   * right away, in the event handler of the input and not in an effect.
+   */
+  protected readonly placeholder = transformedValue<MaybeNull<T, TNullable>, T>(this.value, {
+    format: (value) => value ?? this.createEmpty(),
+    parse: (draft) => ({ value: this.toValue(draft) }),
   });
   protected readonly placeholderForm = form<T>(this.placeholder, (path) =>
     this.initializeForm(path),
   );
 
-  constructor() {
-    super();
-
-    effect(() => {
-      const nullable = this.nullable();
-      const current = this.placeholder();
-      untracked(() => this.updateValue(current, nullable));
-    });
+  protected override coerce(value: MaybeNull<T, TNullable>): MaybeNull<T, TNullable> {
+    // an empty object of a nullable control is null, null in a non-nullable control is an object
+    const update = this.toValue(value ?? this.createEmpty());
+    const unchanged =
+      update === null ? value === null : value !== null && this.areEqual(update, value);
+    return unchanged ? value : update;
   }
 
   protected abstract areEqual(left: T, right: T): boolean;
@@ -53,9 +54,38 @@ export abstract class ObjectFormValueControl<
     return this.areEqual(value, this.createEmpty());
   }
 
-  protected updateValue(value: Partial<T>, nullable: TNullable) {
-    const current = { ...this.createEmpty(), ...(this.value() ?? {}), ...value } as T;
-    const update = this.isEmpty(current) && nullable ? null : current;
-    this.value.set(update as MaybeNull<T, TNullable>);
+  /**
+   * The value for a draft: null if it is empty and the control is nullable. It keeps the tracking
+   * symbols of the previous object, but none of its keys: after a schema change they belong to the
+   * old schema.
+   * @param draft The edited object.
+   * @returns The value to set.
+   */
+  protected toValue(draft: T): MaybeNull<T, TNullable> {
+    const current = { ...draft } as T;
+    const previous = untracked(() => this.value());
+    if (previous !== null && typeof previous === "object") {
+      copyTracking(previous as Record<PropertyKey, unknown>, current);
+    }
+    return (this.isEmpty(current) && this.nullable() ? null : current) as MaybeNull<T, TNullable>;
+  }
+
+  /**
+   * Replaces the whole object, for example after a choice in a menu.
+   * @param value The new object.
+   */
+  protected updateValue(value: T): void {
+    this.placeholder.set(value);
+  }
+}
+
+/**
+ * Copies the tracking properties of the given source to the target object.
+ * @param source The source to read the tracking properties.
+ * @param target The target to write the read tracking properties.
+ */
+function copyTracking(source: Record<PropertyKey, unknown>, target: Record<PropertyKey, unknown>) {
+  for (const sym of Object.getOwnPropertySymbols(source)) {
+    target[sym] = source[sym];
   }
 }

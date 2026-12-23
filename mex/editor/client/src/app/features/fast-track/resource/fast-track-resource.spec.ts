@@ -10,18 +10,16 @@ import { By } from "@angular/platform-browser";
 import { Router } from "@angular/router";
 import { TranslocoService } from "@jsverse/transloco";
 
-import { ConceptLookups } from "../../../core/api/concept-lookups.service";
 import { FastTrackSubmission } from "../../../core/api/fast-track-submission";
+import { OptionLookups } from "../../../core/api/option-lookups.service";
 import { ToastNotifier } from "../../../core/notifications/toasts/toast-notifier";
 import { Fieldset } from "../../../shared/fieldset/fieldset";
 import { ReferenceSelect } from "../../../shared/form-controls/reference-select/reference-select";
-import type { PreviewItem } from "../../../shared/models";
-import type { CreateItem } from "../../../shared/models/create-item";
+import type { Concept } from "../../../shared/models/concept";
 import {
   AccessRestrictionSchema,
   FrequencySchema,
   ResourceCreationMethodSchema,
-  ResourceTypeGeneralSchema,
 } from "../../../shared/models/generated/resource";
 import { ThemeSchema } from "../../../shared/models/generated/shared";
 import { SubmissionError } from "../../../shared/models/submission-result";
@@ -29,24 +27,10 @@ import { FastTrackResource } from "./fast-track-resource";
 import type { FastTrackResourceModel } from "./fast-track-resource.model";
 
 const THEME_ID = ThemeSchema.enum["https://mex.rki.de/item/theme-1"];
-const RESOURCE_TYPE_ID =
-  ResourceTypeGeneralSchema.enum["https://mex.rki.de/item/resource-type-general-13"];
 const RESOURCE_CREATION_METHOD_ID =
   ResourceCreationMethodSchema.enum["https://mex.rki.de/item/resource-creation-method-1"];
 const FREQUENCY_ID = FrequencySchema.enum["https://mex.rki.de/item/frequency-1"];
 
-const conceptOptionsStub = {
-  themeOptions: () => [{ id: THEME_ID, label: "Theme 1" }],
-  resourceTypeGeneralOptions: () => [{ id: RESOURCE_TYPE_ID, label: "Type 1" }],
-  resourceCreationMethodOptions: () => [{ id: RESOURCE_CREATION_METHOD_ID, label: "Method 1" }],
-  frequencyOptions: () => [{ id: FREQUENCY_ID, label: "Frequency 1" }],
-  accessRestrictionOptions: () => [
-    {
-      id: AccessRestrictionSchema.enum["https://mex.rki.de/item/access-restriction-1"],
-      label: "Restriction 1",
-    },
-  ],
-};
 function createId(identifier: string): string {
   return identifier.replace("-", "").padStart(21, "a");
 }
@@ -82,15 +66,15 @@ function fieldsetEl(fixture: ComponentFixture<FastTrackResource>, fieldname: str
 }
 
 /** Locates the `mex-reference-select` instance inside a given fieldset. */
-function referenceSelectIn<T extends PreviewItem | CreateItem>(
+function referenceSelectIn(
   fixture: ComponentFixture<FastTrackResource>,
   fieldname: keyof FastTrackResourceModel,
 ) {
-  const match = fieldsetEl(fixture, fieldname).query(By.directive(ReferenceSelect<T>));
+  const match = fieldsetEl(fixture, fieldname).query(By.directive(ReferenceSelect));
   if (!match) {
     throw new Error(`No mex-reference-select found inside the "${fieldname}" fieldset`);
   }
-  return match.componentInstance as ReferenceSelect<T>;
+  return match.componentInstance as ReferenceSelect;
 }
 
 function setNativeValue(
@@ -125,7 +109,6 @@ describe("FastTrackResource", () => {
     await TestBed.configureTestingModule({
       imports: [FastTrackResource],
       providers: [
-        { provide: ConceptLookups, useValue: conceptOptionsStub },
         { provide: FastTrackSubmission, useValue: { submitResource: vi.fn() } },
         {
           provide: ToastNotifier,
@@ -133,6 +116,24 @@ describe("FastTrackResource", () => {
         },
       ],
     }).compileComponents();
+
+    const lookups = TestBed.inject(OptionLookups);
+    vi.spyOn(lookups, "themeOptions").mockReturnValue([
+      { value: THEME_ID, label: "Theme 1", data: null as unknown as Concept },
+    ]);
+    vi.spyOn(lookups, "resourceCreationMethodOptions").mockReturnValue([
+      { value: RESOURCE_CREATION_METHOD_ID, label: "Method 1", data: null as unknown as Concept },
+    ]);
+    vi.spyOn(lookups, "frequencyOptions").mockReturnValue([
+      { value: FREQUENCY_ID, label: "Frequency 1", data: null as unknown as Concept },
+    ]);
+    vi.spyOn(lookups, "accessRestrictionOptions").mockReturnValue([
+      {
+        value: AccessRestrictionSchema.enum["https://mex.rki.de/item/access-restriction-1"],
+        label: "Restriction 1",
+        data: null as unknown as Concept,
+      },
+    ]);
 
     fixture = TestBed.createComponent(FastTrackResource);
     component = fixture.componentInstance;

@@ -1,14 +1,18 @@
 {
   "Activity.temporal": "Project duration",
-  "Link": {
-    "language": "Language",
-    "title": "Title",
-    "url": "Link"
-  },
-  "Text": {
-    "language": "Language",
-    "value": "Text"
-  },
+  "Link": "Link",
+  "Link.language": "Language",
+  "Link.language.description": "Language of the link and/or title.",
+  "Link.title": "Title",
+  "Link.title.description": "Optional text to display instead of the raw link.",
+  "Link.url": "Link",
+  "Link.url.description": "The URL of the link.",
+  "Text": "Text",
+  "Text.language": "Language",
+  "Text.language.description": "Language of the text.",
+  "Text.value": "Text",
+  "Text.value.description": "The text with corrosponding language.",
+  "array.item.label": "{index, plural, =1 {1st} =2 {2nd} =3 {3rd} other {{index}th}} entry",
   "categories": {
     "optional": "optional",
     "recommended": "recommended",
@@ -107,7 +111,6 @@
   "toast.submissionError.sendMail": "Send email to MEx",
   "user-logout.logout-button.text": "Logout",
   "validation": {
-    "arrayError": "{{field}} {index, plural, =1 {1st} =2 {2nd} =3 {3rd} other {{index}th}} entry contains an error",
     "custom": "{{field}} is invalid",
     "generic": "{{field}} is invalid",
     "invalidElement": "{{field}} contains an invalid entry",
@@ -139,5 +142,9 @@
     "tooBig": "{{field}} is too large",
     "tooSmall": "{{field}} is too small",
     "unrecognizedKeys": "{{field}} contains unrecognized keys"
+  },
+  "zod-union-field-editor": {
+    "type-select.label": "Type",
+    "type-select.null": "None"
   }
 }

@@ -32,8 +32,7 @@ import {
 import { translateSignal } from "@jsverse/transloco";
 import { combineLatest, map, switchMap } from "rxjs";
 
-import type { PreviewItem } from "../../models";
-import type { CreateItem } from "../../models/create-item";
+import type { PreviewItem, ReferenceItem, ReferenceType } from "../../models";
 import { isCreateItem } from "../../models/create-item";
 import type { PaginatedItemsContainer } from "../../models/paginated-items-container";
 import { ToLabelPipe } from "../../pipes/to-label-pipe";
@@ -45,12 +44,6 @@ import type {
   CreateItemDialogResult,
 } from "./create-item-dialog/create-item-dialog";
 import { CreateItemDialog } from "./create-item-dialog/create-item-dialog";
-
-/**
- * Type for valid reference select types.
- */
-export type ReferenceSelectTypes =
-  "Person" | "ContactPoint" | "OrganizationalUnit" | "Organization";
 
 @Component({
   selector: "mex-reference-select",
@@ -78,15 +71,15 @@ export type ReferenceSelectTypes =
 /**
  * Component to search and/or create a reference entity.
  */
-export class ReferenceSelect<
-  T extends PreviewItem | CreateItem = PreviewItem | CreateItem,
-  TNullable extends boolean = false,
-> extends NullableFormValueControl<T[], TNullable> {
+export class ReferenceSelect<TNullable extends boolean = false> extends NullableFormValueControl<
+  ReferenceItem[],
+  TNullable
+> {
   private readonly transloco = inject(TranslocoService);
   private readonly labelPipe = new ToLabelPipe();
   private readonly dialog = inject(MatDialog);
 
-  readonly validEntityTypes = input<ReferenceSelectTypes[]>([
+  readonly validEntityTypes = input<ReferenceType[]>([
     "Person",
     "ContactPoint",
     "OrganizationalUnit",
@@ -100,10 +93,7 @@ export class ReferenceSelect<
   protected readonly isInputFocused = signal(false);
 
   protected readonly searchQuery = signal("");
-  protected readonly searchEntityTypes = linkedSignal<
-    ReferenceSelectTypes[],
-    ReferenceSelectTypes[]
-  >({
+  protected readonly searchEntityTypes = linkedSignal<ReferenceType[], ReferenceType[]>({
     source: this.validEntityTypes,
     computation: (validTypes, previous) => {
       const previousSelection = previous?.value ?? [];
@@ -177,7 +167,7 @@ export class ReferenceSelect<
     this.inputControl()?.focus();
   }
 
-  private uniqueById(items: T[]): T[] {
+  private uniqueById(items: ReferenceItem[]): ReferenceItem[] {
     return [
       ...new Map(items.map((item, i) => [isCreateItem(item) ? i : item.identifier, item])).values(),
     ];
@@ -205,7 +195,7 @@ export class ReferenceSelect<
     });
     dialogRef.afterClosed().subscribe((result) => {
       if (result) {
-        this.addValue(result as T);
+        this.addValue(result);
       }
     });
   }
@@ -214,7 +204,7 @@ export class ReferenceSelect<
     setTimeout(() => trigger.openPanel(), 10);
   }
 
-  protected toggleSearchEntityType(entityType: ReferenceSelectTypes) {
+  protected toggleSearchEntityType(entityType: ReferenceType) {
     const values = this.searchEntityTypes();
     const isToggled = values.length > 0 && values.includes(entityType);
     if (!isToggled && !this.validEntityTypes().includes(entityType)) {
@@ -229,21 +219,21 @@ export class ReferenceSelect<
     }
   }
 
-  areEqual = (a: ReferenceSelectTypes[], b: ReferenceSelectTypes[]) =>
+  areEqual = (a: ReferenceType[], b: ReferenceType[]) =>
     a.length === b.length && a.every((value) => b.includes(value));
 
-  protected removeValue(item: T) {
+  protected removeValue(item: ReferenceItem) {
     const arrayValue = this.value();
     if (arrayValue) {
       const filterArray = isCreateItem(item)
         ? arrayValue.filter((x) => x !== item)
         : arrayValue.filter((x) => (isCreateItem(x) ? true : x.identifier !== item.identifier));
       const update = filterArray.length === 0 && this.nullable() ? null : filterArray;
-      this.value.set(update as MaybeNull<T[], TNullable>);
+      this.value.set(update as MaybeNull<ReferenceItem[], TNullable>);
     }
   }
 
-  protected addValue(item: T) {
+  protected addValue(item: ReferenceItem) {
     if (item) {
       const update = this.uniqueById([...(this.value() ?? []), item]);
       this.value.set(update);
